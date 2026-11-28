@@ -20,6 +20,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 
@@ -37,11 +39,13 @@ public final class HolidayEventManager implements Listener {
     private final Map<UUID, Integer> scores = new HashMap<>();
     private final Map<UUID, String> playerNames = new HashMap<>();
     private final Set<UUID> eventItems = new HashSet<>();
+    private final Queue<ChunkRef> cleanupQueue = new ArrayDeque<>();
 
     private EventState active;
     private BukkitTask autoTask;
     private BukkitTask endTask;
     private BukkitTask visualTask;
+    private BukkitTask cleanupTask;
 
     public HolidayEventManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
@@ -53,20 +57,67 @@ public final class HolidayEventManager implements Listener {
     }
 
     private void cleanupOrphanedLoadedItems() {
-        int removed = 0;
+        cleanupQueue.clear();
         for (World world : Bukkit.getWorlds()) {
             for (Chunk chunk : world.getLoadedChunks()) {
-                for (org.bukkit.entity.Entity entity : chunk.getEntities()) {
-                    if (entity instanceof Item item && hasEventToken(item)) {
-                        item.remove();
-                        removed++;
-                    }
-                }
+                cleanupQueue.add(new ChunkRef(world.getUID(), chunk.getX(), chunk.getZ()));
             }
         }
-        if (removed > 0) {
-            plugin.getLogger().info("Bylo odstraněno " + removed
-                    + " osiřelých vánočních eventových předmětů z načtených chunků.");
+        if (cleanupQueue.isEmpty()) return;
+
+        int[] removed = {0};
+        cleanupTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            // Startup cleanup is deliberately incremental to avoid one large synchronous scan.
+            for (int processed = 0; processed < 4 && !cleanupQueue.isEmpty(); processed++) {
+                ChunkRef ref = cleanupQueue.poll();
+                World world = Bukkit.getWorld(ref.worldId());
+                if (world == null || !world.isChunkLoaded(ref.x(), ref.z())) continue;
+                removed[0] += removeOrphanedItems(world.getChunkAt(ref.x(), ref.z()));
+            }
+
+            if (cleanupQueue.isEmpty()) {
+                if (cleanupTask != null) {
+                    cleanupTask.cancel();
+                    cleanupTask = null;
+                }
+                if (removed[0] > 0) {
+                    plugin.getLogger().info("Bylo odstraněno " + removed[0]
+                            + " osiřelých vánočních eventových předmětů z načtených chunků.");
+                }
+            }
+        }, 1L, 1L);
+    }
+
+    private int removeOrphanedItems(Chunk chunk) {
+        int removed = 0;
+        for (org.bukkit.entity.Entity entity : chunk.getEntities()) {
+            if (!(entity instanceof Item item) || !hasEventToken(item)) continue;
+            ItemMeta meta = item.getItemStack().getItemMeta();
+            String itemEventId = meta == null ? null : meta.getPersistentDataContainer()
+                    .get(plugin.eventItemToken(), PersistentDataType.STRING);
+            if (itemEventId != null && (active == null || !itemEventId.equals(active.eventId()))) {
+                item.remove();
+                removed++;
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * Cancels all event-owned tasks and silently removes an active event during plugin shutdown.
+     */
+    public void shutdown() {
+        if (autoTask != null) {
+            autoTask.cancel();
+            autoTask = null;
+        }
+        if (cleanupTask != null) {
+            cleanupTask.cancel();
+            cleanupTask = null;
+        }
+        cleanupQueue.clear();
+        if (active != null) {
+            finish(null, null, false);
         }
     }
 
@@ -265,14 +316,8 @@ public final class HolidayEventManager implements Listener {
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        // Remove leftovers from an event that ended while its chunk was unloaded or before a restart.
-        for (org.bukkit.entity.Entity entity : event.getChunk().getEntities()) {
-            if (!(entity instanceof Item item)) continue;
-            ItemMeta meta = item.getItemStack().getItemMeta();
-            if (meta == null) continue;
-            String eventId = meta.getPersistentDataContainer().get(plugin.eventItemToken(), PersistentDataType.STRING);
-            if (eventId != null && (active == null || !eventId.equals(active.eventId()))) entity.remove();
-        }
+        // Also clean orphaned items in chunks that were unloaded during startup cleanup.
+        removeOrphanedItems(event.getChunk());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -348,7 +393,7 @@ public final class HolidayEventManager implements Listener {
 
     public void stop(String reason, boolean announce) {
         if (active == null) return;
-        finish(reason, null, announce);
+        finish(announce ? reason : null, null, announce);
     }
 
     private void finish(String message, UUID winner, boolean announce) {
@@ -398,6 +443,8 @@ public final class HolidayEventManager implements Listener {
     private String displayName(String type) {
         return type.equals("gifts") ? "Hledání dárků" : "Hledání ozdob";
     }
+
+    private record ChunkRef(UUID worldId, int x, int z) { }
 
     private record EventState(String type, String eventId, long endsAtMillis, int targetScore, World world) { }
 }
