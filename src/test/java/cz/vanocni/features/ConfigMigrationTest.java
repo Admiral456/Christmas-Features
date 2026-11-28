@@ -15,13 +15,13 @@ class ConfigMigrationTest {
         config.addDefault("events.gifts.spawn-count", 10);
 
         assertTrue(config.contains("events.gifts.spawn-count"));
-        assertFalse(config.contains("events.gifts.spawn-count", false));
+        assertFalse(config.isSet("events.gifts.spawn-count"));
 
         assertTrue(ConfigMigration.setDefaultIfMissing(
                 config, "events.gifts.spawn-count", 10
         ));
         assertEquals(10, config.getInt("events.gifts.spawn-count"));
-        assertTrue(config.contains("events.gifts.spawn-count", false));
+        assertTrue(config.isSet("events.gifts.spawn-count"));
     }
 
     @Test
