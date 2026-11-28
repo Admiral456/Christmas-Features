@@ -43,7 +43,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 plugin.events().scheduleAutoStart();
                 plugin.chatGames().reloadTasks();
                 plugin.chatGames().scheduleAutoStart();
-                plugin.winter().refresh();
+                plugin.winter().applyNow();
                 plugin.cosmetics().refresh();
                 plugin.getLogger().info("Konfigurace ChristmasFeatures byla bezpečně znovu načtena.");
                 sender.sendMessage("§aChristmasFeatures: konfigurace byla bezpečně znovu načtena.");
