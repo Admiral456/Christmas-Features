@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 /**
  * Minimal text-preserving migration for BetterHud's default-hud list.
- * Only ChristmasFeatures' own previous/current IDs are changed.
+ * Only ChristmasFeatures' own previous/current IDs inside this key are changed.
  */
 final class BetterHudConfigMigration {
     static final String HUD_ID = "christmas_features_hud_v2";
@@ -20,45 +20,115 @@ final class BetterHudConfigMigration {
     }
 
     static String migrateDefaultHud(String yaml) {
-        Pattern inlineList = Pattern.compile(
-                "(?m)^([ \\t]*)default-hud\\s*:\\s*\\[(.*?)\\]([ \\t]*(?:#.*)?)$"
-        );
-        Matcher inline = inlineList.matcher(yaml);
-        if (inline.find()) {
-            List<String> entries = parseInlineList(inline.group(2));
-            String key = inline.group(1) + "default-hud:";
-            String indent = inline.group(1) + "  ";
-            StringBuilder replacement = new StringBuilder(key).append('\n');
+        Pattern keyPattern = Pattern.compile("(?m)^([ \\t]*)default-hud[ \\t]*:(.*)$");
+        Matcher keyMatcher = keyPattern.matcher(yaml);
+        if (!keyMatcher.find()) {
+            String separator = yaml.endsWith("\n") ? "" : "\n";
+            return yaml + separator + "\ndefault-hud:\n  - " + HUD_ID + "\n";
+        }
 
+        String indentation = keyMatcher.group(1);
+        String value = keyMatcher.group(2);
+        Pattern inlineValue = Pattern.compile("^[ \\t]*\\[(.*)\\][ \\t]*(?:#.*)?$");
+        Matcher inlineMatcher = inlineValue.matcher(value);
+        int keyLineEnd = findLineEnd(yaml, keyMatcher.end());
+        int contentStart = afterLineEnding(yaml, keyLineEnd);
+
+        if (inlineMatcher.matches()) {
+            List<String> entries = parseInlineList(inlineMatcher.group(1));
+            String lineEnding = lineEndingOf(yaml);
+            String keyLine = yaml.substring(keyMatcher.start(), keyLineEnd);
+            StringBuilder replacement = new StringBuilder(keyLine).append(lineEnding);
+            String itemIndent = indentation + "  ";
             for (String entry : entries) {
                 if (!entry.equals(LEGACY_HUD_ID) && !entry.equals(HUD_ID)) {
-                    replacement.append(indent).append("- ").append(quoteYamlString(entry)).append('\n');
+                    replacement.append(itemIndent)
+                            .append("- ")
+                            .append(quoteYamlString(entry))
+                            .append(lineEnding);
                 }
             }
-            replacement.append(indent).append("- ").append(HUD_ID).append(inline.group(3));
-            return inline.replaceFirst(Matcher.quoteReplacement(replacement.toString()));
+            replacement.append(itemIndent).append("- ").append(HUD_ID);
+            String trailing = yaml.substring(keyLineEnd, contentStart);
+            return yaml.substring(0, keyMatcher.start())
+                    + replacement
+                    + trailing
+                    + yaml.substring(contentStart);
         }
 
-        Pattern legacyEntry = listEntryPattern(LEGACY_HUD_ID);
-        String updated = legacyEntry.matcher(yaml).replaceAll("");
-
-        if (listEntryPattern(HUD_ID).matcher(updated).find()) {
-            return updated;
+        if (!value.isBlank() && !value.trim().startsWith("#")) {
+            throw new IllegalArgumentException(
+                    "BetterHud default-hud must be a YAML list; unsupported scalar value was not migrated."
+            );
         }
 
-        Pattern key = Pattern.compile("(?m)^([ \\t]*)default-hud\\s*:(?:[ \\t]*(?:#.*)?)$");
-        Matcher matcher = key.matcher(updated);
-        if (matcher.find()) {
-            String keyLine = matcher.group();
-            String tail = updated.substring(matcher.end());
-            Matcher existingEntry = Pattern.compile("(?m)^([ \\t]*)-[ \\t]+").matcher(tail);
-            String indent = existingEntry.find() ? existingEntry.group(1) : matcher.group(1) + "  ";
-            String insertion = keyLine + "\n" + indent + "- " + HUD_ID;
-            return updated.substring(0, matcher.start()) + insertion + tail;
+        int sectionEnd = findBlockSectionEnd(yaml, contentStart, indentation.length());
+        String body = yaml.substring(contentStart, sectionEnd);
+        String migratedBody = listEntryPattern(LEGACY_HUD_ID).matcher(body).replaceAll("");
+        if (!listEntryPattern(HUD_ID).matcher(migratedBody).find()) {
+            String itemIndent = findListIndent(migratedBody);
+            if (itemIndent == null) {
+                itemIndent = indentation + "  ";
+            }
+            migratedBody = itemIndent + "- " + HUD_ID + lineEndingOf(yaml) + migratedBody;
         }
 
-        String separator = updated.endsWith("\n") ? "" : "\n";
-        return updated + separator + "\ndefault-hud:\n  - " + HUD_ID + "\n";
+        return yaml.substring(0, contentStart)
+                + migratedBody
+                + yaml.substring(sectionEnd);
+    }
+
+    private static int findLineEnd(String value, int from) {
+        int newline = value.indexOf('\n', from);
+        return newline < 0 ? value.length() : (newline > 0 && value.charAt(newline - 1) == '\r'
+                ? newline - 1 : newline);
+    }
+
+    private static int afterLineEnding(String value, int lineEnd) {
+        if (lineEnd >= value.length()) {
+            return lineEnd;
+        }
+        if (value.charAt(lineEnd) == '\r') {
+            return lineEnd + (lineEnd + 1 < value.length() && value.charAt(lineEnd + 1) == '\n' ? 2 : 1);
+        }
+        return value.charAt(lineEnd) == '\n' ? lineEnd + 1 : lineEnd;
+    }
+
+    private static int findBlockSectionEnd(String yaml, int start, int keyIndent) {
+        int cursor = start;
+        while (cursor < yaml.length()) {
+            int lineEnd = yaml.indexOf('\n', cursor);
+            if (lineEnd < 0) {
+                lineEnd = yaml.length();
+            }
+            String line = yaml.substring(cursor, lineEnd);
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) {
+                int indent = leadingWhitespace(line);
+                if (trimmed.startsWith("#")) {
+                    if (indent <= keyIndent) {
+                        return cursor;
+                    }
+                } else if (indent <= keyIndent) {
+                    return cursor;
+                }
+            }
+            cursor = lineEnd < yaml.length() ? lineEnd + 1 : lineEnd;
+        }
+        return yaml.length();
+    }
+
+    private static int leadingWhitespace(String line) {
+        int index = 0;
+        while (index < line.length() && (line.charAt(index) == ' ' || line.charAt(index) == '\t')) {
+            index++;
+        }
+        return index;
+    }
+
+    private static String findListIndent(String body) {
+        Matcher matcher = Pattern.compile("(?m)^([ \\t]+)-[ \\t]+").matcher(body);
+        return matcher.find() ? matcher.group(1) : null;
     }
 
     private static List<String> parseInlineList(String contents) {
@@ -103,5 +173,9 @@ final class BetterHudConfigMigration {
                 .replace("\n", "\\n")
                 .replace("\t", "\\t")
                 + "\"";
+    }
+
+    private static String lineEndingOf(String yaml) {
+        return yaml.contains("\r\n") ? "\r\n" : "\n";
     }
 }
