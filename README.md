@@ -66,7 +66,7 @@ Správcovské příkazy vyžadují christmas.admin (defaultně OP). Grinchovo me
 
 ## Důležité poznámky
 
-- Při staré konfiguraci se výchozí původní hodnoty hledání dárků (18 kusů, 5 minut, poloměr 32 a cíl 5) převedou na nové nastavení (10 kusů, 10 minut, poloměr 45 a cíl 10). Ostatní vlastní nastavení se zachovají.
+- Při migraci konfigurace plugin doplňuje pouze chybějící položky. Existující hodnoty se nepřepisují ani tehdy, když se rovnají dřívějším výchozím hodnotám. Záměrně prázdné příkazy a prázdný seznam ChatGames úkolů zůstávají prázdné; do neprázdného seznamu se pouze přidají nové dosud chybějící otázky.
 - Hledání dárků se centruje na světový spawn, pokud není nastaveno events.gifts.center.x/y/z.
 - Hledání dárků se nespustí, pokud plugin bezpečně nerozmístí všech 10 samostatných předmětů. Minimální odstup mezi dárky a ozdobami lze upravit pomocí `events.gifts.min-distance-between-items` a `events.ornaments.min-distance-between-items`. Zimní třpytky lze vypnout přes `winter.ambience.enabled: false`.
 - Starší sekce konfigurace `bosses.frost_emperor`, `bosses.winter_boss`, `bosses.illusioner` a `chest` aktuální verze nepoužívá, ale při startu je nemaže. Plugin pouze vypíše upozornění; případné ruční odstranění proveď až po záloze a kontrole obsahu.
