@@ -71,6 +71,14 @@ The Frost Emperor winter boss is no longer part of the ChristmasFeatures setup. 
 
 ChristmasFeatures can preserve the original mountain biome IDs while converting other biomes to SNOWY_PLAINS. The default `winter.preserve-biomes` list includes meadow, grove, snowy slopes, frozen/jagged/stony peaks and windswept mountain variants. This keeps the biome IDs required by the Yeti random-spawn filters instead of flattening the whole region to SNOWY_PLAINS.
 
+## Chunk conversion markers and performance
+
+ChristmasFeatures stores a versioned SHA-256 signature in each processed chunk's persistent data. It covers the target biome, configured world list and preserved biome list. A normal `/christmas reload` compares that signature and queues only chunks whose biome settings have changed; cosmetic, reward and ChatGames changes do not trigger another biome pass.
+
+Old BYTE markers from previous plugin versions are treated as outdated once and converted to the new signature after a successful pass. When ChristmasSeason owns biome conversion, loaded and newly loaded configured chunks receive a separate external-owner marker. If the owner changes back to ChristmasFeatures, those chunks no longer appear up to date and are queued for conversion.
+
+The worker processes at most four chunks per tick (default: one). Use `/christmas winter apply` only when you intentionally want to force all currently loaded chunks through the conversion again. It does not synchronously convert unloaded chunks.
+
 If ChristmasSeason is enabled, it owns biome conversion and ChristmasFeatures does not overwrite its biomes; configure the corresponding exclusion list in ChristmasSeason separately. Do not copy the ChristmasFeatures setting into a different plugin unless that plugin supports the same key names.
 
 Important: chunks that an older ChristmasFeatures version already converted have no stored snapshot of their original biome values. This update prevents future conversions from overwriting protected biomes, but cannot reconstruct biomes already lost. Restore those areas from a world backup or regenerate only the affected terrain after a separate backup and review.
