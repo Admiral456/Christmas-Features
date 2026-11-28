@@ -27,7 +27,7 @@ final class ConfigMigration {
             String path,
             Object defaultValue
     ) {
-        if (config.contains(path, false)) {
+        if (config.isSet(path)) {
             return false;
         }
         config.set(path, defaultValue);
@@ -45,7 +45,7 @@ final class ConfigMigration {
             ConfigurationSection defaults
     ) {
         final String path = "chatgames.tasks";
-        if (!config.contains(path, false)) {
+        if (!config.isSet(path)) {
             List<Map<String, Object>> defaultTasks = copyTasks(defaults.getMapList(path));
             if (defaultTasks.isEmpty()) {
                 return false;
