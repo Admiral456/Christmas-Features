@@ -7,20 +7,14 @@ import org.bukkit.scheduler.BukkitTask;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.nio.file.Files;
 
 /**
  * Optional BetterHud integration. BetterHud API classes are loaded reflectively
  * only after BetterHud has been detected, so the plugin remains optional.
  */
 public final class BetterHudBridge {
-    private static final String HUD_ID = "christmas_features_hud_v2";
-    private static final String LEGACY_HUD_ID = "christmas_features_hud";
-
     private final ChristmasFeaturesPlugin plugin;
     private BukkitTask refreshTask;
     private Method refreshMethod;
@@ -78,55 +72,10 @@ public final class BetterHudBridge {
         // administrator customizations or leaving players stuck on an old layout.
         copyIfMissing("betterhud/v2/texts/christmas-font-v2.yml",
                 dataFolder.resolve("texts/christmas-font-v2.yml"));
-        Path layoutPath = dataFolder.resolve("layouts/christmas-layout-v2.yml");
-        copyIfMissing("betterhud/v2/layouts/christmas-layout-v2.yml", layoutPath);
-        removeKeyCountLayoutEntry(layoutPath);
+        copyIfMissing("betterhud/v2/layouts/christmas-layout-v2.yml",
+                dataFolder.resolve("layouts/christmas-layout-v2.yml"));
         copyIfMissing("betterhud/v2/huds/christmas-hud-v2.yml",
                 dataFolder.resolve("huds/christmas-hud-v2.yml"));
-    }
-
-    /** Removes the retired Christmas key counter from an already-installed BetterHud layout. */
-    private void removeKeyCountLayoutEntry(Path layoutPath) throws IOException {
-        if (!Files.exists(layoutPath)) return;
-        java.util.List<String> lines = new java.util.ArrayList<>(Files.readAllLines(layoutPath, StandardCharsets.UTF_8));
-        int infoIndex = lines.indexOf("christmas_features_info_v2:");
-        if (infoIndex < 0) return;
-
-        boolean removedKeyEntry = false;
-        boolean changed = false;
-        for (int i = infoIndex + 1; i < lines.size(); i++) {
-            String line = lines.get(i);
-            if (!line.isEmpty() && !Character.isWhitespace(line.charAt(0))) break;
-            if (!line.matches("    \\d+:")) continue;
-
-            int end = i + 1;
-            while (end < lines.size()) {
-                String candidate = lines.get(end);
-                if (candidate.matches("    \\d+:") || (!candidate.isEmpty() && !Character.isWhitespace(candidate.charAt(0)))) break;
-                end++;
-            }
-            boolean keyEntry = lines.subList(i, end).stream().anyMatch(value -> value.contains("christmas_key_count"));
-            if (keyEntry) {
-                lines.subList(i, end).clear();
-                removedKeyEntry = true;
-                changed = true;
-                i--;
-                continue;
-            }
-            if (removedKeyEntry && line.equals("    3:")) {
-                lines.set(i, "    2:");
-                for (int j = i + 1; j < end; j++) {
-                    if (lines.get(j).trim().equals("y: 26")) {
-                        lines.set(j, lines.get(j).replace("y: 26", "y: 13"));
-                        break;
-                    }
-                }
-                changed = true;
-                removedKeyEntry = false;
-            }
-            i = end - 1;
-        }
-        if (changed) Files.writeString(layoutPath, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
     }
 
     private void copyIfMissing(String resource, Path target) throws IOException {
@@ -139,63 +88,11 @@ public final class BetterHudBridge {
     }
 
     private void ensureDefaultHud(Path configPath) throws IOException {
-        if (!Files.exists(configPath)) {
-            throw new IOException("BetterHud config.yml nebyl nalezen; nelze bezpečně aktivovat vánoční HUD.");
+        Path backup = BetterHudConfigUpdater.update(configPath);
+        if (backup != null) {
+            plugin.getLogger().info("BetterHud config.yml byla rozšířena pouze o vánoční HUD. "
+                    + "Původní soubor je zálohován jako " + backup.getFileName() + ".");
         }
-
-        String original = Files.readString(configPath, StandardCharsets.UTF_8);
-        String updated = migrateDefaultHud(original);
-        if (!updated.equals(original)) {
-            Files.writeString(configPath, updated, StandardCharsets.UTF_8);
-        }
-    }
-
-    /**
-     * Removes only the previous ChristmasFeatures HUD ID, retains all other
-     * default HUD entries and adds the new versioned ID. Supports inline and
-     * block YAML lists without reserializing the user's complete config.
-     */
-    private String migrateDefaultHud(String yaml) {
-        Pattern inlineList = Pattern.compile("(?m)^([ \\t]*)default-hud\\s*:\\s*\\[(.*?)\\](\\s*(?:#.*)?)$");
-        Matcher inline = inlineList.matcher(yaml);
-        if (inline.find()) {
-            String key = inline.group(1) + "default-hud:";
-            String indent = inline.group(1) + "  ";
-            String contents = inline.group(2).trim();
-            StringBuilder replacement = new StringBuilder(key).append('\n');
-            if (!contents.isEmpty()) {
-                for (String entry : contents.split(",")) {
-                    String value = entry.trim();
-                    String plain = value.replace("\"", "").replace("'", "");
-                    if (!value.isEmpty() && !plain.equals(LEGACY_HUD_ID) && !plain.equals(HUD_ID)) {
-                        replacement.append(indent).append("- ").append(value).append('\n');
-                    }
-                }
-            }
-            replacement.append(indent).append("- ").append(HUD_ID).append(inline.group(3));
-            return inline.replaceFirst(Matcher.quoteReplacement(replacement.toString()));
-        }
-
-        Pattern legacyEntry = Pattern.compile(
-                "(?m)^[ \\t]*-[ \\t]*" + Pattern.quote(LEGACY_HUD_ID) + "[ \\t]*(?:\\r?\n|$)");
-        String updated = legacyEntry.matcher(yaml).replaceAll("");
-
-        Pattern activeEntry = Pattern.compile("(?m)^[ \\t]*-[ \\t]*" + Pattern.quote(HUD_ID) + "[ \\t]*$");
-        if (activeEntry.matcher(updated).find()) return updated;
-
-        Pattern key = Pattern.compile("(?m)^([ \\t]*)default-hud\\s*:(?:[ \\t]*(?:#.*)?)$");
-        Matcher matcher = key.matcher(updated);
-        if (matcher.find()) {
-            String keyLine = matcher.group();
-            String tail = updated.substring(matcher.end());
-            Matcher existingEntry = Pattern.compile("(?m)^([ \\t]*)-[ \\t]+").matcher(tail);
-            String indent = existingEntry.find() ? existingEntry.group(1) : matcher.group(1) + "  ";
-            String insertion = keyLine + "\n" + indent + "- " + HUD_ID;
-            return updated.substring(0, matcher.start()) + insertion + tail;
-        }
-
-        String separator = updated.endsWith("\n") ? "" : "\n";
-        return updated + separator + "\ndefault-hud:\n  - " + HUD_ID + "\n";
     }
 
     private void refreshNow() {
