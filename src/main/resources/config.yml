@@ -19,6 +19,7 @@ winter:
     - WINDSWEPT_FOREST
     - WINDSWEPT_SAVANNA
   force-snow-weather: true
+  # Synchronous biome updates are clamped to 1-4 chunks per tick.
   chunks-per-tick: 1
   ambience:
     enabled: true
