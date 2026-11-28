@@ -201,7 +201,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 "bosses.winter_boss",
                 "bosses.illusioner",
                 "chest"
-        ).stream().filter(path -> getConfig().contains(path, false)).toList();
+        ).stream().filter(path -> getConfig().isSet(path)).toList();
         if (!retainedLegacyPaths.isEmpty()) {
             getLogger().warning("Nalezeny starší konfigurační sekce, které aktuální verze nepoužívá: "
                     + String.join(", ", retainedLegacyPaths)
