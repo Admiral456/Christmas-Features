@@ -69,8 +69,9 @@ public final class ChatGameManager implements Listener {
     public void scheduleAutoStart() {
         if (autoTask != null) autoTask.cancel();
         if (!plugin.getConfig().getBoolean("chatgames.auto-start.enabled", true)) return;
-        long minutes = Math.max(1L, plugin.getConfig().getLong("chatgames.auto-start.interval-minutes", 20L));
-        long intervalTicks = minutes * 60L * 20L;
+        long intervalTicks = TaskTiming.autoStartIntervalTicks(
+                plugin.getConfig().getLong("chatgames.auto-start.interval-minutes", 20L)
+        );
         autoTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (active == null && !Bukkit.getOnlinePlayers().isEmpty()) start();
         }, intervalTicks, intervalTicks);
@@ -79,7 +80,9 @@ public final class ChatGameManager implements Listener {
     public boolean start() {
         if (active != null || tasks.isEmpty()) return false;
         ChatTask selected = tasks.get(random.nextInt(tasks.size()));
-        int duration = Math.max(15, plugin.getConfig().getInt("chatgames.duration-seconds", 75));
+        int duration = TaskTiming.chatGameDurationSeconds(
+                plugin.getConfig().getInt("chatgames.duration-seconds", 75)
+        );
         GameState state = new GameState(selected, System.currentTimeMillis() + duration * 1000L);
         active = state;
         Bukkit.broadcastMessage("§d§l✦ VÁNOČNÍ CHATGAME ✦");
