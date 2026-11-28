@@ -326,7 +326,6 @@ public final class WinterManager implements Listener {
         if (!plugin.getConfig().getBoolean("winter.enabled", true) || isManagedExternally()) return;
         // Keep the synchronous biome workload bounded even if config.yml contains an extreme value.
         int perTick = Math.max(1, Math.min(4, plugin.getConfig().getInt("winter.chunks-per-tick", 1)));
-        String signature = currentBiomeSignature();
         for (int i = 0; i < perTick && !queue.isEmpty(); i++) {
             ChunkRef ref = queue.poll();
             queued.remove(ref.id());
