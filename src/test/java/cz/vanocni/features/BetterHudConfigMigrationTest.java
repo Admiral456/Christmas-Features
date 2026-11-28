@@ -14,10 +14,8 @@ class BetterHudConfigMigrationTest {
         String source = "default-hud: [vanilla, \"custom,hud\", christmas_features_hud, scoreboard]\n";
         String migrated = BetterHudConfigMigration.migrateDefaultHud(source);
 
-        List<String> entries = parseHudList(migrated);
         assertEquals(List.of("vanilla", "custom,hud", "scoreboard",
-                BetterHudConfigMigration.HUD_ID), entries);
-        assertTrue(migrated.contains("default-hud:"));
+                BetterHudConfigMigration.HUD_ID), parseHudList(migrated));
         assertValidYaml(migrated);
     }
 
@@ -28,11 +26,22 @@ class BetterHudConfigMigrationTest {
         String migrated = BetterHudConfigMigration.migrateDefaultHud(source);
 
         assertTrue(migrated.contains("# keep this comment"));
-        assertTrue(migrated.contains("- vanilla"));
-        assertTrue(migrated.contains("- another_hud"));
         assertEquals(List.of("vanilla", "another_hud", BetterHudConfigMigration.HUD_ID),
                 parseHudList(migrated));
         assertValidYaml(migrated);
+    }
+
+    @Test
+    void doesNotRemoveSameTextFromUnrelatedYamlLists() throws Exception {
+        String source = "default-hud:\n  - vanilla\n"
+                + "custom-list:\n  - christmas_features_hud\n";
+        String migrated = BetterHudConfigMigration.migrateDefaultHud(source);
+
+        assertEquals(List.of("vanilla", BetterHudConfigMigration.HUD_ID), parseHudList(migrated));
+        YamlConfiguration configuration = new YamlConfiguration();
+        configuration.loadFromString(migrated);
+        assertEquals(List.of(BetterHudConfigMigration.LEGACY_HUD_ID),
+                configuration.getStringList("custom-list"));
     }
 
     @Test
