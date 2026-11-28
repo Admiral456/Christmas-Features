@@ -20,7 +20,7 @@ final class ConfigMigration {
 
     /**
      * Adds a value only when the server config itself does not store the path.
-     * Bukkit defaults are deliberately ignored by contains(path, false).
+     * Bukkit defaults are deliberately ignored by using ConfigurationSection.isSet(path).
      */
     static boolean setDefaultIfMissing(
             ConfigurationSection config,
