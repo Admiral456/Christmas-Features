@@ -32,9 +32,11 @@ winter:
 events:
   auto-start:
     enabled: true
+    # Interval is clamped to 1 minute–7 days.
     interval-minutes: 90
   gifts:
     world: world
+    # Duration is clamped to 30 seconds–24 hours.
     duration-seconds: 600
     spawn-count: 10
     radius: 45
@@ -42,6 +44,7 @@ events:
     target-score: 10
   ornaments:
     world: world
+    # Duration is clamped to 30 seconds–24 hours.
     duration-seconds: 300
     spawn-count: 18
     radius: 32
@@ -51,7 +54,9 @@ events:
 chatgames:
   auto-start:
     enabled: true
+    # Interval is clamped to 1 minute–7 days.
     interval-minutes: 20
+  # Duration is clamped to 15 seconds–1 hour.
   duration-seconds: 75
   tasks:
     - question: "Kolik je 17 × 6? Napiš jen číslo."
