@@ -7,7 +7,11 @@ ChristmasFeatures has an optional direct integration with BetterHud. It register
 
 ## Safe upgrade behavior
 
-The integration installs versioned files (`christmas-font-v2.yml`, `christmas-layout-v2.yml`, `christmas-hud-v2.yml`) so later plugin updates do not overwrite existing custom files. On startup it removes only the previous ChristmasFeatures HUD ID (`christmas_features_hud`) from BetterHud's `default-hud` list and adds `christmas_features_hud_v2`. Other HUD entries and BetterHud settings are retained.
+The integration installs versioned files (`christmas-font-v2.yml`, `christmas-layout-v2.yml`, `christmas-hud-v2.yml`) only when those files do not already exist. Existing layout and text files are never edited or overwritten by ChristmasFeatures.
+
+To activate the HUD, the integration may make one narrow change to BetterHud's `config.yml`: remove only the previous ChristmasFeatures HUD ID (`christmas_features_hud`) from `default-hud` and add `christmas_features_hud_v2`. Before writing, it validates the complete YAML and creates a timestamped backup next to the original file (for example `config.yml.christmasfeatures-....bak`). The updated file is written through a temporary file and atomic replacement where supported. Other HUD entries, comments and settings are retained.
+
+If BetterHud's YAML is invalid, or the backup cannot be created, ChristmasFeatures does not modify the file and uses `hud.fallback-mode` instead.
 
 ## First startup after installing the updated ChristmasFeatures JAR
 
