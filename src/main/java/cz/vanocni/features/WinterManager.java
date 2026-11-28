@@ -53,13 +53,19 @@ public final class WinterManager implements Listener {
         if (isManagedExternally()) {
             stopTasks();
             restoreWeather();
-            startAmbienceTask();
+            if (plugin.getConfig().getBoolean("winter.enabled", true)) {
+                markExternalManagedLoadedChunks();
+                startAmbienceTask();
+            } else {
+                clearLoadedChunkMarkers();
+            }
             plugin.getLogger().info("ChristmasSeason je aktivní; správu zimních biomů a počasí přebírá ChristmasSeason. Vánoční třpytky zůstávají aktivní.");
             return;
         }
         if (!plugin.getConfig().getBoolean("winter.enabled", true)) {
             stopTasks();
             restoreWeather();
+            clearLoadedChunkMarkers();
             return;
         }
         applyWeather();
@@ -68,16 +74,41 @@ public final class WinterManager implements Listener {
     }
 
     public void refresh() {
-        if (isManagedExternally() || !plugin.getConfig().getBoolean("winter.enabled", true)) {
+        boolean enabled = plugin.getConfig().getBoolean("winter.enabled", true);
+        if (isManagedExternally()) {
             stopTasks();
             restoreWeather();
             queue.clear();
             queued.clear();
-            if (isManagedExternally() && plugin.getConfig().getBoolean("winter.enabled", true)) {
+            if (enabled) {
+                markExternalManagedLoadedChunks();
                 startAmbienceTask();
+            } else {
+                clearLoadedChunkMarkers();
             }
             return;
         }
+        if (!enabled) {
+            stopTasks();
+            restoreWeather();
+            queue.clear();
+            queued.clear();
+            clearLoadedChunkMarkers();
+            return;
+        }
+        queue.clear();
+        queued.clear();
+        queueLoadedChunks(false);
+        applyWeather();
+        ensureTasks();
+    }
+
+    /**
+     * Explicit administrator action: reapply winter biomes to all currently
+     * loaded chunks, even when their stored biome signature is already current.
+     */
+    public void applyNow() {
+        if (isManagedExternally() || !plugin.getConfig().getBoolean("winter.enabled", true)) return;
         queue.clear();
         queued.clear();
         queueLoadedChunks(true);
@@ -137,8 +168,19 @@ public final class WinterManager implements Listener {
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        if (!isWinterWorld(event.getWorld())) return;
-        enqueue(event.getChunk().getWorld().getUID(), event.getChunk().getX(), event.getChunk().getZ());
+        Chunk chunk = event.getChunk();
+        if (!isSelectedWinterWorld(event.getWorld())
+                || !plugin.getConfig().getBoolean("winter.enabled", true)) {
+            chunk.getPersistentDataContainer().remove(plugin.winterAppliedToken());
+            return;
+        }
+        if (isManagedExternally()) {
+            markExternalManaged(chunk);
+            return;
+        }
+        if (!hasCurrentBiomeMarker(chunk, currentBiomeSignature(chunk.getWorld()))) {
+            enqueue(chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
+        }
     }
 
     @EventHandler
@@ -163,7 +205,11 @@ public final class WinterManager implements Listener {
     }
 
     private boolean isConfiguredWinterWorld(World world) {
-        if (world == null || !plugin.getConfig().getBoolean("winter.enabled", true)) return false;
+        return plugin.getConfig().getBoolean("winter.enabled", true) && isSelectedWinterWorld(world);
+    }
+
+    private boolean isSelectedWinterWorld(World world) {
+        if (world == null) return false;
         List<String> worlds = plugin.getConfig().getStringList("winter.worlds");
         if (worlds.isEmpty()) return world.getEnvironment() == World.Environment.NORMAL;
         return worlds.stream().anyMatch(name -> name.equalsIgnoreCase(world.getName()));
@@ -212,10 +258,61 @@ public final class WinterManager implements Listener {
     private void queueLoadedChunks(boolean force) {
         for (World world : Bukkit.getWorlds()) {
             if (!isWinterWorld(world)) continue;
+            String signature = currentBiomeSignature(world);
             for (Chunk chunk : world.getLoadedChunks()) {
-                if (force) chunk.getPersistentDataContainer().remove(plugin.winterAppliedToken());
-                else if (chunk.getPersistentDataContainer().has(plugin.winterAppliedToken(), PersistentDataType.BYTE)) continue;
+                if (force) {
+                    chunk.getPersistentDataContainer().remove(plugin.winterAppliedToken());
+                } else if (hasCurrentBiomeMarker(chunk, signature)) {
+                    continue;
+                }
                 enqueue(world.getUID(), chunk.getX(), chunk.getZ());
+            }
+        }
+    }
+
+    private String currentBiomeSignature(World world) {
+        return WinterBiomeSignature.create(
+                plugin.getConfig().getString("winter.biome", "SNOWY_PLAINS"),
+                world.getUID().toString(),
+                plugin.getConfig().getStringList("winter.preserve-biomes")
+        );
+    }
+
+    /**
+     * A legacy BYTE marker is deliberately invalidated once. A STRING marker
+     * is valid only when it matches the complete biome-transforming config.
+     */
+    private boolean hasCurrentBiomeMarker(Chunk chunk, String signature) {
+        var container = chunk.getPersistentDataContainer();
+        if (container.has(plugin.winterAppliedToken(), PersistentDataType.BYTE)) {
+            container.remove(plugin.winterAppliedToken());
+            return false;
+        }
+        return signature.equals(container.get(plugin.winterAppliedToken(), PersistentDataType.STRING));
+    }
+
+    private void markExternalManagedLoadedChunks() {
+        if (!plugin.getConfig().getBoolean("winter.enabled", true)) return;
+        for (World world : Bukkit.getWorlds()) {
+            if (!isSelectedWinterWorld(world)) continue;
+            for (Chunk chunk : world.getLoadedChunks()) {
+                markExternalManaged(chunk);
+            }
+        }
+    }
+
+    private void markExternalManaged(Chunk chunk) {
+        chunk.getPersistentDataContainer().set(
+                plugin.winterAppliedToken(),
+                PersistentDataType.STRING,
+                WinterBiomeSignature.EXTERNAL_MANAGED
+        );
+    }
+
+    private void clearLoadedChunkMarkers() {
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                chunk.getPersistentDataContainer().remove(plugin.winterAppliedToken());
             }
         }
     }
@@ -226,8 +323,9 @@ public final class WinterManager implements Listener {
     }
 
     private void processQueue() {
-        if (!plugin.getConfig().getBoolean("winter.enabled", true)) return;
-        int perTick = Math.max(1, plugin.getConfig().getInt("winter.chunks-per-tick", 1));
+        if (!plugin.getConfig().getBoolean("winter.enabled", true) || isManagedExternally()) return;
+        // Keep the synchronous biome workload bounded even if config.yml contains an extreme value.
+        int perTick = Math.max(1, Math.min(4, plugin.getConfig().getInt("winter.chunks-per-tick", 1)));
         for (int i = 0; i < perTick && !queue.isEmpty(); i++) {
             ChunkRef ref = queue.poll();
             queued.remove(ref.id());
@@ -235,13 +333,17 @@ public final class WinterManager implements Listener {
             if (world == null || !isWinterWorld(world) || !world.isChunkLoaded(ref.x(), ref.z())) continue;
 
             Chunk chunk = world.getChunkAt(ref.x(), ref.z());
-            if (chunk.getPersistentDataContainer().has(plugin.winterAppliedToken(), PersistentDataType.BYTE)) continue;
-            applyBiome(chunk);
-            chunk.getPersistentDataContainer().set(plugin.winterAppliedToken(), PersistentDataType.BYTE, (byte) 1);
+            String chunkSignature = currentBiomeSignature(world);
+            if (hasCurrentBiomeMarker(chunk, chunkSignature)) continue;
+            if (applyBiome(chunk)) {
+                chunk.getPersistentDataContainer().set(
+                        plugin.winterAppliedToken(), PersistentDataType.STRING, chunkSignature
+                );
+            }
         }
     }
 
-    private void applyBiome(Chunk chunk) {
+    private boolean applyBiome(Chunk chunk) {
         String configured = plugin.getConfig().getString("winter.biome", "SNOWY_PLAINS");
         var biomeRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
         NamespacedKey configuredKey = parseBiomeKey(configured);
@@ -252,7 +354,7 @@ public final class WinterManager implements Listener {
         }
         if (winterBiome == null) {
             plugin.getLogger().severe("Biome minecraft:snowy_plains není dostupný; zimní konverze chunku byla přeskočena.");
-            return;
+            return false;
         }
 
         World world = chunk.getWorld();
@@ -272,6 +374,7 @@ public final class WinterManager implements Listener {
                 }
             }
         }
+        return true;
     }
 
     private NamespacedKey parseBiomeKey(String configuredName) {

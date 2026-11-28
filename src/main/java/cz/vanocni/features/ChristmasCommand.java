@@ -61,9 +61,11 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 if (args.length > 1 && args[1].equalsIgnoreCase("apply")) {
                     if (plugin.winter().isManagedExternally()) {
                         sender.sendMessage("§eZimní biomy spravuje ChristmasSeason. Použij /xmas biome convert-all <radius> <world> confirm.");
+                    } else if (!plugin.getConfig().getBoolean("winter.enabled", true)) {
+                        sender.sendMessage("§eZimní systém je vypnutý v config.yml. Nejprve nastav winter.enabled: true a bezpečně načti konfiguraci.");
                     } else {
-                        plugin.winter().refresh();
-                        sender.sendMessage("§aZimní biom se znovu aplikuje na načtené chunky. Nové chunky se upraví automaticky.");
+                        plugin.winter().applyNow();
+                        sender.sendMessage("§aBylo vynuceno nové zpracování všech právě načtených chunků. Nové chunky se upraví automaticky.");
                     }
                 } else sender.sendMessage("§ePoužití: /christmas winter apply");
             }
