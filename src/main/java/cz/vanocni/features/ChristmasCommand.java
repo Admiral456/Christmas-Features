@@ -36,14 +36,17 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "status" -> handleStatus(sender);
             case "reload" -> {
-                plugin.reloadConfig();
+                if (!plugin.reloadConfigSafely()) {
+                    sender.sendMessage("§cChristmasFeatures: reload byl zrušen. Původní konfigurace zůstává aktivní; oprav config.yml a zkontroluj případnou zálohu .corrupt-....bak.");
+                    return true;
+                }
                 plugin.events().scheduleAutoStart();
                 plugin.chatGames().reloadTasks();
                 plugin.chatGames().scheduleAutoStart();
                 plugin.winter().refresh();
                 plugin.cosmetics().refresh();
-                plugin.getLogger().info("Konfigurace ChristmasFeatures byla znovu načtena.");
-                sender.sendMessage("§aChristmasFeatures: konfigurace byla znovu načtena.");
+                plugin.getLogger().info("Konfigurace ChristmasFeatures byla bezpečně znovu načtena.");
+                sender.sendMessage("§aChristmasFeatures: konfigurace byla bezpečně znovu načtena.");
                 if (plugin.winter().isManagedExternally()) {
                     sender.sendMessage("§eZimní svět spravuje ChristmasSeason. Jeho nastavení načti příkazem /xmas reload.");
                 }
