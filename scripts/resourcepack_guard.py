@@ -147,6 +147,9 @@ def _model_refs(value: Any):
 
 def _resource_ref_target(kind: str, identifier: str) -> str | None:
     if kind == "texture" and identifier.startswith("#"):
+        variable = identifier[1:]
+        if not variable or not re.fullmatch(r"[a-z0-9._-]+", variable):
+            raise GuardError(f"Invalid texture variable: {identifier!r}")
         return None  # Texture variables are resolved through the model parent chain.
     if ":" in identifier:
         namespace, path = identifier.split(":", 1)
