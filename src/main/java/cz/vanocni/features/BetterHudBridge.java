@@ -4,18 +4,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
 
 /**
  * Optional BetterHud integration. BetterHud API classes are loaded reflectively
@@ -95,55 +87,10 @@ public final class BetterHudBridge {
     }
 
     private void ensureDefaultHud(Path configPath) throws IOException {
-        if (!Files.isRegularFile(configPath)) {
-            throw new IOException("BetterHud config.yml nebyl nalezen; nelze bezpečně aktivovat vánoční HUD.");
-        }
-
-        String original = Files.readString(configPath, StandardCharsets.UTF_8);
-        validateBetterHudYaml(original, configPath);
-
-        String updated = BetterHudConfigMigration.migrateDefaultHud(original);
-        if (updated.equals(original)) {
-            return;
-        }
-        validateBetterHudYaml(updated, configPath);
-
-        String suffix = System.currentTimeMillis() + "-" + Long.toHexString(System.nanoTime());
-        Path backup = configPath.resolveSibling(configPath.getFileName() + ".christmasfeatures-" + suffix + ".bak");
-        Files.copy(configPath, backup);
-
-        Path temporary = Files.createTempFile(
-                configPath.getParent(),
-                configPath.getFileName() + ".",
-                ".tmp"
-        );
-        try {
-            Files.writeString(
-                    temporary,
-                    updated,
-                    StandardCharsets.UTF_8,
-                    StandardOpenOption.TRUNCATE_EXISTING,
-                    StandardOpenOption.WRITE
-            );
-            try {
-                Files.move(temporary, configPath, StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException exception) {
-                Files.move(temporary, configPath, StandardCopyOption.REPLACE_EXISTING);
-            }
-            plugin.getLogger().info("BetterHud config.yml byla rozšířena pouze o vánoční HUD. Původní soubor: "
-                    + backup.getFileName());
-        } finally {
-            Files.deleteIfExists(temporary);
-        }
-    }
-
-    private void validateBetterHudYaml(String yaml, Path source) throws IOException {
-        try {
-            new YamlConfiguration().loadFromString(yaml);
-        } catch (InvalidConfigurationException exception) {
-            throw new IOException("BetterHud YAML je neplatný (" + source.getFileName()
-                    + "); konfigurace nebyla změněna.", exception);
+        Path backup = BetterHudConfigUpdater.update(configPath);
+        if (backup != null) {
+            plugin.getLogger().info("BetterHud config.yml byla rozšířena pouze o vánoční HUD. "
+                    + "Původní soubor je zálohován jako " + backup.getFileName() + ".");
         }
     }
 
