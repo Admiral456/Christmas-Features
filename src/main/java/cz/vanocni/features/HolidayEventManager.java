@@ -79,12 +79,14 @@ public final class HolidayEventManager implements Listener {
     public void scheduleAutoStart() {
         if (autoTask != null) autoTask.cancel();
         if (!plugin.getConfig().getBoolean("events.auto-start.enabled", true)) return;
-        long minutes = Math.max(1L, plugin.getConfig().getLong("events.auto-start.interval-minutes", 90L));
+        long intervalTicks = TaskTiming.autoStartIntervalTicks(
+                plugin.getConfig().getLong("events.auto-start.interval-minutes", 90L)
+        );
         autoTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (active == null && !Bukkit.getOnlinePlayers().isEmpty()) {
                 start(random.nextBoolean() ? "gifts" : "ornaments");
             }
-        }, minutes * 60L * 20L, minutes * 60L * 20L);
+        }, intervalTicks, intervalTicks);
     }
 
     public boolean start(String requestedType) {
@@ -105,7 +107,9 @@ public final class HolidayEventManager implements Listener {
         // Guard against accidental extreme values in server configuration.
         int count = Math.min(128, Math.max(1, plugin.getConfig().getInt(path + ".spawn-count", 12)));
         int radius = Math.min(128, Math.max(5, plugin.getConfig().getInt(path + ".radius", 28)));
-        int duration = Math.max(30, plugin.getConfig().getInt(path + ".duration-seconds", 300));
+        int duration = TaskTiming.eventDurationSeconds(
+                plugin.getConfig().getInt(path + ".duration-seconds", 300)
+        );
         int target = Math.max(1, plugin.getConfig().getInt(path + ".target-score", 5));
         double minDistance = Math.max(0.0, Math.min(32.0,
                 plugin.getConfig().getDouble(path + ".min-distance-between-items",
