@@ -255,7 +255,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (eventManager != null) eventManager.stop("Plugin vypnut.", false);
+        if (eventManager != null) eventManager.shutdown();
         if (chatGameManager != null) chatGameManager.stop("Plugin vypnut.", false);
         if (activityHud != null) activityHud.shutdown();
         if (betterHudBridge != null) betterHudBridge.shutdown();
