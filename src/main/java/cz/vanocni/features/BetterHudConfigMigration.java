@@ -1,5 +1,10 @@
 package cz.vanocni.features;
 
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -15,33 +20,29 @@ final class BetterHudConfigMigration {
     }
 
     static String migrateDefaultHud(String yaml) {
-        Pattern inlineList = Pattern.compile("(?m)^([ \\t]*)default-hud\\s*:\\s*\\[(.*?)\\](\\s*(?:#.*)?)$");
+        Pattern inlineList = Pattern.compile(
+                "(?m)^([ \\t]*)default-hud\\s*:\\s*\\[(.*?)\\]([ \\t]*(?:#.*)?)$"
+        );
         Matcher inline = inlineList.matcher(yaml);
         if (inline.find()) {
+            List<String> entries = parseInlineList(inline.group(2));
             String key = inline.group(1) + "default-hud:";
             String indent = inline.group(1) + "  ";
-            String contents = inline.group(2).trim();
             StringBuilder replacement = new StringBuilder(key).append('\n');
-            if (!contents.isEmpty()) {
-                for (String entry : contents.split(",")) {
-                    String value = entry.trim();
-                    String plain = value.replace("\"", "").replace("'", "");
-                    if (!value.isEmpty() && !plain.equals(LEGACY_HUD_ID) && !plain.equals(HUD_ID)) {
-                        replacement.append(indent).append("- ").append(value).append('\n');
-                    }
+
+            for (String entry : entries) {
+                if (!entry.equals(LEGACY_HUD_ID) && !entry.equals(HUD_ID)) {
+                    replacement.append(indent).append("- ").append(quoteYamlString(entry)).append('\n');
                 }
             }
             replacement.append(indent).append("- ").append(HUD_ID).append(inline.group(3));
             return inline.replaceFirst(Matcher.quoteReplacement(replacement.toString()));
         }
 
-        Pattern legacyEntry = Pattern.compile(
-                "(?m)^[ \\t]*-[ \\t]*" + Pattern.quote(LEGACY_HUD_ID) + "[ \\t]*(?:\\r?\n|$)");
+        Pattern legacyEntry = listEntryPattern(LEGACY_HUD_ID);
         String updated = legacyEntry.matcher(yaml).replaceAll("");
 
-        Pattern activeEntry = Pattern.compile(
-                "(?m)^[ \\t]*-[ \\t]*" + Pattern.quote(HUD_ID) + "[ \\t]*$");
-        if (activeEntry.matcher(updated).find()) {
+        if (listEntryPattern(HUD_ID).matcher(updated).find()) {
             return updated;
         }
 
@@ -58,5 +59,49 @@ final class BetterHudConfigMigration {
 
         String separator = updated.endsWith("\n") ? "" : "\n";
         return updated + separator + "\ndefault-hud:\n  - " + HUD_ID + "\n";
+    }
+
+    private static List<String> parseInlineList(String contents) {
+        YamlConfiguration parsed = new YamlConfiguration();
+        try {
+            parsed.loadFromString("default-hud: [" + contents + "]\n");
+        } catch (InvalidConfigurationException exception) {
+            throw new IllegalArgumentException("BetterHud default-hud inline list is invalid.", exception);
+        }
+
+        List<?> rawEntries = parsed.getList("default-hud");
+        if (rawEntries == null) {
+            throw new IllegalArgumentException("BetterHud default-hud must be a YAML list.");
+        }
+
+        List<String> entries = new ArrayList<>(rawEntries.size());
+        for (Object entry : rawEntries) {
+            if (!(entry instanceof String value)) {
+                throw new IllegalArgumentException(
+                        "BetterHud default-hud contains a non-string value; it was not migrated."
+                );
+            }
+            entries.add(value);
+        }
+        return entries;
+    }
+
+    private static Pattern listEntryPattern(String id) {
+        String scalar = "(?:" + Pattern.quote(id)
+                + "|\"" + Pattern.quote(id) + "\""
+                + "|'" + Pattern.quote(id) + "')";
+        return Pattern.compile(
+                "(?m)^[ \\t]*-[ \\t]*" + scalar + "[ \\t]*(?:#.*)?(?:\\r?\\n|$)"
+        );
+    }
+
+    private static String quoteYamlString(String value) {
+        return "\"" + value
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n")
+                .replace("\t", "\\t")
+                + "\"";
     }
 }
