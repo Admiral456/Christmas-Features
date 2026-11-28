@@ -108,17 +108,45 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
      * A malformed YAML file is backed up and the plugin fails closed.
      */
     private boolean validateMainConfig() {
+        return validateMainConfigFile("start");
+    }
+
+    /**
+     * Reloads config only after the on-disk YAML has been parsed successfully.
+     * When validation fails, the current in-memory configuration and running
+     * managers remain untouched.
+     */
+    public boolean reloadConfigSafely() {
+        if (!validateMainConfigFile("reload")) {
+            getLogger().severe("Reload ChristmasFeatures byl zrušen; dosavadní konfigurace zůstává aktivní v paměti.");
+            return false;
+        }
+
+        reloadConfig();
+        migrateConfig();
+        return true;
+    }
+
+    private boolean validateMainConfigFile(String operation) {
         File configFile = new File(getDataFolder(), "config.yml");
         try {
-            new YamlConfiguration().load(configFile);
+            ConfigFileSafety.validateYaml(configFile);
             return true;
         } catch (IOException | InvalidConfigurationException exception) {
             File backup = backupInvalidYaml(configFile);
-            String backupInfo = backup == null
-                    ? " Zálohu se nepodařilo vytvořit; původní soubor zůstal nedotčen."
-                    : " Záloha: " + backup.getName();
-            getLogger().severe("Soubor config.yml je neplatný YAML: " + exception.getMessage()
-                    + "." + backupInfo + " ChristmasFeatures se vypíná, aby konfiguraci nepřepsal.");
+            String backupInfo;
+            if (backup != null) {
+                backupInfo = " Záloha: " + backup.getName() + ".";
+            } else if (configFile.isFile()) {
+                backupInfo = " Zálohu se nepodařilo vytvořit; původní soubor zůstal nedotčen.";
+            } else {
+                backupInfo = " Soubor config.yml nebyl nalezen; žádná záloha nebyla vytvořena.";
+            }
+            String action = operation.equals("reload")
+                    ? " Reload byl zrušen a aktivní konfigurace zůstala zachována."
+                    : " ChristmasFeatures se při startu vypíná, aby konfiguraci nepřepsal.";
+            getLogger().severe("Soubor config.yml nelze bezpečně načíst: " + exception.getMessage()
+                    + "." + backupInfo + action);
             return false;
         }
     }
