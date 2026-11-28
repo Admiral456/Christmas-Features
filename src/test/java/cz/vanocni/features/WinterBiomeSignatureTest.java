@@ -46,7 +46,7 @@ class WinterBiomeSignatureTest {
 
     @Test
     void externalManagerMarkerCannotMatchInternalConversionSignature() {
-        String current = signature("SNOWY_PLAINS", List.of("world"), List.of("GROVE"));
+        String current = signature("SNOWY_PLAINS", "world-uuid-1", List.of("GROVE"));
         assertNotEquals(WinterBiomeSignature.EXTERNAL_MANAGED, current);
     }
 
