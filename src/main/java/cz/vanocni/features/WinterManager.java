@@ -178,7 +178,7 @@ public final class WinterManager implements Listener {
             markExternalManaged(chunk);
             return;
         }
-        if (!hasCurrentBiomeMarker(chunk, currentBiomeSignature())) {
+        if (!hasCurrentBiomeMarker(chunk, currentBiomeSignature(chunk.getWorld()))) {
             enqueue(chunk.getWorld().getUID(), chunk.getX(), chunk.getZ());
         }
     }
@@ -256,9 +256,9 @@ public final class WinterManager implements Listener {
     }
 
     private void queueLoadedChunks(boolean force) {
-        String signature = currentBiomeSignature();
         for (World world : Bukkit.getWorlds()) {
             if (!isWinterWorld(world)) continue;
+            String signature = currentBiomeSignature(world);
             for (Chunk chunk : world.getLoadedChunks()) {
                 if (force) {
                     chunk.getPersistentDataContainer().remove(plugin.winterAppliedToken());
@@ -270,10 +270,10 @@ public final class WinterManager implements Listener {
         }
     }
 
-    private String currentBiomeSignature() {
+    private String currentBiomeSignature(World world) {
         return WinterBiomeSignature.create(
                 plugin.getConfig().getString("winter.biome", "SNOWY_PLAINS"),
-                plugin.getConfig().getStringList("winter.worlds"),
+                world.getUID().toString(),
                 plugin.getConfig().getStringList("winter.preserve-biomes")
         );
     }
@@ -334,10 +334,11 @@ public final class WinterManager implements Listener {
             if (world == null || !isWinterWorld(world) || !world.isChunkLoaded(ref.x(), ref.z())) continue;
 
             Chunk chunk = world.getChunkAt(ref.x(), ref.z());
-            if (hasCurrentBiomeMarker(chunk, signature)) continue;
+            String chunkSignature = currentBiomeSignature(world);
+            if (hasCurrentBiomeMarker(chunk, chunkSignature)) continue;
             if (applyBiome(chunk)) {
                 chunk.getPersistentDataContainer().set(
-                        plugin.winterAppliedToken(), PersistentDataType.STRING, signature
+                        plugin.winterAppliedToken(), PersistentDataType.STRING, chunkSignature
                 );
             }
         }
