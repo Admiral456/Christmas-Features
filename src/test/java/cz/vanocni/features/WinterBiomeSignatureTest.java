@@ -11,12 +11,12 @@ class WinterBiomeSignatureTest {
     void listOrderCaseAndWhitespaceDoNotChangeSignature() {
         String first = WinterBiomeSignature.create(
                 "SNOWY_PLAINS",
-                List.of("world", "world_nether"),
+                "world-uuid-1",
                 List.of("MEADOW", "GROVE", "FROZEN_PEAKS")
         );
         String reordered = WinterBiomeSignature.create(
                 " snowy_plains ",
-                List.of(" WORLD_NETHER ", "WORLD", "world"),
+                " WORLD-UUID-1 ",
                 List.of("frozen_peaks", " grove ", "meadow")
         );
 
@@ -25,22 +25,22 @@ class WinterBiomeSignatureTest {
 
     @Test
     void changingTargetBiomeChangesSignature() {
-        String first = signature("SNOWY_PLAINS", List.of("world"), List.of("GROVE"));
-        String second = signature("SNOWY_TAIGA", List.of("world"), List.of("GROVE"));
+        String first = signature("SNOWY_PLAINS", "world-uuid-1", List.of("GROVE"));
+        String second = signature("SNOWY_TAIGA", "world-uuid-1", List.of("GROVE"));
         assertNotEquals(first, second);
     }
 
     @Test
-    void changingWorldScopeChangesSignature() {
-        String first = signature("SNOWY_PLAINS", List.of("world"), List.of("GROVE"));
-        String second = signature("SNOWY_PLAINS", List.of("world", "world_nether"), List.of("GROVE"));
+    void changingWorldIdentityChangesOnlyThatWorldSignature() {
+        String first = signature("SNOWY_PLAINS", "overworld-uuid", List.of("GROVE"));
+        String second = signature("SNOWY_PLAINS", "nether-uuid", List.of("GROVE"));
         assertNotEquals(first, second);
     }
 
     @Test
     void changingPreservedBiomeListChangesSignature() {
-        String first = signature("SNOWY_PLAINS", List.of("world"), List.of("GROVE"));
-        String second = signature("SNOWY_PLAINS", List.of("world"), List.of("GROVE", "MEADOW"));
+        String first = signature("SNOWY_PLAINS", "world-uuid-1", List.of("GROVE"));
+        String second = signature("SNOWY_PLAINS", "world-uuid-1", List.of("GROVE", "MEADOW"));
         assertNotEquals(first, second);
     }
 
@@ -50,7 +50,7 @@ class WinterBiomeSignatureTest {
         assertNotEquals(WinterBiomeSignature.EXTERNAL_MANAGED, current);
     }
 
-    private String signature(String biome, List<String> worlds, List<String> preserved) {
-        return WinterBiomeSignature.create(biome, worlds, preserved);
+    private String signature(String biome, String worldId, List<String> preserved) {
+        return WinterBiomeSignature.create(biome, worldId, preserved);
     }
 }
