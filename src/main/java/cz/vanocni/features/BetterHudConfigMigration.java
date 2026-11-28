@@ -76,15 +76,17 @@ final class BetterHudConfigMigration {
                 itemIndent = indentation + "  ";
             }
             String ending = lineEndingOf(yaml);
-            if (!migratedBody.isEmpty() && !migratedBody.endsWith("\\n") && !migratedBody.endsWith("\\r")) {
+            if (!migratedBody.isEmpty() && !migratedBody.endsWith("\n") && !migratedBody.endsWith("\r")) {
                 migratedBody += ending;
             }
             migratedBody += itemIndent + "- " + HUD_ID + ending;
         }
 
-        return yaml.substring(0, contentStart)
-                + migratedBody
-                + yaml.substring(sectionEnd);
+        String prefix = yaml.substring(0, contentStart);
+        if (contentStart == keyLineEnd) {
+            prefix += lineEndingOf(yaml);
+        }
+        return prefix + migratedBody + yaml.substring(sectionEnd);
     }
 
     private static int findLineEnd(String value, int from) {
