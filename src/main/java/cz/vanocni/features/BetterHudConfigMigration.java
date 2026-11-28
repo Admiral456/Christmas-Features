@@ -29,7 +29,7 @@ final class BetterHudConfigMigration {
 
         String indentation = keyMatcher.group(1);
         String value = keyMatcher.group(2);
-        Pattern inlineValue = Pattern.compile("^[ \\t]*\\[(.*)\\][ \\t]*(?:#.*)?$");
+        Pattern inlineValue = Pattern.compile("^[ \\t]*\\[(.*)\\]([ \\t]*(?:#.*)?)$");
         Matcher inlineMatcher = inlineValue.matcher(value);
         int keyLineEnd = findLineEnd(yaml, keyMatcher.end());
         int contentStart = afterLineEnding(yaml, keyLineEnd);
@@ -37,9 +37,10 @@ final class BetterHudConfigMigration {
         if (inlineMatcher.matches()) {
             List<String> entries = parseInlineList(inlineMatcher.group(1));
             String lineEnding = lineEndingOf(yaml);
-            String keyLine = yaml.substring(keyMatcher.start(), keyLineEnd);
-            StringBuilder replacement = new StringBuilder(keyLine).append(lineEnding);
             String itemIndent = indentation + "  ";
+            StringBuilder replacement = new StringBuilder(indentation)
+                    .append("default-hud:")
+                    .append(lineEnding);
             for (String entry : entries) {
                 if (!entry.equals(LEGACY_HUD_ID) && !entry.equals(HUD_ID)) {
                     replacement.append(itemIndent)
@@ -48,11 +49,15 @@ final class BetterHudConfigMigration {
                             .append(lineEnding);
                 }
             }
-            replacement.append(itemIndent).append("- ").append(HUD_ID);
-            String trailing = yaml.substring(keyLineEnd, contentStart);
+            replacement.append(itemIndent)
+                    .append("- ")
+                    .append(HUD_ID)
+                    .append(inlineMatcher.group(2));
+            if (contentStart > keyLineEnd) {
+                replacement.append(yaml, keyLineEnd, contentStart);
+            }
             return yaml.substring(0, keyMatcher.start())
                     + replacement
-                    + trailing
                     + yaml.substring(contentStart);
         }
 
@@ -70,7 +75,11 @@ final class BetterHudConfigMigration {
             if (itemIndent == null) {
                 itemIndent = indentation + "  ";
             }
-            migratedBody = itemIndent + "- " + HUD_ID + lineEndingOf(yaml) + migratedBody;
+            String ending = lineEndingOf(yaml);
+            if (!migratedBody.isEmpty() && !migratedBody.endsWith("\\n") && !migratedBody.endsWith("\\r")) {
+                migratedBody += ending;
+            }
+            migratedBody += itemIndent + "- " + HUD_ID + ending;
         }
 
         return yaml.substring(0, contentStart)
