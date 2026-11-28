@@ -19,10 +19,10 @@ final class WinterBiomeSignature {
     private WinterBiomeSignature() {
     }
 
-    static String create(String targetBiome, List<String> worlds, List<String> preservedBiomes) {
+    static String create(String targetBiome, String worldId, List<String> preservedBiomes) {
         StringBuilder canonical = new StringBuilder(VERSION).append('\n');
         appendValue(canonical, normalize(targetBiome));
-        appendList(canonical, worlds);
+        appendValue(canonical, normalize(worldId));
         appendList(canonical, preservedBiomes);
 
         try {
