@@ -62,6 +62,14 @@ class BetterHudConfigMigrationTest {
     }
 
     @Test
+    void handlesBlockListWithoutTrailingNewline() throws Exception {
+        String source = "default-hud:";
+        String migrated = BetterHudConfigMigration.migrateDefaultHud(source);
+        assertEquals(List.of(BetterHudConfigMigration.HUD_ID), parseHudList(migrated));
+        assertValidYaml(migrated);
+    }
+
+    @Test
     void rejectsInlineListsContainingNonStringValues() {
         String source = "default-hud: [vanilla, { name: nested }]\n";
         assertThrows(IllegalArgumentException.class,
