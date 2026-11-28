@@ -12,13 +12,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 
 public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private static final List<String> DEFAULT_PRESERVED_WINTER_BIOMES = List.of(
@@ -154,73 +148,60 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private void migrateConfig() {
         boolean changed = false;
 
-        if (!getConfig().contains("cosmetics.trails.interval-ticks")) {
-            getConfig().set("cosmetics.trails.interval-ticks", 4);
-            changed = true;
-        }
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "cosmetics.trails.interval-ticks", 4
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES
+        );
 
-        if (!getConfig().contains("winter.preserve-biomes")) {
-            getConfig().set("winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES);
-            changed = true;
-        }
+        // Add defaults only when the server file has no explicit value.
+        // Old default-like values may be intentional administrator settings.
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "events.gifts.spawn-count", 10
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "events.gifts.duration-seconds", 600
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "events.gifts.radius", 45
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "events.gifts.target-score", 10
+        );
 
-        if (getConfig().getInt("events.gifts.spawn-count", 18) == 18) {
-            getConfig().set("events.gifts.spawn-count", 10);
-            changed = true;
-        }
-        if (getConfig().getInt("events.gifts.duration-seconds", 300) == 300) {
-            getConfig().set("events.gifts.duration-seconds", 600);
-            changed = true;
-        }
-        if (getConfig().getInt("events.gifts.radius", 32) == 32) {
-            getConfig().set("events.gifts.radius", 45);
-            changed = true;
-        }
-        if (getConfig().getInt("events.gifts.target-score", 5) == 5) {
-            getConfig().set("events.gifts.target-score", 10);
-            changed = true;
-        }
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "cosmetics.events.gifts.first-place-commands",
+                List.of("give %player% diamond 10")
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "cosmetics.chatgames.winner-commands",
+                List.of("give %player% emerald 3", "experience add %player% 12 points")
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "cosmetics.chatgames.vip-winner-commands",
+                List.of("give %player% emerald 2", "give %player% gold_ingot 2")
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star"
+        );
 
-        if (getConfig().getStringList("cosmetics.events.gifts.first-place-commands")
-                .equals(List.of("give %player% diamond 3"))) {
-            getConfig().set("cosmetics.events.gifts.first-place-commands", List.of("give %player% diamond 10"));
-            changed = true;
-        }
-        if (getConfig().getStringList("cosmetics.chatgames.winner-commands")
-                .equals(List.of("give %player% emerald 3"))) {
-            getConfig().set("cosmetics.chatgames.winner-commands",
-                    List.of("give %player% emerald 3", "experience add %player% 12 points"));
-            changed = true;
-        }
-        if (!getConfig().contains("cosmetics.chatgames.vip-winner-commands")) {
-            getConfig().set("cosmetics.chatgames.vip-winner-commands",
-                    List.of("give %player% emerald 2", "give %player% gold_ingot 2"));
-            changed = true;
-        }
-        if (!getConfig().contains("cosmetics.chatgames.vip-trailstudio-effect")) {
-            getConfig().set("cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star");
-            changed = true;
-        }
-
-        if (!getConfig().contains("grinch.menu.gift-start-cooldown-seconds")) {
-            getConfig().set("grinch.menu.gift-start-cooldown-seconds", 1800);
-            changed = true;
-        }
-        if (!getConfig().contains("grinch.menu.chatgame-start-cooldown-seconds")) {
-            getConfig().set("grinch.menu.chatgame-start-cooldown-seconds", 900);
-            changed = true;
-        }
-        if (getConfig().getString("grinch.menu.tags-command", "").isBlank()) {
-            getConfig().set("grinch.menu.tags-command", "christmas cosmetics %player% tag");
-            changed = true;
-        }
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "grinch.menu.gift-start-cooldown-seconds", 1800
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "grinch.menu.chatgame-start-cooldown-seconds", 900
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "grinch.menu.tags-command", "christmas cosmetics %player% tag"
+        );
 
         List<String> retainedLegacyPaths = List.of(
                 "bosses.frost_emperor",
                 "bosses.winter_boss",
                 "bosses.illusioner",
                 "chest"
-        ).stream().filter(getConfig()::contains).toList();
+        ).stream().filter(path -> getConfig().contains(path, false)).toList();
         if (!retainedLegacyPaths.isEmpty()) {
             getLogger().warning("Nalezeny starší konfigurační sekce, které aktuální verze nepoužívá: "
                     + String.join(", ", retainedLegacyPaths)
@@ -231,44 +212,16 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         if (defaultsStream != null) {
             try (Reader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
                 YamlConfiguration defaults = YamlConfiguration.loadConfiguration(reader);
-                List<Map<String, Object>> merged = new ArrayList<>();
-                Set<String> questions = new HashSet<>();
-
-                for (Map<?, ?> task : getConfig().getMapList("chatgames.tasks")) {
-                    Map<String, Object> copy = new LinkedHashMap<>();
-                    for (Map.Entry<?, ?> entry : task.entrySet()) {
-                        copy.put(String.valueOf(entry.getKey()), entry.getValue());
-                    }
-                    merged.add(copy);
-                    Object question = task.get("question");
-                    if (question != null) questions.add(String.valueOf(question).trim().toLowerCase(Locale.ROOT));
-                }
-
-                for (Map<?, ?> task : defaults.getMapList("chatgames.tasks")) {
-                    Object question = task.get("question");
-                    if (question == null) continue;
-                    String key = String.valueOf(question).trim().toLowerCase(Locale.ROOT);
-                    if (!questions.add(key)) continue;
-                    Map<String, Object> copy = new LinkedHashMap<>();
-                    for (Map.Entry<?, ?> entry : task.entrySet()) {
-                        copy.put(String.valueOf(entry.getKey()), entry.getValue());
-                    }
-                    merged.add(copy);
-                }
-
-                if (merged.size() != getConfig().getMapList("chatgames.tasks").size()) {
-                    getConfig().set("chatgames.tasks", merged);
-                    changed = true;
-                }
+                changed |= ConfigMigration.mergeMissingChatGameTasks(getConfig(), defaults);
             } catch (Exception exception) {
-                getLogger().warning("Nové ChatGames úkoly se nepodařilo sloučit do konfigurace: "
+                getLogger().warning("Nové ChatGames úkoly se nepodařilo bezpečně sloučit do konfigurace: "
                         + exception.getMessage());
             }
         }
 
         if (changed) {
             saveConfig();
-            getLogger().info("Konfigurace byla aktualizována na nové nastavení ChristmasFeatures.");
+            getLogger().info("Do konfigurace byly doplněny pouze chybějící výchozí hodnoty; existující nastavení zůstalo zachováno.");
         }
     }
 
