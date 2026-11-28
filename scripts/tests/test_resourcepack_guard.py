@@ -163,6 +163,10 @@ class ResourcePackGuardTests(unittest.TestCase):
                 validate_pngs=False,
             )
 
+    def test_invalid_texture_variable_is_rejected(self):
+        with self.assertRaisesRegex(guard.GuardError, "Invalid texture variable"):
+            guard._resource_ref_target("texture", "#../escape")
+
     def test_texture_variable_reference_is_not_treated_as_missing_file(self):
         files = {
             "pack.mcmeta": metadata(),
