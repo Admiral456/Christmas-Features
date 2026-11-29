@@ -80,3 +80,7 @@ Správcovské příkazy vyžadují christmas.admin (defaultně OP). Grinchovo me
 ## Modelovaný Grinch
 
 Modelovaný 3D Grinch vyžaduje samostatný import Blockbench modelu do ModelEngine a MythicMobs. Postup a ruční odstranění starého Frost Emperor random spawnu jsou v docs/CHRISTMAS_MOBS_INTEGRATION.md.
+
+## Provozní diagnostika
+
+Pokyny pro kontrolu paměti serveru přes Spark, správné hostování resource packu v ItemsAdder a chybějících volitelných integrací jsou v [docs/SERVER_RUNTIME_DIAGNOSTICS.md](docs/SERVER_RUNTIME_DIAGNOSTICS.md).
