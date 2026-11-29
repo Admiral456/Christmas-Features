@@ -108,25 +108,33 @@ final class BetterHudConfigMigration {
     private static int findBlockSectionEnd(String yaml, int start, int keyIndent) {
         int cursor = start;
         while (cursor < yaml.length()) {
-            int lineEnd = yaml.indexOf('\n', cursor);
+            int lineEnd = yaml.indexOf('\\n', cursor);
             if (lineEnd < 0) {
                 lineEnd = yaml.length();
             }
             String line = yaml.substring(cursor, lineEnd);
             String trimmed = line.trim();
-            if (!trimmed.isEmpty()) {
+            if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
                 int indent = leadingWhitespace(line);
-                if (trimmed.startsWith("#")) {
-                    if (indent <= keyIndent) {
-                        return cursor;
-                    }
-                } else if (indent <= keyIndent) {
+                // YAML permits an indentless block sequence directly below a mapping key:
+                //
+                // default-hud:
+                // - vanilla
+                // - another_hud
+                //
+                // Treat a sequence entry at the key's indentation as part of the list,
+                // not as the next top-level section. This is BetterHud's documented style.
+                if (indent < keyIndent || (indent == keyIndent && !isSequenceEntryLine(trimmed))) {
                     return cursor;
                 }
             }
             cursor = lineEnd < yaml.length() ? lineEnd + 1 : lineEnd;
         }
         return yaml.length();
+    }
+
+    private static boolean isSequenceEntryLine(String trimmed) {
+        return trimmed.equals("-") || trimmed.startsWith("- ") || trimmed.startsWith("-\\t");
     }
 
     private static int leadingWhitespace(String line) {
@@ -138,7 +146,7 @@ final class BetterHudConfigMigration {
     }
 
     private static String findListIndent(String body) {
-        Matcher matcher = Pattern.compile("(?m)^([ \\t]+)-[ \\t]+").matcher(body);
+        Matcher matcher = Pattern.compile("(?m)^([ \\t]*)-[ \\t]+").matcher(body);
         return matcher.find() ? matcher.group(1) : null;
     }
 
