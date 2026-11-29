@@ -11,7 +11,8 @@ Collect comparable measurements on the server console:
 1. After a clean restart and before players join or any large WorldEdit/FAWE operation, run `/spark health show --memory`, `/spark gc`, and `/spark heapsummary`.
 2. Leave the server idle for several minutes, then run `/spark health show --memory` and `/spark heapsummary` again.
 3. Repeat after normal gameplay, and separately after a controlled FAWE operation. Compare the largest retained classes and instance counts between snapshots.
-4. If the summary is insufficient and disk space allows, capture `/spark heapdump --compress gzip`. A full heap dump can be large; do not generate it repeatedly on a nearly full disk.
+4. To identify high allocation churn, optionally run `/spark profiler start --alloc --timeout 60` and inspect the resulting profile. This is different from a retained-heap snapshot.
+5. If the summary is insufficient and disk space allows, capture `/spark heapdump --compress gzip`. A full heap dump can be large; do not generate it repeatedly on a nearly full disk.
 
 Use a separate test copy of the server for plugin isolation. Stop the server before moving plugin JARs, preserve the world and plugin data, and add suspected plugins back in small groups. Do not use PlugManX to unload core plugins or infer a leak from one startup warning.
 
@@ -26,19 +27,10 @@ The uploaded log reports ItemsAdder 4.0.18 selecting `127.0.1.1` and the game po
 ItemsAdder 4.0.17+ supports Simple Self Host. For 4.0.18, prefer its automatic address detection if your hosting provider supports it:
 
 ```yaml
-resource-pack:
-  hosting:
-    simple_self_host:
-      enabled: true
-      server_address: auto
-    self-host:
-      enabled: false
-    external-host:
-      enabled: false
-    lobfile:
-      enabled: false
-    no-host:
-      enabled: false
+hosting:
+  simple_self_host:
+    enabled: true
+    server_address: auto
 ```
 
 After changing the file, restart the server and run `/iazip`. Check the generated pack URL in the console and make sure it is reachable from outside the hosting machine. If your host requires manual self-hosting instead, use the public address and the additional resource-pack port allocated by the host; do not use `127.0.0.1`, `127.0.1.1`, or the Minecraft game port for that purpose.
