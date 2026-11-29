@@ -78,11 +78,11 @@ class BetterHudConfigMigrationTest {
 
     @Test
     void migratesBetterHudIndentlessBlockSequenceAndKeepsFollowingRootKeys() throws Exception {
-        String source = "debug: false\\n"
-                + "default-hud:\\n"
-                + "- test_hud\\n"
-                + "- another_hud\\n"
-                + "some-other-setting: true\\n";
+        String source = "debug: false\n"
+                + "default-hud:\n"
+                + "- test_hud\n"
+                + "- another_hud\n"
+                + "some-other-setting: true\n";
 
         String migrated = BetterHudConfigMigration.migrateDefaultHud(source);
 
