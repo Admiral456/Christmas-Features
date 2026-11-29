@@ -3,6 +3,8 @@ package cz.vanocni.features;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 
+import java.util.Locale;
+
 public final class ChristmasPlaceholderExpansion extends PlaceholderExpansion {
     private final ChristmasFeaturesPlugin plugin;
 
@@ -32,12 +34,16 @@ public final class ChristmasPlaceholderExpansion extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer player, String params) {
-        if (player == null) return "";
-        return switch (params.toLowerCase(java.util.Locale.ROOT)) {
-            case "tag" -> plugin.cosmetics().tagPlaceholder(player.getUniqueId());
+        if (params == null) return null;
+        String key = params.toLowerCase(Locale.ROOT);
+
+        // Global event state must also be resolvable when PlaceholderAPI has no
+        // player context (for example during server-side parsing).
+        return switch (key) {
+            case "tag" -> player == null ? "" : plugin.cosmetics().tagPlaceholder(player.getUniqueId());
             case "event_active" -> Boolean.toString(plugin.events().isActive());
             case "event_name" -> plugin.events().isActive() ? plugin.events().hudType() : "";
-            case "event_score" -> plugin.events().isActive() && player.isOnline()
+            case "event_score" -> player != null && player.isOnline() && plugin.events().isActive()
                     ? plugin.events().hudScore(player.getPlayer()) : "";
             case "event_time" -> plugin.events().isActive()
                     ? TimeFormat.mmss(plugin.events().remainingSeconds()) : "";
