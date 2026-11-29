@@ -39,11 +39,11 @@ class BetterHudConfigUpdaterTest {
     @Test
     void safelyMigratesIndentlessBetterHudListAndCreatesBackup() throws Exception {
         Path config = temporaryDirectory.resolve("config.yml");
-        String original = "debug: false\\n"
-                + "default-hud:\\n"
-                + "- test_hud\\n"
-                + "- another_hud\\n"
-                + "some-other-setting: true\\n";
+        String original = "debug: false\n"
+                + "default-hud:\n"
+                + "- test_hud\n"
+                + "- another_hud\n"
+                + "some-other-setting: true\n";
         Files.writeString(config, original);
 
         Path backup = BetterHudConfigUpdater.update(config);
@@ -55,7 +55,7 @@ class BetterHudConfigUpdaterTest {
         parsed.loadFromString(updated);
         assertEquals(List.of("test_hud", "another_hud", BetterHudConfigMigration.HUD_ID),
                 parsed.getStringList("default-hud"));
-        assertTrue(parsed.getBoolean("debug") == false);
+        assertFalse(parsed.getBoolean("debug"));
         assertTrue(parsed.getBoolean("some-other-setting"));
     }
 
