@@ -33,9 +33,20 @@ public final class ChristmasPlaceholderExpansion extends PlaceholderExpansion {
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         if (player == null) return "";
-        if (params.equalsIgnoreCase("tag")) {
-            return plugin.cosmetics().tagPlaceholder(player.getUniqueId());
-        }
-        return null;
+        return switch (params.toLowerCase(java.util.Locale.ROOT)) {
+            case "tag" -> plugin.cosmetics().tagPlaceholder(player.getUniqueId());
+            case "event_active" -> Boolean.toString(plugin.events().isActive());
+            case "event_name" -> plugin.events().isActive() ? plugin.events().hudType() : "";
+            case "event_score" -> plugin.events().isActive() && player.isOnline()
+                    ? plugin.events().hudScore(player.getPlayer()) : "";
+            case "event_time" -> plugin.events().isActive()
+                    ? TimeFormat.mmss(plugin.events().remainingSeconds()) : "";
+            case "chatgame_active" -> Boolean.toString(plugin.chatGames().isActive());
+            case "chatgame_question" -> plugin.chatGames().isActive()
+                    ? plugin.chatGames().hudQuestionText() : "";
+            case "chatgame_time" -> plugin.chatGames().isActive()
+                    ? TimeFormat.mmss(plugin.chatGames().remainingSeconds()) : "";
+            default -> null;
+        };
     }
 }
