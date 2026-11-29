@@ -5,6 +5,23 @@ ChristmasFeatures has an optional direct integration with BetterHud. It register
 - `[christmas_event_active]`, `[christmas_event_name]`, `[christmas_event_score]`, `[christmas_event_time]`
 - `[christmas_chatgame_active]`, `[christmas_chatgame_question]`, `[christmas_chatgame_time]`
 
+## PlaceholderAPI identifiers
+
+ChristmasFeatures registers the `christmas` expansion when PlaceholderAPI is enabled. These placeholders are available to other plugins that parse PlaceholderAPI:
+
+| Placeholder | Result |
+|---|---|
+| `%christmas_tag%` | The player's equipped Christmas chat tag |
+| `%christmas_event_active%` | `true` or `false` |
+| `%christmas_event_name%` | Current event name, or empty when no event is active |
+| `%christmas_event_score%` | Current player's event score |
+| `%christmas_event_time%` | Remaining event time in `mm:ss` |
+| `%christmas_chatgame_active%` | `true` or `false` |
+| `%christmas_chatgame_question%` | Current ChatGame question |
+| `%christmas_chatgame_time%` | Remaining ChatGame time in `mm:ss` |
+
+The square-bracket placeholders used in the bundled ChristmasFeatures HUD (for example `[christmas_event_name]`) are registered directly through BetterHud's Java API. They are separate from the percent-delimited PlaceholderAPI expansion above.
+
 ## Safe upgrade behavior
 
 The integration installs versioned files (`christmas-font-v2.yml`, `christmas-layout-v2.yml`, `christmas-hud-v2.yml`) only when those files do not already exist. Existing layout and text files are never edited or overwritten by ChristmasFeatures.
