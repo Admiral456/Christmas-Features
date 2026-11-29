@@ -76,6 +76,22 @@ class BetterHudConfigMigrationTest {
                 () -> BetterHudConfigMigration.migrateDefaultHud(source));
     }
 
+    @Test
+    void migratesBetterHudIndentlessBlockSequenceAndKeepsFollowingRootKeys() throws Exception {
+        String source = "debug: false\\n"
+                + "default-hud:\\n"
+                + "- test_hud\\n"
+                + "- another_hud\\n"
+                + "some-other-setting: true\\n";
+
+        String migrated = BetterHudConfigMigration.migrateDefaultHud(source);
+
+        assertEquals(List.of("test_hud", "another_hud", BetterHudConfigMigration.HUD_ID),
+                parseHudList(migrated));
+        assertTrue(migrated.contains("some-other-setting: true"));
+        assertValidYaml(migrated);
+    }
+
     private List<String> parseHudList(String yaml) throws InvalidConfigurationException {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.loadFromString(yaml);
