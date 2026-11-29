@@ -40,20 +40,20 @@ public final class BetterHudBridge {
             Class<?> apiBridge = Class.forName(
                     "cz.vanocni.features.BetterHudApiBridge", true, plugin.getClass().getClassLoader());
 
-            // BetterHud loads configuration during its own enable phase. Our versioned
-            // files are added after that, so reload before registering custom placeholders.
+            // Register custom placeholders before BetterHud parses the HUD files.
+            // Otherwise the config parser reports "placeholder not found" and skips
+            // the Christmas HUD even though the placeholders are added later.
+            Method registerMethod = apiBridge.getMethod("register", ChristmasFeaturesPlugin.class);
+            refreshMethod = apiBridge.getMethod("refresh", ChristmasFeaturesPlugin.class);
+            clearMethod = apiBridge.getMethod("clear");
+            registerMethod.invoke(null, plugin);
+
             Method reloadMethod = apiBridge.getMethod("reload");
             Object reloadResult = reloadMethod.invoke(null);
             if (!Boolean.TRUE.equals(reloadResult)) {
                 throw new IllegalStateException("BetterHud API did not confirm a successful reload.");
             }
 
-            Method registerMethod = apiBridge.getMethod("register", ChristmasFeaturesPlugin.class);
-            refreshMethod = apiBridge.getMethod("refresh", ChristmasFeaturesPlugin.class);
-            clearMethod = apiBridge.getMethod("clear");
-
-            // Register after reload so placeholders are attached to the live manager.
-            registerMethod.invoke(null, plugin);
             available = true;
             refreshNow();
             refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshNow, 1L, 20L);
