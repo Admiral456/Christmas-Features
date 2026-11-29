@@ -20,7 +20,7 @@ final class BetterHudConfigMigration {
     }
 
     static String migrateDefaultHud(String yaml) {
-        Pattern keyPattern = Pattern.compile("(?m)^([ \\t]*)default-hud[ \\t]*:(.*)$");
+        Pattern keyPattern = Pattern.compile("(?m)^([ \t]*)default-hud[ \t]*:(.*)$");
         Matcher keyMatcher = keyPattern.matcher(yaml);
         if (!keyMatcher.find()) {
             String separator = yaml.endsWith("\n") ? "" : "\n";
@@ -29,7 +29,7 @@ final class BetterHudConfigMigration {
 
         String indentation = keyMatcher.group(1);
         String value = keyMatcher.group(2);
-        Pattern inlineValue = Pattern.compile("^[ \\t]*\\[(.*)\\]([ \\t]*(?:#.*)?)$");
+        Pattern inlineValue = Pattern.compile("^[ \t]*\\[(.*)\\]([ \t]*(?:#.*)?)$");
         Matcher inlineMatcher = inlineValue.matcher(value);
         int keyLineEnd = findLineEnd(yaml, keyMatcher.end());
         int contentStart = afterLineEnding(yaml, keyLineEnd);
@@ -108,7 +108,7 @@ final class BetterHudConfigMigration {
     private static int findBlockSectionEnd(String yaml, int start, int keyIndent) {
         int cursor = start;
         while (cursor < yaml.length()) {
-            int lineEnd = yaml.indexOf('\\n', cursor);
+            int lineEnd = yaml.indexOf('\n', cursor);
             if (lineEnd < 0) {
                 lineEnd = yaml.length();
             }
@@ -134,7 +134,7 @@ final class BetterHudConfigMigration {
     }
 
     private static boolean isSequenceEntryLine(String trimmed) {
-        return trimmed.equals("-") || trimmed.startsWith("- ") || trimmed.startsWith("-\\t");
+        return trimmed.equals("-") || trimmed.startsWith("- ") || trimmed.startsWith("-\t");
     }
 
     private static int leadingWhitespace(String line) {
@@ -146,7 +146,7 @@ final class BetterHudConfigMigration {
     }
 
     private static String findListIndent(String body) {
-        Matcher matcher = Pattern.compile("(?m)^([ \\t]*)-[ \\t]+").matcher(body);
+        Matcher matcher = Pattern.compile("(?m)^([ \t]*)-[ \t]+").matcher(body);
         return matcher.find() ? matcher.group(1) : null;
     }
 
@@ -180,7 +180,7 @@ final class BetterHudConfigMigration {
                 + "|\"" + Pattern.quote(id) + "\""
                 + "|'" + Pattern.quote(id) + "')";
         return Pattern.compile(
-                "(?m)^[ \\t]*-[ \\t]*" + scalar + "[ \\t]*(?:#.*)?(?:\\r?\\n|$)"
+                "(?m)^[ \t]*-[ \t]*" + scalar + "[ \t]*(?:#.*)?(?:\\r?\n|$)"
         );
     }
 
@@ -189,8 +189,8 @@ final class BetterHudConfigMigration {
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"")
                 .replace("\r", "\\r")
-                .replace("\n", "\\n")
-                .replace("\t", "\\t")
+                .replace("\n", "\n")
+                .replace("\t", "\t")
                 + "\"";
     }
 
