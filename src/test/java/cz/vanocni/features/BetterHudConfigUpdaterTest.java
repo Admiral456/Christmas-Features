@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,6 +34,29 @@ class BetterHudConfigUpdaterTest {
         assertTrue(updated.contains("- " + BetterHudConfigMigration.HUD_ID));
         assertTrue(updated.contains("other-setting: true"));
         new YamlConfiguration().loadFromString(updated);
+    }
+
+    @Test
+    void safelyMigratesIndentlessBetterHudListAndCreatesBackup() throws Exception {
+        Path config = temporaryDirectory.resolve("config.yml");
+        String original = "debug: false\n"
+                + "default-hud:\n"
+                + "- test_hud\n"
+                + "- another_hud\n"
+                + "some-other-setting: true\n";
+        Files.writeString(config, original);
+
+        Path backup = BetterHudConfigUpdater.update(config);
+
+        assertNotNull(backup);
+        assertEquals(original, Files.readString(backup));
+        String updated = Files.readString(config);
+        YamlConfiguration parsed = new YamlConfiguration();
+        parsed.loadFromString(updated);
+        assertEquals(List.of("test_hud", "another_hud", BetterHudConfigMigration.HUD_ID),
+                parsed.getStringList("default-hud"));
+        assertFalse(parsed.getBoolean("debug"));
+        assertTrue(parsed.getBoolean("some-other-setting"));
     }
 
     @Test

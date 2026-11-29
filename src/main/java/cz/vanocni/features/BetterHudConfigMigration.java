@@ -20,7 +20,7 @@ final class BetterHudConfigMigration {
     }
 
     static String migrateDefaultHud(String yaml) {
-        Pattern keyPattern = Pattern.compile("(?m)^([ \\t]*)default-hud[ \\t]*:(.*)$");
+        Pattern keyPattern = Pattern.compile("(?m)^([ \t]*)default-hud[ \t]*:(.*)$");
         Matcher keyMatcher = keyPattern.matcher(yaml);
         if (!keyMatcher.find()) {
             String separator = yaml.endsWith("\n") ? "" : "\n";
@@ -29,7 +29,7 @@ final class BetterHudConfigMigration {
 
         String indentation = keyMatcher.group(1);
         String value = keyMatcher.group(2);
-        Pattern inlineValue = Pattern.compile("^[ \\t]*\\[(.*)\\]([ \\t]*(?:#.*)?)$");
+        Pattern inlineValue = Pattern.compile("^[ \t]*\\[(.*)\\]([ \t]*(?:#.*)?)$");
         Matcher inlineMatcher = inlineValue.matcher(value);
         int keyLineEnd = findLineEnd(yaml, keyMatcher.end());
         int contentStart = afterLineEnding(yaml, keyLineEnd);
@@ -114,19 +114,27 @@ final class BetterHudConfigMigration {
             }
             String line = yaml.substring(cursor, lineEnd);
             String trimmed = line.trim();
-            if (!trimmed.isEmpty()) {
+            if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
                 int indent = leadingWhitespace(line);
-                if (trimmed.startsWith("#")) {
-                    if (indent <= keyIndent) {
-                        return cursor;
-                    }
-                } else if (indent <= keyIndent) {
+                // YAML permits an indentless block sequence directly below a mapping key:
+                //
+                // default-hud:
+                // - vanilla
+                // - another_hud
+                //
+                // Treat a sequence entry at the key's indentation as part of the list,
+                // not as the next top-level section. This is BetterHud's documented style.
+                if (indent < keyIndent || (indent == keyIndent && !isSequenceEntryLine(trimmed))) {
                     return cursor;
                 }
             }
             cursor = lineEnd < yaml.length() ? lineEnd + 1 : lineEnd;
         }
         return yaml.length();
+    }
+
+    private static boolean isSequenceEntryLine(String trimmed) {
+        return trimmed.equals("-") || trimmed.startsWith("- ") || trimmed.startsWith("-\t");
     }
 
     private static int leadingWhitespace(String line) {
@@ -138,7 +146,7 @@ final class BetterHudConfigMigration {
     }
 
     private static String findListIndent(String body) {
-        Matcher matcher = Pattern.compile("(?m)^([ \\t]+)-[ \\t]+").matcher(body);
+        Matcher matcher = Pattern.compile("(?m)^([ \t]*)-[ \t]+").matcher(body);
         return matcher.find() ? matcher.group(1) : null;
     }
 
@@ -172,7 +180,7 @@ final class BetterHudConfigMigration {
                 + "|\"" + Pattern.quote(id) + "\""
                 + "|'" + Pattern.quote(id) + "')";
         return Pattern.compile(
-                "(?m)^[ \\t]*-[ \\t]*" + scalar + "[ \\t]*(?:#.*)?(?:\\r?\\n|$)"
+                "(?m)^[ \t]*-[ \t]*" + scalar + "[ \t]*(?:#.*)?(?:\\r?\n|$)"
         );
     }
 
@@ -181,8 +189,8 @@ final class BetterHudConfigMigration {
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"")
                 .replace("\r", "\\r")
-                .replace("\n", "\\n")
-                .replace("\t", "\\t")
+                .replace("\n", "\n")
+                .replace("\t", "\t")
                 + "\"";
     }
 
