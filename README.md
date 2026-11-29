@@ -1,4 +1,4 @@
-# ChristmasFeatures — Paper/Purpur 1.21.10
+# ChristmasFeatures 1.5.2 — Paper/Purpur 1.21.10
 
 Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 21.
 
@@ -10,6 +10,7 @@ Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 2
 - **Grinchovo GUI:** obsahuje hledání dárků, ChatGames, kosmetické tagy a trail efekty. Hledání dárků i ChatGame lze spustit přímo z menu.
 - **ChatGames:** rozšířená sada více než 20 početních úloh, hádanek a Minecraft/vánočních otázek. Odpovědi se kontrolují bez ohledu na velikost písmen, českou diakritiku a běžnou interpunkci. Běžný hráč získá 3 smaragdy a 12 XP; VIP má navíc 2 smaragdy, 2 zlaté ingoty a zvláštní TrailStudio auru.
 - **BetterHud panel:** pravý HUD zobrazuje vánoční sezónu, probíhající event, skóre, čas a úkol ChatGames. Při nedostupnosti BetterHud se použije BossBar.
+- **PlaceholderAPI:** expanze `christmas` poskytuje `%christmas_tag%`, `%christmas_event_active%`, `%christmas_event_name%`, `%christmas_event_score%`, `%christmas_event_time%`, `%christmas_chatgame_active%`, `%christmas_chatgame_question%` a `%christmas_chatgame_time%`.
 - **Vánoční kosmetika:** 7 běžných a 9 VIP propracovaných částicových trailů, chat tagy, čepice a koruny. Pravým kliknutím v menu si lze zobrazit dočasný náhled bez vybavení. Nové traily zahrnují Polární lišku, Srdce z křišťálu, Sněžítko, Aurorového serafa, Astrálního strážce a Ledového leviatana.
 - **TrailStudio kosmetika:** vítězové eventů a ChatGames mohou trvale odemykat částicové efekty.
 - **Zimní svět:** při načítání chunků převádí běžné 3D biomy na SNOWY_PLAINS, ale zachovává horské a větrné horské biomy uvedené v `winter.preserve-biomes`. Každý chunk si ukládá podpis cílového biomu, identity světa a výjimek, takže běžný `/christmas reload` nepřepisuje beze změny již hotové chunky; přidání světa nespouští převod v ostatních světech. Práce je omezena na maximálně 4 chunky za tick. Udržuje sněžení, brání tání sněhu/ledu a přidává decentní venkovní ledové třpytky kolem hráčů. Efekt je omezený počtem částic a nevykresluje se pod střechou, v jeskyních ani ve spectator režimu. Pokud biomy a počasí spravuje ChristmasSeason, třpytky z ChristmasFeatures zůstávají aktivní. Terén ani stavby se znovu negenerují.
