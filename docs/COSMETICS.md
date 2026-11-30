@@ -1,6 +1,6 @@
 # Vánoční kosmetika
 
-Tato část je napsaná pro Paper/Purpur 1.21.10 a nevyžaduje klientské módy ani vlastní resource pack.
+Tato část je určena pro Paper/Purpur 26.2 a Javu 25. Všechny vestavěné traily se vykreslují serverovými částicemi a nevyžadují klientské módy ani vlastní resource pack.
 
 ## Otevření menu
 
@@ -8,7 +8,7 @@ Hráči otevřou menu příkazem \`/christmas cosmetics\`. Grinchovo menu otevř
 
 ## Trail efekty
 
-Všechny efekty jsou vykreslované serverovými částicemi. Jsou tedy viditelné ostatním hráčům v okolí a nevyžadují OptiFine, EMF ani klientský mod. Rychlost vykreslování nastavuje `cosmetics.trails.interval-ticks` (2–10, výchozí 4): nižší hodnota dává plynulejší animaci za cenu více částicových aktualizací, vyšší hodnota snižuje zátěž při větším počtu hráčů. Hodnota se načte i při `/christmas reload`. Mrtvé, neplatné, neviditelné a spectator hráče plugin nevykresluje.
+Všechny efekty vykresluje samostatná třída `TrailRenderer` pomocí serverových částic. Jsou viditelné ostatním hráčům v okolí a nevyžadují OptiFine, EMF ani klientský mod. Renderer má samostatný test, který kontroluje, že každý trail v nabídce má implementaci. VIP efekty jsou záměrně vedeny za rameny nebo kolem spodní části těla; nepoužívají velké opakované výbuchy částic. Rychlost vykreslování nastavuje `cosmetics.trails.interval-ticks` (2–10, výchozí 4): nižší hodnota dává plynulejší animaci za cenu více částicových aktualizací, vyšší hodnota snižuje zátěž při větším počtu hráčů. Hodnota se načte i při `/christmas reload`. Mrtvé, neplatné, neviditelné a spectator hráče plugin nevykresluje.
 
 ### Dostupné všem hráčům
 
@@ -19,22 +19,22 @@ Všechny efekty jsou vykreslované serverovými částicemi. Jsou tedy viditeln�
 | Hvězdný prach | Zlatá hvězdná stopa, která při pohybu září za hráčem |
 | Kometa zimy | Jasná hlava komety s dlouhým, zvlněným ledovým ocasem |
 | Polární liška | Modrobílý spektrální ocas a dvě jiskřící ouška |
-| Srdce z křišťálu | Samostatný obrys srdce z ledových krystalických částic před hráčem |
-| Sněžítko | Kulový prstenec s drobnými sněhovými vločkami uvnitř |
+| Srdce z křišťálu | Samostatný obrys srdce z ledových krystalických částic na horní části zad |
+| Sněžítko | Dva jemné ledové prstence kolem spodní části postavy |
 
 ### VIP efekty
 
 | Efekt | Vzhled |
 |---|---|
-| Nebeská křídla | Zlatá rozevírací křídla s obrysem a vykreslenými pery |
-| Koruna prázdnoty | Dvojitá fialová koruna z portálových částic a run |
-| Ledový fénix | Rozsáhlá ledová křídla, světelný hřeben a pravidelné mrazivé výbuchy |
-| Prismatický drak | Dvě propletené duhové spirály s krystalovými jiskrami |
-| Nebeská bouře | Zlatá a modrá koruna se dvěma protínajícími se orbitálními proudy |
-| Drak zatmění | Temná dračí křídla, portálová aura a duše |
-| Aurorový seraf | Velká polární křídla se zlatou svatozáří |
-| Astrální strážce | Tři rotující ochranné prstence a hvězdné body kolem hráče |
-| Ledový leviatan | Ledový had stoupající kolem těla a zakončený zářícími rohy |
+| Nebeská křídla | Kompaktní zlatá silueta křídel s jemnými pery za rameny |
+| Koruna prázdnoty | Malá fialová koruna z portálových run za hlavou |
+| Ledový fénix | Ledová křídla s jasným obrysem, pery a několika vločkami |
+| Prismatický drak | Dvě barevné dračí spirály v duhovém přechodu kolem zad |
+| Nebeská bouře | Zlatý a modrý orbitální proud kolem pasu a ramen |
+| Drak zatmění | Temný fialový srpek a jemné portálové jiskry za rameny |
+| Aurorový seraf | Polární křídla s dvoubarevnou kresbou a malým zlatým kruhem za hlavou |
+| Astrální strážce | Dva tenké astrální orbitální prstence a několik hvězdných bodů |
+| Ledový leviatan | Ledový had vinoucí se po zádech s drobnou zářící hlavou |
 
 Nabídka obsahuje celkem **7 běžných a 9 VIP trailů**. Menu zobrazuje až 14 položek na stránce a automaticky nabídne další stránku. U každého trailu můžeš **pravým kliknutím zobrazit dočasný náhled**; levým kliknutím trail vybavíš. Náhled nemění uložený trail a po nastavené době se automaticky vrátí původní efekt.
 
@@ -100,7 +100,7 @@ VIP položky jsou viditelné v menu, ale bez tohoto oprávnění je nelze nově 
 
 ## Kompatibilita
 
-- Paper/Purpur 1.21.10, Java 21.
+- Paper/Purpur 26.2, Java 25.
 - PlaceholderAPI je volitelný soft dependency; bez něj funguje menu, čepice a trail částice. Pouze chat placeholder \`%christmas_tag%\` vyžaduje PlaceholderAPI.
 - MythicMobs a ModelEngine zůstávají volitelné pro Grinch a ostatní modelové integrace.
 
