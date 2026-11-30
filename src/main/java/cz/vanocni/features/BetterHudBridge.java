@@ -58,7 +58,7 @@ public final class BetterHudBridge {
             refreshNow();
             refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshNow, 1L, 20L);
             plugin.getLogger().info("BetterHud integrace v2 je aktivní; HUD a vánoční proměnné byly načteny.");
-        } catch (Throwable error) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
             available = false;
             refreshMethod = null;
             clearMethod = null;
@@ -99,7 +99,7 @@ public final class BetterHudBridge {
         if (!available || refreshMethod == null) return;
         try {
             refreshMethod.invoke(null, plugin);
-        } catch (ReflectiveOperationException error) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
             plugin.getLogger().warning("Nepodařilo se aktualizovat vánoční BetterHud proměnné: " + error.getMessage());
         }
     }
@@ -113,7 +113,7 @@ public final class BetterHudBridge {
         if (available && clearMethod != null) {
             try {
                 clearMethod.invoke(null);
-            } catch (ReflectiveOperationException error) {
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
                 plugin.getLogger().fine("BetterHud snapshot cleanup failed: " + error.getMessage());
             }
         }
