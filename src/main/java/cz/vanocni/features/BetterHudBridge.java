@@ -56,14 +56,11 @@ public final class BetterHudBridge {
 
             available = true;
             refreshNow();
+            if (!available) return;
             refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshNow, 1L, 20L);
             plugin.getLogger().info("BetterHud integrace v2 je aktivní; HUD a vánoční proměnné byly načteny.");
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-            available = false;
-            refreshMethod = null;
-            clearMethod = null;
-            plugin.getLogger().log(java.util.logging.Level.WARNING,
-                    "BetterHud integraci se nepodařilo inicializovat; použije se náhradní HUD.", error);
+            failIntegration("BetterHud integraci se nepodařilo inicializovat; použije se náhradní HUD.", error);
         }
     }
 
@@ -100,8 +97,25 @@ public final class BetterHudBridge {
         try {
             refreshMethod.invoke(null, plugin);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-            plugin.getLogger().warning("Nepodařilo se aktualizovat vánoční BetterHud proměnné: " + error.getMessage());
+            failIntegration("Aktualizace BetterHud selhala; přepínám na náhradní HUD.", error);
         }
+    }
+
+    private void failIntegration(String message, Throwable error) {
+        available = false;
+        if (refreshTask != null) {
+            refreshTask.cancel();
+            refreshTask = null;
+        }
+        try {
+            if (clearMethod != null) clearMethod.invoke(null);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException cleanupError) {
+            plugin.getLogger().fine("BetterHud snapshot cleanup failed: " + cleanupError.getMessage());
+        }
+        refreshMethod = null;
+        clearMethod = null;
+        plugin.getLogger().log(java.util.logging.Level.WARNING, message, error);
+        if (plugin.hud() != null) plugin.hud().refresh();
     }
 
     public boolean isAvailable() {
@@ -109,8 +123,11 @@ public final class BetterHudBridge {
     }
 
     public void shutdown() {
-        if (refreshTask != null) refreshTask.cancel();
-        if (available && clearMethod != null) {
+        if (refreshTask != null) {
+            refreshTask.cancel();
+            refreshTask = null;
+        }
+        if (clearMethod != null) {
             try {
                 clearMethod.invoke(null);
             } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
@@ -118,5 +135,7 @@ public final class BetterHudBridge {
             }
         }
         available = false;
+        refreshMethod = null;
+        clearMethod = null;
     }
 }
