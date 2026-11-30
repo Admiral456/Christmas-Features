@@ -40,7 +40,7 @@ VIP skupině přidej oprávnění k VIP trailům:
 /lp group vip permission set christmas.cosmetics.vip true
 ```
 
-Název skupiny `vip` nahraď skutečnou VIP skupinou. ChristmasFeatures ověřuje VIP oprávnění znovu při vybavení i náhledu; DeluxeMenus podmínka je navíc jen pro zobrazení a kliknutí v menu.
+Název skupiny `vip` nahraď skutečnou VIP skupinou. ChristmasFeatures kontroluje VIP oprávnění přes Bukkit API při vybavení i náhledu, takže kontrola funguje s LuckPerms i jiným permissions pluginem a nevyžaduje Vault. DeluxeMenus pouze zobrazuje označení VIP efektů; vlastní ochranu provádí ChristmasFeatures.
 
 ## Otevření z Grinchova NPC
 
