@@ -149,8 +149,8 @@ public final class GrinchMenuManager implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        long cooldown = Math.max(0L, plugin.getConfig().getLong(
-                "grinch.menu.gift-start-cooldown-seconds", 1800L)) * 1000L;
+        long cooldown = TaskTiming.menuCooldownMillis(plugin.getConfig().getLong(
+                "grinch.menu.gift-start-cooldown-seconds", 1800L));
         if (!player.hasPermission("christmas.admin") && now < nextGiftStartAtMillis) {
             long remaining = (nextGiftStartAtMillis - now + 999L) / 1000L;
             player.sendMessage("§eGrinch si musí připravit další hledání. Zkus to za §f"
@@ -173,8 +173,8 @@ public final class GrinchMenuManager implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        long cooldown = Math.max(0L, plugin.getConfig().getLong(
-                "grinch.menu.chatgame-start-cooldown-seconds", 900L)) * 1000L;
+        long cooldown = TaskTiming.menuCooldownMillis(plugin.getConfig().getLong(
+                "grinch.menu.chatgame-start-cooldown-seconds", 900L));
         if (!player.hasPermission("christmas.admin") && now < nextChatGameStartAtMillis) {
             long remaining = (nextChatGameStartAtMillis - now + 999L) / 1000L;
             player.sendMessage("§eDalší úkol může Grinch vyhlásit za §f"
