@@ -87,7 +87,7 @@ public final class CosmeticsManager implements Listener {
                     "Zelený vánoční věnec s červenými bobulemi a zlatou mašlí"),
             new Cosmetic("frost_phoenix", "Vánoční stromeček", true, Material.SPRUCE_SAPLING,
                     "Zelený stromek za zády, červené a zlaté ozdoby a hvězda na vrcholu"),
-            new Cosmetic("prismatic_dragon", "Cukrová spirála", true, Material.CANDY_CANE,
+            new Cosmetic("prismatic_dragon", "Cukrová spirála", true, Material.RED_DYE,
                     "Dvě propletené červené a zelené stuhy se zlatými a bílými jiskrami"),
             new Cosmetic("celestial_tempest", "Rolničková bouře", true, Material.BELL,
                     "Dva úzké orbitální proudy v červené, zelené a zlaté barvě"),
