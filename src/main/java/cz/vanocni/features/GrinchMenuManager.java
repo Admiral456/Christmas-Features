@@ -150,7 +150,7 @@ public final class GrinchMenuManager implements Listener {
 
     private void startGiftHunt(Player player) {
         if (plugin.events().isActive()) {
-            player.sendMessage("§cTeď už probíhá jiný vánoční event. Zkus to později.");
+            RewardCommands.send(plugin, player, "§cTeď už probíhá jiný vánoční event. Zkus to později.");
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.8f);
             return;
         }
@@ -159,36 +159,36 @@ public final class GrinchMenuManager implements Listener {
                 "grinch.menu.gift-start-cooldown-seconds", 1800L));
         if (!player.hasPermission("christmas.admin") && now < nextGiftStartAtMillis) {
             long remaining = (nextGiftStartAtMillis - now + 999L) / 1000L;
-            player.sendMessage("§eGrinch si musí připravit další hledání. Zkus to za §f"
+            RewardCommands.send(plugin, player, "§eGrinch si musí připravit další hledání. Zkus to za §f"
                     + TimeFormat.mmss(remaining) + "§e.");
             return;
         }
-        if (plugin.events().start("gifts")) {
+        if (plugin.events().start("gifts", player.getLocation())) {
             nextGiftStartAtMillis = now + cooldown;
             player.closeInventory();
-            player.sendMessage("§aGrinch zahájil hledání dárků! Vydej se hledat všech 10 balíčků.");
+            RewardCommands.send(plugin, player, "§aGrinch zahájil hledání dárků! Vydej se hledat všech 10 balíčků.");
             player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
         } else {
-            player.sendMessage("§cHledání se nepodařilo spustit. Zkontroluj svět a volná místa kolem spawnu.");
+            RewardCommands.send(plugin, player, "§cHledání se nepodařilo spustit. Zkontroluj svět a volná místa kolem spawnu.");
         }
     }
 
     private void startChatGame(Player player) {
         if (plugin.chatGames().isActive()) {
-            player.sendMessage("§eVánoční ChatGames už právě probíhají. Odpověz na otázku ve veřejném chatu!");
+            RewardCommands.send(plugin, player, "§eVánoční ChatGames už právě probíhají. Odpověz na otázku ve veřejném chatu!");
             return;
         }
         if (!player.hasPermission("christmas.admin")) {
             player.closeInventory();
-            player.sendMessage("§c§lVánoční ChatGames §7se automaticky vyhlašují každých 20 minut. "
+            RewardCommands.send(plugin, player, "§c§lVánoční ChatGames §7se automaticky vyhlašují každých 20 minut. "
                     + "Další otázku sleduj ve veřejném chatu.");
             return;
         }
         if (plugin.chatGames().start()) {
             player.closeInventory();
-            player.sendMessage("§aSprávcovský test vánočních ChatGames byl spuštěn.");
+            RewardCommands.send(plugin, player, "§aSprávcovský test vánočních ChatGames byl spuštěn.");
         } else {
-            player.sendMessage("§cChatGame nelze spustit. Ověř seznam vánočních otázek.");
+            RewardCommands.send(plugin, player, "§cChatGame nelze spustit. Ověř seznam vánočních otázek.");
         }
     }
 
@@ -201,7 +201,7 @@ public final class GrinchMenuManager implements Listener {
             if (resolved.startsWith("/")) resolved = resolved.substring(1);
             player.closeInventory();
             if (Bukkit.dispatchCommand(Bukkit.getConsoleSender(), resolved)) return;
-            player.sendMessage("§eDeluxeMenus příkaz se nepodařilo spustit. Otevírám vestavěný výběr.");
+            RewardCommands.send(plugin, player, "§eDeluxeMenus příkaz se nepodařilo spustit. Otevírám vestavěný výběr.");
         }
         player.closeInventory();
         plugin.cosmetics().openCategory(player, "trail");
@@ -210,7 +210,7 @@ public final class GrinchMenuManager implements Listener {
     private void dispatchConfiguredPage(Player player, String configPath, String missingMessage) {
         String command = plugin.getConfig().getString(configPath, "").trim();
         if (command.isEmpty()) {
-            player.sendMessage(missingMessage);
+            RewardCommands.send(plugin, player, missingMessage);
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.5f, 0.8f);
             return;
         }
