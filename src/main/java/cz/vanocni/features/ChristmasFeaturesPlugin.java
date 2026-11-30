@@ -92,9 +92,9 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         chatGameManager.startScheduler();
         cosmeticsManager.start();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
-            getLogger().info("LuckPerms detected: VIP cosmetics require " + CosmeticsManager.VIP_PERMISSION + ".");
+            getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
         } else {
-            getLogger().info("LuckPerms not detected; VIP cosmetics still use Bukkit permissions and can be managed by another permissions plugin.");
+            getLogger().info("LuckPerms nebyl nalezen; VIP kosmetiku lze spravovat přes běžná Bukkit oprávnění i jiným pluginem oprávnění.");
         }
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             placeholderExpansion = new ChristmasPlaceholderExpansion(this);
