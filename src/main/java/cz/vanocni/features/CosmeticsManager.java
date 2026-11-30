@@ -940,9 +940,9 @@ public final class CosmeticsManager implements Listener {
     private void save() {
         if (dataLoadFailed) return;
         try {
-            data.save(dataFile);
-        } catch (IOException exception) {
-            plugin.getLogger().severe("Nelze uložit kosmetiku: " + exception.getMessage());
+            AtomicYamlFile.save(data, dataFile);
+        } catch (IOException | RuntimeException exception) {
+            plugin.getLogger().severe("Nelze bezpečně uložit kosmetiku: " + exception.getMessage());
         }
     }
 
