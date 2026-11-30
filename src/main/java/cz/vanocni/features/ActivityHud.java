@@ -80,6 +80,10 @@ public final class ActivityHud implements Listener {
         update();
     }
 
+    public String displayMode() {
+        return displayMode;
+    }
+
     private String normalizedFallbackMode() {
         String configured = plugin.getConfig().getString("hud.fallback-mode", "BOSSBAR");
         if (configured == null) return "BOSSBAR";
