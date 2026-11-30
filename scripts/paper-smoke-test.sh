@@ -17,8 +17,13 @@ SERVER_DIR="$WORK_DIR/server"
 mkdir -p "$SERVER_DIR/plugins"
 
 cleanup() {
-  if [[ -n "\${SERVER_PID:-}" ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
+  if [[ -n "${SERVER_PID:-}" ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
     kill -TERM "$SERVER_PID" 2>/dev/null || true
+    for _ in $(seq 1 10); do
+      kill -0 "$SERVER_PID" 2>/dev/null || break
+      sleep 1
+    done
+    kill -KILL "$SERVER_PID" 2>/dev/null || true
     wait "$SERVER_PID" 2>/dev/null || true
   fi
   rm -rf "$WORK_DIR"
@@ -30,6 +35,7 @@ BUILDS_JSON="$WORK_DIR/paper-builds.json"
 
 echo "Resolving the latest stable Paper 26.2 build..."
 curl --fail --silent --show-error --location \
+  --connect-timeout 15 --max-time 60 --retry 2 --retry-delay 3 \
   --user-agent "$USER_AGENT" \
   "https://fill.papermc.io/v3/projects/paper/versions/26.2/builds" \
   --output "$BUILDS_JSON"
@@ -59,6 +65,7 @@ PY
 
 echo "Downloading Paper 26.2 server..."
 curl --fail --silent --show-error --location \
+  --connect-timeout 15 --max-time 180 --retry 2 --retry-delay 3 \
   --user-agent "$USER_AGENT" \
   "$PAPER_URL" \
   --output "$SERVER_DIR/paper.jar"
@@ -77,11 +84,10 @@ enable-rcon=false
 PROPERTIES
 
 echo "Starting a clean Paper server with ChristmasFeatures and no optional plugins..."
-(
-  cd "$SERVER_DIR"
-  java -Xms1G -Xmx2G -jar paper.jar --nogui
-) > "$SERVER_DIR/console.log" 2>&1 &
+cd "$SERVER_DIR"
+java -Xms1G -Xmx2G -jar paper.jar --nogui > "$SERVER_DIR/console.log" 2>&1 &
 SERVER_PID=$!
+cd - >/dev/null
 
 READY=0
 for _ in $(seq 1 120); do
@@ -105,6 +111,9 @@ if [[ "$READY" -ne 1 ]]; then
 fi
 
 LOG="$SERVER_DIR/logs/latest.log"
+if [[ ! -f "$LOG" ]]; then
+  LOG="$SERVER_DIR/console.log"
+fi
 if ! grep -Fq "ChristmasFeatures has been enabled for Paper 26.2." "$LOG"; then
   echo "ChristmasFeatures did not report a successful enable." >&2
   tail -n 160 "$LOG" >&2
@@ -122,7 +131,18 @@ fi
 echo "PASS: Paper 26.2 reached Done and ChristmasFeatures enabled without optional plugins."
 grep -E "ChristmasFeatures|ChatGames načteny|Done \(" "$LOG" | tail -n 30 || true
 
-# Stop cleanly so the server can flush its log before the temporary directory is removed.
+# Stop cleanly, but do not let an unresponsive JVM hang the CI job.
 kill -INT "$SERVER_PID" 2>/dev/null || true
-wait "$SERVER_PID" || true
+for _ in $(seq 1 30); do
+  kill -0 "$SERVER_PID" 2>/dev/null || break
+  sleep 1
+done
+if kill -0 "$SERVER_PID" 2>/dev/null; then
+  kill -TERM "$SERVER_PID" 2>/dev/null || true
+  sleep 5
+fi
+if kill -0 "$SERVER_PID" 2>/dev/null; then
+  kill -KILL "$SERVER_PID" 2>/dev/null || true
+fi
+wait "$SERVER_PID" 2>/dev/null || true
 SERVER_PID=""
