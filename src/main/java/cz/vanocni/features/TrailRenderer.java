@@ -57,7 +57,7 @@ final class TrailRenderer {
                 && player.isOnGround();
 
         switch (id) {
-            case "snow_orbit" -> renderSnowOrbit(world, base, animationTick, moving);
+            case "snow_orbit" -> renderSnowOrbit(world, base, back, animationTick, moving);
             case "aurora_ribbon" -> renderAuroraRibbon(world, base, right, back, animationTick);
             case "stardust" -> renderStardust(world, base, back, animationTick, intervalTicks, moving);
             case "comet_wake" -> renderCometWake(world, base, back, animationTick, intervalTicks, moving);
@@ -80,7 +80,7 @@ final class TrailRenderer {
     }
 
     /** White snow with tiny red, green and gold ornaments orbiting the waist. */
-    private void renderSnowOrbit(World world, Location base, long tick, boolean moving) {
+    private void renderSnowOrbit(World world, Location base, Vector back, long tick, boolean moving) {
         for (int i = 0; i < 6; i++) {
             double angle = tick * 0.075 + i * Math.PI / 3.0;
             Location point = base.clone().add(Math.cos(angle) * 0.40,
@@ -90,7 +90,7 @@ final class TrailRenderer {
             if (i % 2 == 0) world.spawnParticle(Particle.SNOWFLAKE, point, 0);
         }
         if (moving && crossed(tick, 4L, 12L)) {
-            Location wake = base.clone().add(0, 0.18, -0.40);
+            Location wake = base.clone().add(back.clone().multiply(0.40)).add(0, 0.18, 0);
             world.spawnParticle(Particle.SNOWFLAKE, wake, 2, 0.13, 0.04, 0.13, 0.006);
         }
     }
