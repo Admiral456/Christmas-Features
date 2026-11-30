@@ -208,7 +208,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String winterStatus = plugin.winter().isManagedExternally()
                 ? "§aChristmasSeason"
                 : plugin.getConfig().getBoolean("winter.enabled", true)
-                    ? "§aChristmasFeatures" : "§cVypnuto";
+                    ? "§aVlastní zimní systém" : "§cVypnuto";
         String snowfallStatus = plugin.snowfall().isEnabled()
                 ? "§aTrvalé ve všech světech a biomech" : "§cVypnuto";
         String hudStatus = switch (plugin.hud().displayMode()) {
