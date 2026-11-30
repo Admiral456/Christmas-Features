@@ -248,8 +248,13 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         }
 
         if (changed) {
-            saveConfig();
-            getLogger().info("Do konfigurace byly doplněny pouze chybějící výchozí hodnoty; existující nastavení zůstalo zachováno.");
+            try {
+                AtomicYamlFile.save(getConfig(), new File(getDataFolder(), "config.yml"));
+                getLogger().info("Do konfigurace byly doplněny pouze chybějící výchozí hodnoty; existující nastavení zůstalo zachováno.");
+            } catch (IOException | RuntimeException exception) {
+                getLogger().severe("Migrovanou konfiguraci se nepodařilo bezpečně uložit. "
+                        + "Původní config.yml zůstal zachován: " + exception.getMessage());
+            }
         }
     }
 
