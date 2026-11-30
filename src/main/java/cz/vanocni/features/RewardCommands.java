@@ -66,7 +66,7 @@ final class RewardCommands {
     static String brand(ChristmasFeaturesPlugin plugin) {
         String brand = plugin.getConfig().getString(
                 "messages.brand-gradient",
-                "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bč&#F2142Be"
+                "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be"
         );
         return brand == null || brand.isBlank() ? "Vánoce" : brand;
     }
