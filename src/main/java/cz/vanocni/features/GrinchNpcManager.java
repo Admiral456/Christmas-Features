@@ -42,6 +42,7 @@ import java.util.logging.Level;
  */
 public final class GrinchNpcManager implements Listener {
     private static final String MYTHIC_MOB_CLASS = "io.lumine.mythic.bukkit.MythicBukkit";
+    private static final String MYTHIC_API_HELPER_CLASS = "io.lumine.mythic.bukkit.BukkitAPIHelper";
     private static final String MYTHIC_MOB_ID = "ChristmasGrinch";
     private static final String DISPLAY_NAME = "§2§lGRINCH §8• §fVánoční průvodce";
 
@@ -160,7 +161,8 @@ public final class GrinchNpcManager implements Listener {
                 return null;
             }
 
-            Method spawnMethod = apiHelper.getClass().getMethod(
+            Class<?> helperClass = Class.forName(MYTHIC_API_HELPER_CLASS, true, loader);
+            Method spawnMethod = helperClass.getMethod(
                     "spawnMythicMob", String.class, Location.class);
             Object result = spawnMethod.invoke(apiHelper, MYTHIC_MOB_ID, location.clone());
             if (result instanceof Entity entity && entity.isValid()) {
