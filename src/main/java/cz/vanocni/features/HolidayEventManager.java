@@ -23,6 +23,7 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +36,12 @@ import java.util.UUID;
 
 public final class HolidayEventManager implements Listener {
     private final ChristmasFeaturesPlugin plugin;
+    private static final Set<Material> UNSAFE_SURFACES = Set.of(
+            Material.MAGMA_BLOCK, Material.CACTUS, Material.CAMPFIRE, Material.SOUL_CAMPFIRE,
+            Material.FIRE, Material.SOUL_FIRE, Material.SWEET_BERRY_BUSH, Material.WITHER_ROSE,
+            Material.POWDER_SNOW
+    );
+
     private final Random random = new Random();
     private final Map<UUID, Integer> scores = new HashMap<>();
     private final Map<UUID, String> playerNames = new HashMap<>();
@@ -143,6 +150,14 @@ public final class HolidayEventManager implements Listener {
     }
 
     public boolean start(String requestedType) {
+        return start(requestedType, null);
+    }
+
+    /**
+     * Starts an event near the initiating player unless an administrator has
+     * explicitly configured a fixed event centre in config.yml.
+     */
+    public boolean start(String requestedType, Location preferredCenter) {
         if (active != null) return false;
         String type = requestedType == null ? "" : requestedType.toLowerCase(Locale.ROOT);
         if (!type.equals("gifts") && !type.equals("ornaments")) return false;
@@ -153,8 +168,14 @@ public final class HolidayEventManager implements Listener {
         String worldName = plugin.getConfig().getString(path + ".world", defaultWorld);
         World world = Bukkit.getWorld(worldName);
         if (world == null) {
-            plugin.getLogger().warning("Vánoční event nelze spustit: svět '" + worldName + "' není načten.");
-            return false;
+            world = winterWorlds.stream().map(Bukkit::getWorld).filter(candidate -> candidate != null)
+                    .findFirst().orElseGet(() -> Bukkit.getWorlds().stream().findFirst().orElse(null));
+            if (world == null) {
+                plugin.getLogger().warning("Vánoční event nelze spustit: server nemá načtený žádný svět.");
+                return false;
+            }
+            plugin.getLogger().warning("Nastavený svět '" + worldName + "' není načten. Event použije svět '"
+                    + world.getName() + "'. Oprav events." + type + ".world v config.yml.");
         }
 
         // Guard against accidental extreme values in server configuration.
@@ -167,7 +188,7 @@ public final class HolidayEventManager implements Listener {
         double minDistance = Math.max(0.0, Math.min(32.0,
                 plugin.getConfig().getDouble(path + ".min-distance-between-items",
                         type.equals("gifts") ? 9.0 : 7.0)));
-        Location center = resolveCenter(world, path);
+        Location center = resolveCenter(world, path, preferredCenter);
 
         scores.clear();
         playerNames.clear();
@@ -178,13 +199,9 @@ public final class HolidayEventManager implements Listener {
         long endsAtMillis = System.currentTimeMillis() + duration * 1000L;
         active = new EventState(type, eventId, endsAtMillis, target, world);
 
+        List<Location> spawnLocations = findSafeLocations(world, center, radius, count, minDistance);
         int spawned = 0;
-        Set<Long> usedColumns = new HashSet<>();
-        List<Location> placedLocations = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            Location location = findSafeLocation(world, center, radius, usedColumns, placedLocations, minDistance);
-            if (location == null) continue;
-            placedLocations.add(location);
+        for (Location location : spawnLocations) {
             ItemStack stack = createEventItem(type, eventId);
             Item item = world.dropItem(location, stack);
             item.setPickupDelay(0);
@@ -233,50 +250,109 @@ public final class HolidayEventManager implements Listener {
         return true;
     }
 
-    private Location resolveCenter(World world, String path) {
-        if (plugin.getConfig().contains(path + ".center.x")) {
+    private Location resolveCenter(World world, String path, Location preferredCenter) {
+        if (plugin.getConfig().contains(path + ".center.x")
+                && plugin.getConfig().contains(path + ".center.y")
+                && plugin.getConfig().contains(path + ".center.z")) {
             return new Location(world,
                     plugin.getConfig().getDouble(path + ".center.x"),
                     plugin.getConfig().getDouble(path + ".center.y"),
                     plugin.getConfig().getDouble(path + ".center.z"));
         }
+        if (preferredCenter != null && preferredCenter.getWorld() == world) {
+            return preferredCenter.clone();
+        }
+        List<Player> players = world.getPlayers();
+        if (!players.isEmpty()) {
+            return players.get(0).getLocation().clone();
+        }
         return world.getSpawnLocation();
     }
 
-    private Location findSafeLocation(World world, Location center, int radius, Set<Long> usedColumns,
-                                          List<Location> placedLocations, double minDistance) {
-        // Uniform sampling inside a circle prevents the search area from having empty square corners.
-        for (int attempt = 0; attempt < 240; attempt++) {
-            double angle = random.nextDouble() * Math.PI * 2.0;
-            double distance = Math.sqrt(random.nextDouble()) * radius;
-            int x = center.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
-            int z = center.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
-            // Do not synchronously load or generate terrain just to place event items.
-            // Only already-loaded chunks are eligible; this keeps event start predictable.
-            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
-            long columnKey = (((long) x) << 32) ^ (z & 0xffffffffL);
-            if (usedColumns.contains(columnKey)) continue;
+    /**
+     * Searches every column inside already-loaded chunks around the event centre.
+     * Unlike the old 240 random probes, this cannot miss a usable area just
+     * because the random samples landed in unloaded chunks or unsuitable terrain.
+     * No chunk is force-loaded or generated by this scan.
+     */
+    private List<Location> findSafeLocations(World world, Location center, int radius,
+                                             int desiredCount, double minDistance) {
+        List<Location> candidates = new ArrayList<>();
+        int centerX = center.getBlockX();
+        int centerZ = center.getBlockZ();
+        int radiusSquared = radius * radius;
+        int minChunkX = (centerX - radius) >> 4;
+        int maxChunkX = (centerX + radius) >> 4;
+        int minChunkZ = (centerZ - radius) >> 4;
+        int maxChunkZ = (centerZ + radius) >> 4;
 
-            int y = world.getHighestBlockYAt(x, z);
-            if (y < world.getMinHeight() || y + 2 >= world.getMaxHeight()) continue;
-            if (!world.getBlockAt(x, y, z).getType().isSolid()) continue;
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                if (!world.isChunkLoaded(chunkX, chunkZ)) continue;
 
-            // Both the feet and head space must be passable, so gifts never spawn under low ceilings.
-            org.bukkit.block.Block feet = world.getBlockAt(x, y + 1, z);
-            org.bukkit.block.Block head = world.getBlockAt(x, y + 2, z);
-            if (!feet.isPassable() || feet.isLiquid() || !head.isPassable() || head.isLiquid()) continue;
+                int minX = Math.max(centerX - radius, chunkX << 4);
+                int maxX = Math.min(centerX + radius, (chunkX << 4) + 15);
+                int minZ = Math.max(centerZ - radius, chunkZ << 4);
+                int maxZ = Math.min(centerZ + radius, (chunkZ << 4) + 15);
 
-            boolean crowded = placedLocations.stream().anyMatch(existing -> {
-                double dx = existing.getX() - (x + 0.5);
-                double dz = existing.getZ() - (z + 0.5);
-                return dx * dx + dz * dz < minDistance * minDistance;
-            });
-            if (crowded) continue;
+                for (int x = minX; x <= maxX; x++) {
+                    int dx = x - centerX;
+                    for (int z = minZ; z <= maxZ; z++) {
+                        int dz = z - centerZ;
+                        if (dx * dx + dz * dz > radiusSquared) continue;
 
-            usedColumns.add(columnKey);
-            return new Location(world, x + 0.5, y + 1.2, z + 0.5);
+                        int y = world.getHighestBlockYAt(x, z);
+                        if (y < world.getMinHeight() || y + 2 >= world.getMaxHeight()) continue;
+
+                        org.bukkit.block.Block ground = world.getBlockAt(x, y, z);
+                        if (!ground.getType().isSolid() || ground.isLiquid()
+                                || UNSAFE_SURFACES.contains(ground.getType())) continue;
+
+                        org.bukkit.block.Block feet = world.getBlockAt(x, y + 1, z);
+                        org.bukkit.block.Block head = world.getBlockAt(x, y + 2, z);
+                        if (!feet.isPassable() || feet.isLiquid() || UNSAFE_SURFACES.contains(feet.getType())
+                                || !head.isPassable() || head.isLiquid()
+                                || UNSAFE_SURFACES.contains(head.getType())) continue;
+
+                        candidates.add(new Location(world, x + 0.5, y + 1.15, z + 0.5));
+                    }
+                }
+            }
         }
-        return null;
+
+        Collections.shuffle(candidates, random);
+        double configuredSpacing = Math.max(0.0, minDistance);
+        double[] spacingAttempts = {
+                configuredSpacing,
+                Math.max(4.0, configuredSpacing * 0.75),
+                Math.max(2.0, configuredSpacing * 0.5),
+                0.0
+        };
+        for (double spacing : spacingAttempts) {
+            List<Location> selected = selectSpacedLocations(candidates, desiredCount, spacing);
+            if (selected.size() >= desiredCount || spacing == 0.0) return selected;
+        }
+        return List.of();
+    }
+
+    private List<Location> selectSpacedLocations(List<Location> candidates, int desiredCount,
+                                                 double minDistance) {
+        List<Location> selected = new ArrayList<>();
+        double minimumSquared = minDistance * minDistance;
+        for (Location candidate : candidates) {
+            boolean crowded = false;
+            for (Location existing : selected) {
+                double dx = existing.getX() - candidate.getX();
+                double dz = existing.getZ() - candidate.getZ();
+                if (dx * dx + dz * dz < minimumSquared) {
+                    crowded = true;
+                    break;
+                }
+            }
+            if (!crowded) selected.add(candidate);
+            if (selected.size() >= desiredCount) break;
+        }
+        return selected;
     }
 
     private void animateEventItems() {
