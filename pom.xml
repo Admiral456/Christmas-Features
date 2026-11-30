@@ -10,7 +10,7 @@
     <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 26.2.</description>
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
-        <paper.version>26.2.build.129-stable</paper.version>
+        <paper.version>26.2.build.135-stable</paper.version>
         <adventure.version>5.2.0</adventure.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>

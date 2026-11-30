@@ -30,7 +30,7 @@ Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 mvn clean verify
 ~~~
 
-Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestaví plugin proti Paper API 26.2, spustí Java a Python testy, ověří resource pack a zveřejní JAR, samostatný ZIP resource packu formátu 88 a jeho SHA-256 kontrolní součet jako workflow artifact.
+Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestaví plugin proti Paper API 26.2, spustí 38 Java testů a Python kontroly, ověří resource pack a item modely, vytvoří artefakty a v navazujícím jobu spustí čistý Paper 26.2 server s pluginem. Smoke test ověřuje, že server doběhne do stavu `Done` a ChristmasFeatures se úspěšně povolí i bez volitelných pluginů.
 
 ## Instalace
 
