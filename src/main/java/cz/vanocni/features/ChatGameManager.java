@@ -43,6 +43,7 @@ public final class ChatGameManager implements Listener {
         for (Map<?, ?> section : plugin.getConfig().getMapList("chatgames.tasks")) {
             Object questionValue = section.get("question");
             Object answerValue = section.get("answer");
+            if (!isChristmasTask(section)) continue;
             if (questionValue == null || answerValue == null) continue;
             String question = String.valueOf(questionValue).trim();
             String answer = String.valueOf(answerValue).trim();
@@ -60,18 +61,16 @@ public final class ChatGameManager implements Listener {
 
         tasks = List.copyOf(loaded);
         if (tasks.isEmpty()) {
-            plugin.getLogger().warning("ChatGames nemají žádné platné úkoly. Zkontroluj chatgames.tasks v config.yml.");
+            plugin.getLogger().warning("ChatGames nemají žádné platné vánoční otázky. Zkontroluj category: christmas v chatgames.tasks.");
         } else {
-            plugin.getLogger().info("ChatGames načteny: " + tasks.size() + " úkolů.");
+            plugin.getLogger().info("Vánoční ChatGames načteny: " + tasks.size() + " otázek.");
         }
     }
 
     public void scheduleAutoStart() {
         if (autoTask != null) autoTask.cancel();
         if (!plugin.getConfig().getBoolean("chatgames.auto-start.enabled", true)) return;
-        long intervalTicks = TaskTiming.autoStartIntervalTicks(
-                plugin.getConfig().getLong("chatgames.auto-start.interval-minutes", 20L)
-        );
+        long intervalTicks = TaskTiming.chatGameAutoStartIntervalTicks();
         autoTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (active == null && !Bukkit.getOnlinePlayers().isEmpty()) start();
         }, intervalTicks, intervalTicks);
@@ -85,9 +84,9 @@ public final class ChatGameManager implements Listener {
         );
         GameState state = new GameState(selected, System.currentTimeMillis() + duration * 1000L);
         active = state;
-        Bukkit.broadcastMessage("§d§l✦ VÁNOČNÍ CHATGAME ✦");
-        Bukkit.broadcastMessage("§f" + selected.question());
-        Bukkit.broadcastMessage("§7První správná odpověď vyhrává! Máte §d" + TimeFormat.mmss(duration) + "§7.");
+        Bukkit.broadcastMessage("§c§l✦ §f§lVÁNOČNÍ §a§lCHATGAMES §c§l✦");
+        Bukkit.broadcastMessage("§aVánoční otázka: §f" + selected.question());
+        Bukkit.broadcastMessage("§7První správná vánoční odpověď vyhrává! Máte §6" + TimeFormat.mmss(duration) + "§7.");
         endTask = Bukkit.getScheduler().runTaskLater(plugin, () -> expire(state), duration * 20L);
         return true;
     }
@@ -193,6 +192,12 @@ public final class ChatGameManager implements Listener {
 
     public int taskCount() {
         return tasks.size();
+    }
+
+    static boolean isChristmasTask(Map<?, ?> section) {
+        if (section == null) return false;
+        Object category = section.get("category");
+        return category != null && "christmas".equalsIgnoreCase(String.valueOf(category).trim());
     }
 
     private record ChatTask(String question, String answer, List<String> aliases) { }
