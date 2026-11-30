@@ -18,11 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Java 25
+      - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
           cache: maven
           problem-matcher: true
 
@@ -47,7 +47,7 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress clean verify
 
       - name: Package standalone resource pack
-        run: python scripts/resourcepack_guard.py zip resourcepack target/ChristmasFeatures-ResourcePack-26.2.zip
+        run: python scripts/resourcepack_guard.py zip resourcepack target/ChristmasFeatures-ResourcePack-1.21.10.zip
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
@@ -61,7 +61,7 @@ jobs:
           retention-days: 14
 
   paper-smoke:
-    name: Paper 26.2 runtime smoke test
+    name: Paper 1.21.10 runtime smoke test
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -69,11 +69,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Java 25
+      - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
 
       - name: Download built plugin artifact
         uses: actions/download-artifact@v7
@@ -81,5 +81,5 @@ jobs:
           name: ChristmasFeatures-${{ github.sha }}
           path: build-artifacts
 
-      - name: Boot Paper 26.2 and verify plugin enable
-        run: bash scripts/paper-smoke-test.sh build-artifacts/ChristmasFeatures-26.2.jar
+      - name: Boot Paper 1.21.10 and verify plugin enable
+        run: bash scripts/paper-smoke-test.sh build-artifacts/ChristmasFeatures-1.21.10.jar
