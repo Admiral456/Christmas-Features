@@ -169,7 +169,7 @@ public final class GrinchMenuManager implements Listener {
             RewardCommands.send(plugin, player, "§aGrinch zahájil hledání dárků! Vydej se hledat všech 10 balíčků.");
             player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
         } else {
-            RewardCommands.send(plugin, player, "§cHledání se nepodařilo spustit. Zkontroluj svět a volná místa kolem spawnu.");
+            RewardCommands.send(plugin, player, "§cHledání se nepodařilo spustit. Zkontroluj svět a dostatek bezpečných míst v okolí hráče.");
         }
     }
 
