@@ -219,7 +219,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 getConfig(), "grinch.menu.gift-start-cooldown-seconds", 1800
         );
         changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.chatgame-start-cooldown-seconds", 900
+                getConfig(), "grinch.menu.chatgame-start-cooldown-seconds", 1200
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "grinch.menu.trails-command", "dm open christmas_trails %player%"
         );
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "grinch.menu.tags-command", "christmas cosmetics %player% tag"
