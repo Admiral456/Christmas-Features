@@ -247,6 +247,9 @@ public final class HolidayEventManager implements Listener {
             double distance = Math.sqrt(random.nextDouble()) * radius;
             int x = center.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
             int z = center.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
+            // Do not synchronously load or generate terrain just to place event items.
+            // Only already-loaded chunks are eligible; this keeps event start predictable.
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
             long columnKey = (((long) x) << 32) ^ (z & 0xffffffffL);
             if (usedColumns.contains(columnKey)) continue;
 
