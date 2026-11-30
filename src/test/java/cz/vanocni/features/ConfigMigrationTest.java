@@ -120,6 +120,26 @@ class ConfigMigrationTest {
     }
 
     @Test
+    void tagsExistingChristmasQuestionWithoutReplacingItsAnswer() {
+        String question = "Jak se jmenuje sob s červeným nosem?";
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("chatgames.tasks", List.of(
+                Map.of("question", question, "answer", "Rudolf", "aliases", List.of("Rudolph"))
+        ));
+        YamlConfiguration defaults = new YamlConfiguration();
+        defaults.set("chatgames.tasks", List.of(
+                Map.of("category", "christmas", "question", question,
+                        "answer", "Rudolf", "aliases", List.of("Rudolph"))
+        ));
+
+        assertTrue(ConfigMigration.mergeMissingChatGameTasks(config, defaults));
+        List<Map<?, ?>> migrated = config.getMapList("chatgames.tasks");
+        assertEquals(1, migrated.size());
+        assertEquals("Rudolf", migrated.get(0).get("answer"));
+        assertEquals("christmas", migrated.get(0).get("category"));
+    }
+
+    @Test
     void preservesAnExplicitlyEmptyChatGameTaskList() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("chatgames.tasks", List.of());
