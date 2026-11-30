@@ -1,0 +1,410 @@
+# DeluxeMenus external menu for ChristmasFeatures 1.5.7
+# Register this file under gui_menus in plugins/DeluxeMenus/config.yml.
+menu_title: '&c&lVÁNOČNÍ &a&lTRAILY &6✦'
+open_command: christmastrails
+size: 54
+update_interval: 2
+items:
+  snow_orbit:
+    material: SNOW_BLOCK
+    slot: 10
+    display_name: '§fSněhový vánoční věnec'
+    lore:
+      - '§7Vločky a červené, zelené a zlaté ozdoby.'
+      - '&aDostupné všem hráčům'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_commands:
+      - '[player] christmas trail equip snow_orbit'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview snow_orbit'
+  aurora_ribbon:
+    material: RED_DYE
+    slot: 11
+    display_name: '§cCukrová stuha'
+    lore:
+      - '§7Červeno-zelené stuhy za rameny.'
+      - '&aDostupné všem hráčům'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_commands:
+      - '[player] christmas trail equip aurora_ribbon'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview aurora_ribbon'
+  stardust:
+    material: GOLD_NUGGET
+    slot: 12
+    display_name: '§6Rolničkový třpyt'
+    lore:
+      - '§7Zlatý prach a jemné vločky.'
+      - '&aDostupné všem hráčům'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_commands:
+      - '[player] christmas trail equip stardust'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview stardust'
+  comet_wake:
+    material: FIREWORK_STAR
+    slot: 13
+    display_name: '§cSantova kometa'
+    lore:
+      - '§7Krátká vánoční světelná stopa.'
+      - '&aDostupné všem hráčům'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_commands:
+      - '[player] christmas trail equip comet_wake'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview comet_wake'
+  winter_fox:
+    material: SWEET_BERRIES
+    slot: 14
+    display_name: '§cSob Rudolf'
+    lore:
+      - '§7Zlaté stopy a červený nos.'
+      - '&aDostupné všem hráčům'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_commands:
+      - '[player] christmas trail equip winter_fox'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview winter_fox'
+  crystal_heart:
+    material: RED_BANNER
+    slot: 15
+    display_name: '§6Dárková mašle'
+    lore:
+      - '§7Červená a zlatá mašle na zádech.'
+      - '&aDostupné všem hráčům'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_commands:
+      - '[player] christmas trail equip crystal_heart'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview crystal_heart'
+  snow_globe:
+    material: SNOWBALL
+    slot: 16
+    display_name: '§fVánoční sněžítko'
+    lore:
+      - '§7Dva jemné prstence s vločkami.'
+      - '&aDostupné všem hráčům'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_commands:
+      - '[player] christmas trail equip snow_globe'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview snow_globe'
+  celestial_wings:
+    material: PHANTOM_MEMBRANE
+    slot: 19
+    display_name: '§6Vánoční andělská křídla'
+    lore:
+      - '§7Zlatá křídla a vánoční odlesky.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip celestial_wings'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview celestial_wings'
+  void_crown:
+    material: FERN
+    slot: 20
+    display_name: '§aCesmínový věnec'
+    lore:
+      - '§7Zelený věnec, červené bobule a mašle.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip void_crown'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview void_crown'
+  frost_phoenix:
+    material: SPRUCE_SAPLING
+    slot: 21
+    display_name: '§aVánoční stromeček'
+    lore:
+      - '§7Stromeček s ozdobami a hvězdou.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip frost_phoenix'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview frost_phoenix'
+  prismatic_dragon:
+    material: RED_DYE
+    slot: 22
+    display_name: '§cCukrová spirála'
+    lore:
+      - '§7Propletené červené a zelené stuhy.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip prismatic_dragon'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview prismatic_dragon'
+  celestial_tempest:
+    material: BELL
+    slot: 23
+    display_name: '§6Rolničková bouře'
+    lore:
+      - '§7Zlaté a červené orbitální rolničky.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip celestial_tempest'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview celestial_tempest'
+  eclipse_dragon:
+    material: NETHER_STAR
+    slot: 24
+    display_name: '§6Betlémská hvězda'
+    lore:
+      - '§7Zlatá hvězda se sněžením.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip eclipse_dragon'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview eclipse_dragon'
+  aurora_seraph:
+    material: ELYTRA
+    slot: 25
+    display_name: '§aPolární seraf'
+    lore:
+      - '§7Zelená křídla s červeným a zlatým leskem.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip aurora_seraph'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview aurora_seraph'
+  astral_guardian:
+    material: GLOW_BERRIES
+    slot: 26
+    display_name: '§cVánoční světelný řetěz'
+    lore:
+      - '§7Řetěz drobných vánočních světýlek.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip astral_guardian'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview astral_guardian'
+  frost_leviathan:
+    material: SPRUCE_LEAVES
+    slot: 27
+    display_name: '§2Vánoční girlanda'
+    lore:
+      - '§7Girlanda, červené bobule a rolničky.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip frost_leviathan'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview frost_leviathan'
+  snowfall_cloak:
+    material: WHITE_BANNER
+    slot: 28
+    display_name: '§f§lPlášť z padajících vloček'
+    lore:
+      - '§7Pravidelné řady padajících vloček tvoří sněhový plášť.'
+      - '&6✦ VIP efekt'
+      - '&eLevý klik: vybavit'
+      - '&bPravý klik: náhled na 8 sekund'
+    left_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cTento vánoční efekt je dostupný pouze VIP hráčům.'
+    right_click_requirement:
+      requirements:
+        vip:
+          type: has permission
+          permission: christmas.cosmetics.vip
+      deny_commands:
+        - '[message] &cNáhled tohoto vánočního efektu je dostupný pouze VIP hráčům.'
+    left_click_commands:
+      - '[player] christmas trail equip snowfall_cloak'
+      - '[close]'
+    right_click_commands:
+      - '[player] christmas trail preview snowfall_cloak'
+  vypnout_trail:
+    material: BARRIER
+    slot: 48
+    display_name: '&c&lVypnout aktuální trail'
+    lore:
+      - '&7Odstraní právě vybavený vánoční efekt.'
+      - '&eKlikni pro vypnutí.'
+    left_click_commands:
+      - '[player] christmas trail clear'
+      - '[close]'
+  navrat:
+    material: ARROW
+    slot: 49
+    display_name: '&eZpět ke Grinchovi'
+    lore:
+      - '&7Otevře Grinchovo vánoční menu.'
+    left_click_commands:
+      - '[player] christmas grinch open'
+      - '[close]'
+  zavrit:
+    material: BARRIER
+    slot: 50
+    display_name: '&cZavřít'
+    left_click_commands:
+      - '[close]'
