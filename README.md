@@ -1,6 +1,6 @@
-# ChristmasFeatures 1.5.3 — Paper/Purpur 1.21.10
+# ChristmasFeatures 1.5.4 — Paper/Purpur 26.2
 
-Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 21.
+Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 
 ## Funkce
 
@@ -9,7 +9,7 @@ Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 2
 - **Grinch NPC:** /christmas npc spawn umístí Grinche na aktuální pozici hráče. S importovanými modely ModelEngine + MythicMobs použije 3D model; bez nich vytvoří persistentní vestavěné NPC, které pravým kliknutím otevře vánoční GUI.
 - **Grinchovo GUI:** obsahuje hledání dárků, ChatGames, kosmetické tagy a trail efekty. Hledání dárků i ChatGame lze spustit přímo z menu.
 - **ChatGames:** rozšířená sada více než 20 početních úloh, hádanek a Minecraft/vánočních otázek. Odpovědi se kontrolují bez ohledu na velikost písmen, českou diakritiku a běžnou interpunkci. Běžný hráč získá 3 smaragdy a 12 XP; VIP má navíc 2 smaragdy, 2 zlaté ingoty a zvláštní TrailStudio auru.
-- **BetterHud panel:** pravý HUD zobrazuje vánoční sezónu, probíhající event, skóre, čas a úkol ChatGames. Při nedostupnosti BetterHud se použije BossBar.
+- **BetterHud panel:** při použití kompatibilního BetterHud 2.x zobrazuje vánoční sezónu, event, skóre, čas a ChatGames. Při nedostupnosti nebo chybě API se bezpečně přepne na BossBar/scoreboard.
 - **PlaceholderAPI:** expanze `christmas` poskytuje `%christmas_tag%`, `%christmas_event_active%`, `%christmas_event_name%`, `%christmas_event_score%`, `%christmas_event_time%`, `%christmas_chatgame_active%`, `%christmas_chatgame_question%` a `%christmas_chatgame_time%`.
 - **Vánoční kosmetika:** 7 běžných a 9 VIP propracovaných částicových trailů, chat tagy, čepice a koruny. Pravým kliknutím v menu si lze zobrazit dočasný náhled bez vybavení. Nové traily zahrnují Polární lišku, Srdce z křišťálu, Sněžítko, Aurorového serafa, Astrálního strážce a Ledového leviatana.
 - **TrailStudio kosmetika:** vítězové eventů a ChatGames mohou trvale odemykat částicové efekty.
@@ -19,8 +19,8 @@ Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 2
 
 ## Požadavky
 
-- Paper nebo kompatibilní Purpur 1.21.10
-- Java 21
+- Paper nebo kompatibilní Purpur 26.2
+- Java 25
 - Maven 3.9+ pro lokální sestavení
 - Python 3.9+ pouze pro kontroly a bezpečné sloučení resource packu
 
@@ -30,11 +30,11 @@ Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 2
 mvn clean verify
 ~~~
 
-Výsledný plugin bude target/ChristmasFeatures-1.21.10.jar. GitHub Actions po pushi nebo pull requestu provede sestavení a zveřejní JAR, samostatný ZIP resource packu a jeho SHA-256 kontrolní součet jako workflow artifact.
+Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestaví plugin proti Paper API 26.2, spustí Java a Python testy, ověří resource pack a zveřejní JAR, samostatný ZIP resource packu formátu 88 a jeho SHA-256 kontrolní součet jako workflow artifact.
 
 ## Instalace
 
-1. Vlož target/ChristmasFeatures-1.21.10.jar do složky plugins/.
+1. Vlož target/ChristmasFeatures-26.2.jar do složky plugins/.
 2. Spusť server. Starší konfigurace 1.1.0 se automaticky doplní o nové ChatGames úkoly a nastavení hledání dárků.
 3. Ověř název světa v winter.worlds a events.gifts.world.
 4. Resource pack nepoužívej jako náhradu již existujícího serverového packu. Před nasazením jej bezpečně sluč s kopií finálního serverového packu podle [návodu na kompatibilitu assetů](docs/ASSET_COMPATIBILITY.md).
@@ -73,7 +73,7 @@ Správcovské příkazy vyžadují christmas.admin (defaultně OP). Grinchovo me
 - Starší sekce konfigurace `bosses.frost_emperor`, `bosses.winter_boss`, `bosses.illusioner` a `chest` aktuální verze nepoužívá, ale při startu je nemaže. Plugin pouze vypíše upozornění; případné ruční odstranění proveď až po záloze a kontrole obsahu.
 - Pokud je hlavní `config.yml` neplatný YAML, plugin před jakoukoliv migrací vytvoří kopii s příponou `.corrupt-....bak` a bezpečně se vypne. Poškozené soubory `cosmetics.yml` a `trail-unlocks.yml` se také zálohují a zápis do nich se zablokuje. Původní soubory se automaticky neopravují ani nepřepisují; po ruční opravě a kontrole zálohy server restartuj. Při `/christmas reload` se `config.yml` kontroluje ještě před načtením; při chybě se reload zruší a aktuální konfigurace zůstane aktivní v paměti. Po opravě YAML lze příkaz bezpečně zopakovat bez restartu.
 - Pokud je nainstalován ChristmasSeason, přebírá správu zimních biomů a počasí, aby se systémy nepřepisovaly.
-- `winter.preserve-biomes` určuje biomy, které ChristmasFeatures nesmí převést na SNOWY_PLAINS. Chybějící nastavení se doplní při migraci konfigurace, vlastní seznam se zachová. Biomy, které byly přepsány starší verzí pluginu, nelze zpětně obnovit bez původní zálohy světa. Podpis chunku zahrnuje cílový biome, seznam světů a chráněné biomy; nesouvisející změny konfigurace proto zimní převod znovu nespouštějí. Příkaz `/christmas winter apply` naopak záměrně vynutí opakované zpracování všech právě načtených chunků.
+- `winter.preserve-biomes` určuje biomy, které ChristmasFeatures nesmí převést na SNOWY_PLAINS. Chybějící nastavení se doplní při migraci konfigurace, vlastní seznam se zachová. Biomy, které byly přepsány starší verzí pluginu, nelze zpětně obnovit bez původní zálohy světa. Podpis každého chunku zahrnuje cílový biome, identitu jeho světa a chráněné biomy; změny seznamu spravovaných světů proto zbytečně nespouštějí převod nezměněných chunků v ostatních světech. Příkaz `/christmas winter apply` naopak záměrně vynutí opakované zpracování všech právě načtených chunků.
 - TrailStudio je volitelný plugin. Odemčení se ukládají do plugins/ChristmasFeatures/trail-unlocks.yml, takže se neztratí při restartu. Bez TrailStudio se uloží a aktivují po jeho instalaci.
 - Frost Emperor – zimní boss – byl odstraněn z podporovaného nastavení. Již nainstalovanou externí MythicMobs definici a její random-spawn soubor je nutné odstranit ručně; viz docs/CHRISTMAS_MOBS_INTEGRATION.md.
 

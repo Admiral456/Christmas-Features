@@ -1,6 +1,5 @@
 package cz.vanocni.features;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
@@ -19,8 +18,10 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Right-side event panel, with a BossBar fallback for servers that already use a sidebar scoreboard. */
@@ -29,6 +30,7 @@ public final class ActivityHud implements Listener {
     private final HolidayEventManager events;
     private final ChatGameManager chatGames;
     private final Map<UUID, ScoreboardSession> sessions = new HashMap<>();
+    private final Set<UUID> scoreboardConflicts = new HashSet<>();
     private final BossBar bossBar = Bukkit.createBossBar("❄ Vánoční event", BarColor.BLUE, BarStyle.SEGMENTED_10);
     private BukkitTask updateTask;
     private boolean wasActive;
@@ -41,23 +43,57 @@ public final class ActivityHud implements Listener {
     }
 
     public void start() {
+        refresh();
+    }
+
+    /**
+     * Rebuild the selected HUD after a config reload without leaving an old
+     * BossBar or scoreboard session attached to players.
+     */
+    public void refresh() {
+        if (updateTask != null) {
+            updateTask.cancel();
+            updateTask = null;
+        }
+        restoreAll();
+        wasActive = false;
+
         String requestedMode = plugin.getConfig().getString("hud.mode", "SIDEBAR");
-        if ("BETTERHUD".equalsIgnoreCase(requestedMode)) {
+        requestedMode = requestedMode == null ? "SIDEBAR" : requestedMode.trim().toUpperCase(java.util.Locale.ROOT);
+
+        if ("BETTERHUD".equals(requestedMode)) {
             if (plugin.betterHud() != null && plugin.betterHud().isAvailable()) {
                 displayMode = "BETTERHUD";
                 plugin.getLogger().info("Vánoční event HUD vykresluje BetterHud.");
                 return;
             }
-            displayMode = plugin.getConfig().getString("hud.fallback-mode", "SIDEBAR");
+            displayMode = normalizedFallbackMode();
             plugin.getLogger().warning("BetterHud není dostupný; použit náhradní HUD režim: " + displayMode);
-        } else {
+        } else if ("SIDEBAR".equals(requestedMode) || "BOSSBAR".equals(requestedMode)) {
             displayMode = requestedMode;
+        } else {
+            displayMode = "BOSSBAR";
+            plugin.getLogger().warning("Neznámý hud.mode '" + requestedMode + "'; používám BOSSBAR.");
         }
 
-        if ("SIDEBAR".equalsIgnoreCase(displayMode)) {
+        if ("SIDEBAR".equals(displayMode)) {
             plugin.getLogger().warning("HUD používá postranní scoreboard. Pokud ho už zobrazuje jiný plugin, nastav hud.fallback-mode: BOSSBAR.");
         }
         updateTask = Bukkit.getScheduler().runTaskTimer(plugin, this::update, 1L, 20L);
+        update();
+    }
+
+    public String displayMode() {
+        return displayMode;
+    }
+
+    private String normalizedFallbackMode() {
+        String configured = plugin.getConfig().getString("hud.fallback-mode", "BOSSBAR");
+        if (configured == null) return "BOSSBAR";
+        String normalized = configured.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("SIDEBAR".equals(normalized) || "BOSSBAR".equals(normalized)) return normalized;
+        plugin.getLogger().warning("Neznámý hud.fallback-mode '" + configured + "'; používám BOSSBAR.");
+        return "BOSSBAR";
     }
 
     @EventHandler
@@ -69,7 +105,9 @@ public final class ActivityHud implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        sessions.remove(event.getPlayer().getUniqueId());
+        UUID playerId = event.getPlayer().getUniqueId();
+        sessions.remove(playerId);
+        scoreboardConflicts.remove(playerId);
         bossBar.removePlayer(event.getPlayer());
     }
 
@@ -92,7 +130,18 @@ public final class ActivityHud implements Listener {
 
     private void updateSidebars() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            ScoreboardSession session = sessions.get(player.getUniqueId());
+            UUID playerId = player.getUniqueId();
+            if (scoreboardConflicts.contains(playerId)) continue;
+
+            ScoreboardSession session = sessions.get(playerId);
+            if (session != null && player.getScoreboard() != session.board()) {
+                // Relinquish this player's sidebar rather than fighting another plugin
+                // that has deliberately installed its own scoreboard.
+                sessions.remove(playerId);
+                scoreboardConflicts.add(playerId);
+                continue;
+            }
+
             if (session == null) {
                 ScoreboardManager manager = Bukkit.getScoreboardManager();
                 if (manager == null) continue;
@@ -102,7 +151,7 @@ public final class ActivityHud implements Listener {
                         RewardCommands.component("§b§l❄ VÁNOČNÍ UDÁLOSTI ❄"));
                 objective.setDisplaySlot(DisplaySlot.SIDEBAR);
                 session = new ScoreboardSession(previous, board, objective, new ArrayList<>());
-                sessions.put(player.getUniqueId(), session);
+                sessions.put(playerId, session);
                 player.setScoreboard(board);
             }
 
@@ -116,7 +165,6 @@ public final class ActivityHud implements Listener {
                 session.objective().getScore(unique).setScore(score--);
                 session.lines().add(unique);
             }
-            if (player.getScoreboard() != session.board()) player.setScoreboard(session.board());
         }
     }
 
@@ -159,15 +207,23 @@ public final class ActivityHud implements Listener {
     private void restoreAll() {
         for (Map.Entry<UUID, ScoreboardSession> entry : sessions.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
-            if (player != null) player.setScoreboard(entry.getValue().previous());
+            if (player != null && player.getScoreboard() == entry.getValue().board()) {
+                // Do not overwrite a scoreboard another plugin deliberately installed
+                // while the Christmas sidebar was active.
+                player.setScoreboard(entry.getValue().previous());
+            }
         }
         sessions.clear();
+        scoreboardConflicts.clear();
         bossBar.removeAll();
         bossBar.setVisible(false);
     }
 
     public void shutdown() {
-        if (updateTask != null) updateTask.cancel();
+        if (updateTask != null) {
+            updateTask.cancel();
+            updateTask = null;
+        }
         restoreAll();
     }
 

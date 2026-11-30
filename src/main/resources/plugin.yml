@@ -1,9 +1,9 @@
 name: ChristmasFeatures
-version: 1.5.3
+version: 1.5.4
 main: cz.vanocni.features.ChristmasFeaturesPlugin
-api-version: '1.21'
+api-version: '26.2'
 author: Server Team
-description: Christmas events, ChatGames, winter ambience and native cosmetics for Paper 1.21.10.
+description: Christmas events, ChatGames, winter ambience and native cosmetics for Paper 26.2.
 softdepend: [LuckPerms, ModelEngine, MythicMobs, BetterHud, PlaceholderAPI, christmas-season, ChristmasGift, TrailStudio]
 commands:
   christmas:

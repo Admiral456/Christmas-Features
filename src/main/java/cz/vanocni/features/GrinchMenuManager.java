@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -142,6 +143,13 @@ public final class GrinchMenuManager implements Listener {
         }
     }
 
+    @EventHandler
+    public void onMenuDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof GrinchMenuHolder) {
+            event.setCancelled(true);
+        }
+    }
+
     private void startGiftHunt(Player player) {
         if (plugin.events().isActive()) {
             player.sendMessage("§cTeď už probíhá jiný vánoční event. Zkus to později.");
@@ -149,8 +157,8 @@ public final class GrinchMenuManager implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        long cooldown = Math.max(0L, plugin.getConfig().getLong(
-                "grinch.menu.gift-start-cooldown-seconds", 1800L)) * 1000L;
+        long cooldown = TaskTiming.menuCooldownMillis(plugin.getConfig().getLong(
+                "grinch.menu.gift-start-cooldown-seconds", 1800L));
         if (!player.hasPermission("christmas.admin") && now < nextGiftStartAtMillis) {
             long remaining = (nextGiftStartAtMillis - now + 999L) / 1000L;
             player.sendMessage("§eGrinch si musí připravit další hledání. Zkus to za §f"
@@ -173,8 +181,8 @@ public final class GrinchMenuManager implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        long cooldown = Math.max(0L, plugin.getConfig().getLong(
-                "grinch.menu.chatgame-start-cooldown-seconds", 900L)) * 1000L;
+        long cooldown = TaskTiming.menuCooldownMillis(plugin.getConfig().getLong(
+                "grinch.menu.chatgame-start-cooldown-seconds", 900L));
         if (!player.hasPermission("christmas.admin") && now < nextChatGameStartAtMillis) {
             long remaining = (nextChatGameStartAtMillis - now + 999L) / 1000L;
             player.sendMessage("§eDalší úkol může Grinch vyhlásit za §f"

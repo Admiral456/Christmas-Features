@@ -984,6 +984,10 @@ public final class CosmeticsManager implements Listener {
 
     @EventHandler
     public void onHatInventoryDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof MenuHolder) {
+            event.setCancelled(true);
+            return;
+        }
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (!isCosmeticHat(player.getInventory().getHelmet())) return;
         for (int rawSlot : event.getRawSlots()) {

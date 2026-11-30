@@ -18,8 +18,8 @@ def metadata(description="test pack"):
     return encoded({
         "pack": {
             "description": description,
-            "min_format": [69, 0],
-            "max_format": [69, 0],
+            "min_format": [88, 0],
+            "max_format": [88, 0],
         }
     })
 
@@ -54,8 +54,8 @@ class ResourcePackGuardTests(unittest.TestCase):
             "assets/minecraft/items/amethyst_shard.json",
             "assets/minecraft/items/paper.json",
         ])
-        self.assertEqual(report["format_min"], (69, 0))
-        self.assertEqual(report["format_max"], (69, 0))
+        self.assertEqual(report["format_min"], (88, 0))
+        self.assertEqual(report["format_max"], (88, 0))
 
     def test_existing_vanilla_model_is_preserved_as_fallback(self):
         old_model = {

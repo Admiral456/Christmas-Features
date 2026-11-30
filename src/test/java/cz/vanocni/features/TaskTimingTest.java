@@ -22,6 +22,13 @@ class TaskTimingTest {
     }
 
     @Test
+    void menuCooldownIsBoundedBeforeConvertingToMilliseconds() {
+        assertEquals(0L, TaskTiming.menuCooldownMillis(Long.MIN_VALUE));
+        assertEquals(123_000L, TaskTiming.menuCooldownMillis(123L));
+        assertEquals(604_800_000L, TaskTiming.menuCooldownMillis(Long.MAX_VALUE));
+    }
+
+    @Test
     void chatGameDurationIsBoundedToFifteenSecondsThroughOneHour() {
         assertEquals(15, TaskTiming.chatGameDurationSeconds(Integer.MIN_VALUE));
         assertEquals(75, TaskTiming.chatGameDurationSeconds(75));

@@ -1,4 +1,4 @@
-# ChristmasFeatures - Paper/Purpur 1.21.10
+# ChristmasFeatures - Paper/Purpur 26.2 / Java 25
 # Winter conversion only touches chunks as they are loaded. Keep a backup before large biome operations.
 
 winter:

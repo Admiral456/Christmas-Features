@@ -281,8 +281,7 @@ public final class WinterManager implements Listener {
         return WinterBiomeSignature.create(
                 plugin.getConfig().getString("winter.biome", "SNOWY_PLAINS"),
                 world.getUID().toString(),
-                plugin.getConfig().getStringList("winter.preserve-biomes"),
-                plugin.getConfig().getStringList("winter.worlds")
+                plugin.getConfig().getStringList("winter.preserve-biomes")
         );
     }
 

@@ -12,14 +12,12 @@ class WinterBiomeSignatureTest {
         String first = WinterBiomeSignature.create(
                 "SNOWY_PLAINS",
                 "world-uuid-1",
-                List.of("MEADOW", "GROVE", "FROZEN_PEAKS"),
-                List.of("world", "world_nether")
+                List.of("MEADOW", "GROVE", "FROZEN_PEAKS")
         );
         String reordered = WinterBiomeSignature.create(
                 " snowy_plains ",
                 " WORLD-UUID-1 ",
-                List.of("frozen_peaks", " grove ", "meadow"),
-                List.of(" WORLD_NETHER ", "WORLD")
+                List.of("frozen_peaks", " grove ", "meadow")
         );
 
         assertEquals(first, reordered);
@@ -47,25 +45,12 @@ class WinterBiomeSignatureTest {
     }
 
     @Test
-    void changingSelectedWorldSetChangesSignature() {
-        String first = signature("SNOWY_PLAINS", "world-uuid-1", List.of("GROVE"),
-                List.of("world"));
-        String second = signature("SNOWY_PLAINS", "world-uuid-1", List.of("GROVE"),
-                List.of("world", "world_nether"));
-        assertNotEquals(first, second);
-    }
-
-    @Test
     void externalManagerMarkerCannotMatchInternalConversionSignature() {
         String current = signature("SNOWY_PLAINS", "world-uuid-1", List.of("GROVE"));
         assertNotEquals(WinterBiomeSignature.EXTERNAL_MANAGED, current);
     }
 
     private String signature(String biome, String worldId, List<String> preserved) {
-        return signature(biome, worldId, preserved, List.of("world"));
-    }
-
-    private String signature(String biome, String worldId, List<String> preserved, List<String> worlds) {
-        return WinterBiomeSignature.create(biome, worldId, preserved, worlds);
+        return WinterBiomeSignature.create(biome, worldId, preserved);
     }
 }
