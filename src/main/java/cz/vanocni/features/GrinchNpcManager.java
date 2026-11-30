@@ -65,7 +65,7 @@ public final class GrinchNpcManager implements Listener {
                 return;
             }
             applyNpcProtection(existing);
-            playSpawnFeedback(player, existing.getLocation());
+            playSpawnFeedback(existing.getLocation());
             player.sendMessage("§aExistující Grinch byl přesunut na tvou pozici.");
             player.sendMessage("§7Pravým kliknutím otevřeš jeho vánoční menu.");
             return;
@@ -84,7 +84,7 @@ public final class GrinchNpcManager implements Listener {
 
         markAsGrinch(grinch);
         applyNpcProtection(grinch);
-        playSpawnFeedback(player, grinch.getLocation());
+        playSpawnFeedback(grinch.getLocation());
 
         if (modelled) {
             boolean modelEngine = Bukkit.getPluginManager().isPluginEnabled("ModelEngine");
@@ -230,6 +230,7 @@ public final class GrinchNpcManager implements Listener {
     private void applyNpcProtection(Entity entity) {
         entity.setInvulnerable(true);
         if (entity instanceof Mob mob) {
+            mob.setAI(false);
             mob.setPersistent(true);
             mob.setRemoveWhenFarAway(false);
             mob.setCanPickupItems(false);
@@ -239,7 +240,7 @@ public final class GrinchNpcManager implements Listener {
         }
     }
 
-    private void playSpawnFeedback(Player player, Location location) {
+    private void playSpawnFeedback(Location location) {
         World world = location.getWorld();
         if (world == null) return;
         world.spawnParticle(Particle.SNOWFLAKE,
