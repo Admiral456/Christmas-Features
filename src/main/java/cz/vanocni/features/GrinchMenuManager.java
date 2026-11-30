@@ -90,13 +90,12 @@ public final class GrinchMenuManager implements Listener {
 
     private ItemStack chatGameItem() {
         String status = plugin.chatGames().isActive()
-                ? "§eChatGame právě probíhá • " + TimeFormat.mmss(plugin.chatGames().remainingSeconds())
-                : "§aDalší úkol může začít";
+                ? "§eVánoční otázka probíhá • " + TimeFormat.mmss(plugin.chatGames().remainingSeconds())
+                : "§aDalší kolo se ohlásí automaticky";
         return item(Material.ENCHANTED_BOOK, "§c§l✦ §f§lVánoční §a§lChatGames §c§l✦",
                 List.of(
                         "§7Pouze vánoční otázky a tradice.",
                         "§7Odpověz jako první do veřejného chatu.",
-                        "§7Výhradně vánoční otázky a tradice.",
                         "§7Nové kolo se spouští automaticky",
                         "§7každých 20 minut.",
                         " ",
