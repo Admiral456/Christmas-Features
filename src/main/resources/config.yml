@@ -60,7 +60,7 @@ events:
     target-score: 10
   ornaments:
     world: world
-    # Duration is clamped to 30 seconds–24 hours.
+    # Délka je omezena na 30 sekund až 24 hodin.
     duration-seconds: 300
     spawn-count: 18
     radius: 32
@@ -72,7 +72,7 @@ chatgames:
     enabled: true
     # Automatické vánoční ChatGames se spouštějí každých 20 minut.
     interval-minutes: 20
-  # Duration is clamped to 15 seconds–1 hour.
+  # Délka je omezena na 15 sekund až 1 hodinu.
   duration-seconds: 75
   tasks:
     - category: christmas
@@ -205,7 +205,7 @@ grinch:
 
 cosmetics:
   trails:
-    # Particle updates: 2 = smoother/more demanding, 10 = lighter.
+    # Obnova částic: 2 = plynulejší, ale náročnější; 10 = úspornější.
     interval-ticks: 4
     preview-seconds: 8
   events:
