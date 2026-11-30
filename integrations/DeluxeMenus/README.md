@@ -22,7 +22,7 @@ gui_menus:
 ```
 
 4. Spusť `/dm reload`.
-5. Otestuj nabídku příkazem `/dm open christmas_trails` nebo `/christmas trail open`.
+5. Otestuj nabídku příkazem `/christmas trail open` nebo přímým menu příkazem `/christmastrails`. Správcovský příkaz `/dm open christmas_trails` je určený pro administrátory.
 
 DeluxeMenus může při prvním načtení externího menu vytvořit složku `gui_menus` a soubor menu. Pokud je vytvoří, vlož do něj obsah tohoto repozitářového souboru a znovu spusť `/dm reload`.
 
@@ -44,7 +44,7 @@ Název skupiny `vip` nahraď skutečnou VIP skupinou. ChristmasFeatures ověřuj
 
 ## Otevření z Grinchova NPC
 
-Po kliknutí pravým tlačítkem na Grinche otevři Grinchovo menu a zvol `Vánoční traily`. Pokud je DeluxeMenus aktivní, ChristmasFeatures spustí `dm open christmas_trails <hráč>`. Bez DeluxeMenus přepne na vlastní trail nabídku.
+Po kliknutí pravým tlačítkem na Grinche otevři Grinchovo menu a zvol `Vánoční traily`. Pokud je DeluxeMenus aktivní, ChristmasFeatures spustí `dm open christmas_trails <hráč>` přes konzoli. Bez DeluxeMenus nebo při selhání příkazu přepne na vlastní trail nabídku.
 
 Příkaz `/christmas trail open` dělá totéž. Menu lze otevřít i přímo příkazem `/christmastrails`, pokud má hráč oprávnění DeluxeMenus.
 
@@ -54,10 +54,10 @@ Pro jiného MythicMobs NPC můžeš přidat do jeho definice tuto dovednost:
 
 ```yaml
 Skills:
-  - command{c="dm open christmas_trails";asTarget=true;asOp=true} @trigger ~onInteract
+  - command{c="christmas trail open";asTarget=true} @trigger ~onInteract
 ```
 
-MythicMobs tím nechá hráče, který na NPC klikl, otevřít DeluxeMenus. Nepřidávej tento skill zároveň k NPC, jehož kliknutí už zachytává GrinchNpcManager ChristmasFeatures: u hlavního Grinche by se jinak mohla otevřít dvě menu současně.
+MythicMobs tím nechá hráče, který na NPC klikl, spustit veřejný příkaz ChristmasFeatures. Ten otevře DeluxeMenus přes konzoli a zachová vestavěný fallback. Není třeba dávat hráči právo `deluxemenus.open.others` ani mu přidělovat OP. Nepřidávej tento skill zároveň k NPC, jehož kliknutí už zachytává GrinchNpcManager ChristmasFeatures: u hlavního Grinche by se jinak mohla otevřít dvě menu současně.
 
 ## Ovládání trailů
 
