@@ -101,7 +101,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         }
         betterHudBridge.start();
         activityHud.start();
-        getLogger().info("ChristmasFeatures has been enabled for Paper 26.2.");
+        getLogger().info("Vánoční plugin Void byl úspěšně spuštěn pro Paper 1.21.10.");
     }
 
     /**
@@ -177,6 +177,12 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private void migrateConfig() {
         boolean changed = false;
 
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "messages.prefix", "<#F2142B>Void &8•"
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "messages.brand-gradient", "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bč&#F2142Be"
+        );
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "cosmetics.trails.interval-ticks", 4
         );
