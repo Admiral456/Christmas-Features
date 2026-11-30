@@ -59,7 +59,7 @@ public final class BetterHudBridge {
             if (!available) return;
             refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, this::refreshNow, 1L, 20L);
             plugin.getLogger().info("BetterHud integrace v2 je aktivní; HUD a vánoční proměnné byly načteny.");
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
+        } catch (IOException | ReflectiveOperationException | LinkageError | RuntimeException error) {
             failIntegration("BetterHud integraci se nepodařilo inicializovat; použije se náhradní HUD.", error);
         }
     }
