@@ -43,17 +43,18 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             case "status" -> handleStatus(sender);
             case "reload" -> {
                 if (!plugin.reloadConfigSafely()) {
-                    RewardCommands.send(plugin, sender, "§cVoid: obnovení bylo zrušeno. Původní konfigurace zůstává aktivní; oprav config.yml a zkontroluj případnou zálohu .corrupt-....bak.");
+                    RewardCommands.send(plugin, sender, "§cChristmas Features: obnovení bylo zrušeno. Původní konfigurace zůstává aktivní; oprav config.yml a zkontroluj případnou zálohu .corrupt-....bak.");
                     return true;
                 }
                 plugin.events().scheduleAutoStart();
                 plugin.chatGames().reloadTasks();
                 plugin.chatGames().scheduleAutoStart();
                 plugin.winter().refresh();
+                plugin.snowfall().refresh();
                 plugin.cosmetics().refresh();
                 plugin.hud().refresh();
                 plugin.getLogger().info("Konfigurace ChristmasFeatures byla bezpečně znovu načtena.");
-                RewardCommands.send(plugin, sender, "§aVoid: nastavení bylo bezpečně znovu načteno.");
+                RewardCommands.send(plugin, sender, "§aChristmas Features: nastavení bylo bezpečně znovu načteno.");
                 if (plugin.winter().isManagedExternally()) {
                     RewardCommands.send(plugin, sender, "§eZimní svět spravuje ChristmasSeason. Jeho nastavení načti příkazem /xmas reload.");
                 }
@@ -208,6 +209,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 ? "§aChristmasSeason"
                 : plugin.getConfig().getBoolean("winter.enabled", true)
                     ? "§aChristmasFeatures" : "§cVypnuto";
+        String snowfallStatus = plugin.snowfall().isEnabled()
+                ? "§aTrvalé ve všech světech a biomech" : "§cVypnuto";
         String hudStatus = switch (plugin.hud().displayMode()) {
             case "BETTERHUD" -> "§aBetterHud";
             case "SIDEBAR" -> "§eScoreboard";
@@ -221,6 +224,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "§7Event: " + eventStatus);
         RewardCommands.send(plugin, sender, "§7ChatGame: " + chatStatus + " §8| §7Úkolů: §f" + plugin.chatGames().taskCount());
         RewardCommands.send(plugin, sender, "§7Zimní svět: " + winterStatus);
+        RewardCommands.send(plugin, sender, "§7Sněžení: " + snowfallStatus);
         RewardCommands.send(plugin, sender, "§7HUD: " + hudStatus + " §8| §7PlaceholderAPI: " + (papi ? "§aAno" : "§eNe"));
         RewardCommands.send(plugin, sender, "§7TrailStudio: " + trailStatus);
     }
