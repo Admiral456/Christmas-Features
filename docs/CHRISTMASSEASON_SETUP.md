@@ -1,6 +1,6 @@
-# ChristmasSeason setup for Paper/Purpur 1.21.10
+# ChristmasSeason integration notes for Paper/Purpur 26.2
 
-The uploaded ChristmasSeason-2.5.0.jar identifies itself as plugin christmas-season and declares api-version 1.21.3. It is therefore intended for 1.21.3+ servers, including 1.21.10. It owns the /xmas command and provides safer biome snapshot/restore behaviour than the small fallback winter manager in ChristmasFeatures.
+The uploaded ChristmasSeason-2.5.0.jar identifies itself as plugin christmas-season and declares api-version 1.21.3. Its descriptor targets the 1.21.3 API line. That alone does not prove runtime compatibility with Paper 26.2; use only a ChristmasSeason release whose author explicitly confirms 26.2 support. It owns the /xmas command and provides safer biome snapshot/restore behaviour than the small fallback winter manager in ChristmasFeatures.
 
 When ChristmasSeason is installed, ChristmasFeatures detects it and does not run its own WinterManager. Do not run two biome converters at once.
 
