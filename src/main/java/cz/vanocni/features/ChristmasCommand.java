@@ -24,8 +24,10 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             help(sender);
             return true;
         }
+        // Only opening your own menu is public. Opening another player's inventory
+        // is an administrative action and must pass the global permission guard below.
         boolean publicGrinchOpen = args[0].equalsIgnoreCase("grinch")
-                && args.length >= 2 && args[1].equalsIgnoreCase("open");
+                && args.length == 2 && args[1].equalsIgnoreCase("open");
         boolean publicCosmetics = args[0].equalsIgnoreCase("cosmetics") && args.length == 1;
         boolean publicStatus = args[0].equalsIgnoreCase("status");
         if (!publicGrinchOpen && !publicCosmetics && !publicStatus && !sender.hasPermission("christmas.admin")) {
@@ -242,6 +244,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                     .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("grinch") && args[1].equalsIgnoreCase("open")) {
+            if (!sender.hasPermission("christmas.admin")) return suggestions;
             return Bukkit.getOnlinePlayers().stream().map(Player::getName)
                     .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
         }
