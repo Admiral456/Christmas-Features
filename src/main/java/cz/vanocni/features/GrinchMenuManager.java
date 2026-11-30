@@ -18,7 +18,6 @@ import java.util.Map;
 public final class GrinchMenuManager implements Listener {
     private final ChristmasFeaturesPlugin plugin;
     private long nextGiftStartAtMillis;
-    private long nextChatGameStartAtMillis;
 
     public GrinchMenuManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
@@ -97,14 +96,16 @@ public final class GrinchMenuManager implements Listener {
                 List.of(
                         "§7Pouze vánoční otázky a tradice.",
                         "§7Odpověz jako první do veřejného chatu.",
-                        "§7Automatické kolo každých 20 minut.",
+                        "§7Výhradně vánoční otázky a tradice.",
+                        "§7Nové kolo se spouští automaticky",
+                        "§7každých 20 minut.",
                         " ",
                         "§aBěžný hráč: §f3 smaragdy + 12 XP",
                         "§6VIP bonus: §f2 smaragdy + 2 zlaté ingoty",
                         "§6VIP navíc: §fVánoční hvězdná aura",
                         " ",
                         status,
-                        "§eKlikni pro spuštění vánoční otázky."
+                        "§eSleduj veřejný chat pro další kolo."
                 ));
     }
 
@@ -175,22 +176,20 @@ public final class GrinchMenuManager implements Listener {
 
     private void startChatGame(Player player) {
         if (plugin.chatGames().isActive()) {
-            player.sendMessage("§eChatGame už právě probíhá. Odpověz na otázku v chatu!");
+            player.sendMessage("§eVánoční ChatGames už právě probíhají. Odpověz na otázku ve veřejném chatu!");
             return;
         }
-        long now = System.currentTimeMillis();
-        long cooldown = TaskTiming.chatGameAutoStartIntervalMillis();
-        if (!player.hasPermission("christmas.admin") && now < nextChatGameStartAtMillis) {
-            long remaining = (nextChatGameStartAtMillis - now + 999L) / 1000L;
-            player.sendMessage("§eDalší úkol může Grinch vyhlásit za §f"
-                    + TimeFormat.mmss(remaining) + "§e.");
+        if (!player.hasPermission("christmas.admin")) {
+            player.closeInventory();
+            player.sendMessage("§c§lVánoční ChatGames §7se automaticky vyhlašují každých 20 minut. "
+                    + "Další otázku sleduj ve veřejném chatu.");
             return;
         }
         if (plugin.chatGames().start()) {
-            nextChatGameStartAtMillis = now + cooldown;
             player.closeInventory();
+            player.sendMessage("§aSprávcovský test vánočních ChatGames byl spuštěn.");
         } else {
-            player.sendMessage("§cChatGame nelze spustit. Správce musí ověřit seznam úkolů.");
+            player.sendMessage("§cChatGame nelze spustit. Ověř seznam vánočních otázek.");
         }
     }
 
