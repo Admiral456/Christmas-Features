@@ -1,6 +1,6 @@
 # DeluxeMenus – Vánoční traily
 
-Tato integrace přidává samostatnou nabídku `christmas_trails` pro 17 vestavěných trailů Vánoční plugin Void 1.5.8.
+Tato integrace přidává samostatnou nabídku `christmas_trails` pro 17 vestavěných trailů Christmas Features 1.5.9.
 
 ## Požadavky
 
