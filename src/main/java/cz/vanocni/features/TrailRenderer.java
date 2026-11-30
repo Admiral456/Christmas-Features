@@ -200,6 +200,12 @@ final class TrailRenderer {
     private void renderChristmasWings(World world, Location base, Vector right, Vector back,
                                       long tick, long intervalTicks) {
         renderWings(world, base, right, back, tick, GOLD, 0.78, false);
+        Location leftFeather = base.clone().add(back.clone().multiply(0.66))
+                .add(right.clone().multiply(-0.66)).add(0, 0.92, 0);
+        Location rightFeather = base.clone().add(back.clone().multiply(0.66))
+                .add(right.clone().multiply(0.66)).add(0, 0.92, 0);
+        dust(world, leftFeather, RED, 0.72f);
+        dust(world, rightFeather, GREEN, 0.72f);
         if (crossed(tick, intervalTicks, 12L)) {
             sparkle(world, base.clone().add(back.clone().multiply(0.56)).add(0, 1.20, 0), RED);
         }
