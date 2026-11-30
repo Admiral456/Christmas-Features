@@ -163,10 +163,15 @@ public final class HolidayEventManager implements Listener {
         if (!type.equals("gifts") && !type.equals("ornaments")) return false;
 
         String path = "events." + type;
+        boolean fixedCenterConfigured = plugin.getConfig().contains(path + ".center.x")
+                && plugin.getConfig().contains(path + ".center.y")
+                && plugin.getConfig().contains(path + ".center.z");
         List<String> winterWorlds = plugin.getConfig().getStringList("winter.worlds");
         String defaultWorld = winterWorlds.isEmpty() ? "world" : winterWorlds.get(0);
         String worldName = plugin.getConfig().getString(path + ".world", defaultWorld);
-        World world = Bukkit.getWorld(worldName);
+        World world = preferredCenter != null && !fixedCenterConfigured && preferredCenter.getWorld() != null
+                ? preferredCenter.getWorld()
+                : Bukkit.getWorld(worldName);
         if (world == null) {
             world = winterWorlds.stream().map(Bukkit::getWorld).filter(candidate -> candidate != null)
                     .findFirst().orElseGet(() -> Bukkit.getWorlds().stream().findFirst().orElse(null));
