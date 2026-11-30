@@ -20,6 +20,7 @@ import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
@@ -43,13 +44,58 @@ import java.util.logging.Level;
 public final class GrinchNpcManager implements Listener {
     private static final String MYTHIC_MOB_CLASS = "io.lumine.mythic.bukkit.MythicBukkit";
     private static final String MYTHIC_API_HELPER_CLASS = "io.lumine.mythic.bukkit.BukkitAPIHelper";
+    private static final String MYTHIC_ACTIVE_MOB_CLASS = "io.lumine.mythic.core.mobs.ActiveMob";
+    private static final String MYTHIC_MOB_TYPE_CLASS = "io.lumine.mythic.api.mobs.MythicMob";
     private static final String MYTHIC_MOB_ID = "ChristmasGrinch";
     private static final String DISPLAY_NAME = "§2§lGRINCH §8• §fVánoční průvodce";
 
     private final ChristmasFeaturesPlugin plugin;
 
+    private boolean mythicApiInitialized;
+    private Object mythicApiHelper;
+    private Method mythicSpawnMethod;
+    private Method mythicIsMobMethod;
+    private Method mythicGetActiveMobMethod;
+    private Method activeMobGetTypeMethod;
+    private Method mythicMobGetInternalNameMethod;
+    private boolean mythicLookupFailureLogged;
+
     public GrinchNpcManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    /**
+     * Tags any Grinches spawned by older versions before players can interact
+     * with them. MythicMobs' own active-mob type is used for this one-time
+     * migration; normal event handlers then use only our fast PDC marker.
+     */
+    public void start() {
+        int migrated = 0;
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                migrated += migrateLegacyGrinches(chunk);
+            }
+        }
+        if (migrated > 0) {
+            plugin.getLogger().info("Bylo rozpoznáno a zabezpečeno " + migrated
+                    + " Grinch NPC z předchozí verze.");
+        }
+    }
+
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
+        migrateLegacyGrinches(event.getChunk());
+    }
+
+    private int migrateLegacyGrinches(Chunk chunk) {
+        int migrated = 0;
+        for (Entity entity : chunk.getEntities()) {
+            if (isGrinch(entity) || !isLegacyMythicGrinch(entity)) continue;
+            markAsGrinch(entity);
+            applyNpcProtection(entity);
+            migrated++;
+        }
+        return migrated;
     }
 
     /**
@@ -109,7 +155,7 @@ public final class GrinchNpcManager implements Listener {
         for (World world : Bukkit.getWorlds()) {
             for (Chunk chunk : world.getLoadedChunks()) {
                 for (Entity entity : chunk.getEntities()) {
-                    if (!isGrinch(entity)) continue;
+                    if (!isGrinch(entity) && !isLegacyMythicGrinch(entity)) continue;
                     entity.remove();
                     removed++;
                 }
@@ -123,7 +169,9 @@ public final class GrinchNpcManager implements Listener {
         for (World world : Bukkit.getWorlds()) {
             for (Chunk chunk : world.getLoadedChunks()) {
                 for (Entity entity : chunk.getEntities()) {
-                    if (!isGrinch(entity)) continue;
+                    if (!isGrinch(entity) && !isLegacyMythicGrinch(entity)) continue;
+                    markAsGrinch(entity);
+                    applyNpcProtection(entity);
                     if (retained == null) {
                         retained = entity;
                     } else {
@@ -143,32 +191,12 @@ public final class GrinchNpcManager implements Listener {
      * so its interaction opens the same GUI as the native fallback.
      */
     private Entity spawnMythic(Location location) {
-        Plugin mythicPlugin = Bukkit.getPluginManager().getPlugin("MythicMobs");
-        if (mythicPlugin == null || !mythicPlugin.isEnabled()) return null;
-
+        if (!prepareMythicApi()) return null;
         try {
-            ClassLoader loader = mythicPlugin.getClass().getClassLoader();
-            Class<?> mythicClass = Class.forName(MYTHIC_MOB_CLASS, true, loader);
-            Object mythicInstance = mythicClass.getMethod("inst").invoke(null);
-            if (mythicInstance == null) {
-                plugin.getLogger().warning("MythicMobs API není inicializované; používám nativního Grinche.");
-                return null;
-            }
-
-            Object apiHelper = mythicClass.getMethod("getAPIHelper").invoke(mythicInstance);
-            if (apiHelper == null) {
-                plugin.getLogger().warning("MythicMobs BukkitAPIHelper není dostupný; používám nativního Grinche.");
-                return null;
-            }
-
-            Class<?> helperClass = Class.forName(MYTHIC_API_HELPER_CLASS, true, loader);
-            Method spawnMethod = helperClass.getMethod(
-                    "spawnMythicMob", String.class, Location.class);
-            Object result = spawnMethod.invoke(apiHelper, MYTHIC_MOB_ID, location.clone());
+            Object result = mythicSpawnMethod.invoke(mythicApiHelper, MYTHIC_MOB_ID, location.clone());
             if (result instanceof Entity entity && entity.isValid()) {
                 return entity;
             }
-
             plugin.getLogger().warning("MythicMobs nevrátilo entitu '" + MYTHIC_MOB_ID
                     + "'. Ověř, že je mob definovaný a načtený. Používám nativního Grinche.");
         } catch (InvocationTargetException exception) {
@@ -176,12 +204,81 @@ public final class GrinchNpcManager implements Listener {
             plugin.getLogger().log(Level.WARNING,
                     "MythicMobs nedokázalo vytvořit '" + MYTHIC_MOB_ID
                             + "'. Používám nativního Grinche.", cause);
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             plugin.getLogger().log(Level.WARNING,
-                    "MythicMobs API není kompatibilní nebo není dostupné. Používám nativního Grinche.",
-                    exception);
+                    "Volání MythicMobs Bukkit API selhalo. Používám nativního Grinche.", exception);
         }
         return null;
+    }
+
+    /**
+     * Loads the optional MythicMobs API once and caches its public helper methods.
+     * This keeps per-entity legacy migration checks cheap and avoids a compile-time
+     * dependency on MythicMobs.
+     */
+    private boolean prepareMythicApi() {
+        Plugin mythicPlugin = Bukkit.getPluginManager().getPlugin("MythicMobs");
+        if (mythicPlugin == null || !mythicPlugin.isEnabled()) return false;
+        if (mythicApiInitialized) return mythicApiHelper != null;
+        mythicApiInitialized = true;
+
+        try {
+            ClassLoader loader = mythicPlugin.getClass().getClassLoader();
+            Class<?> mythicClass = Class.forName(MYTHIC_MOB_CLASS, true, loader);
+            Object instance = mythicClass.getMethod("inst").invoke(null);
+            if (instance == null) throw new IllegalStateException("MythicMobs instance is null.");
+
+            mythicApiHelper = mythicClass.getMethod("getAPIHelper").invoke(instance);
+            if (mythicApiHelper == null) throw new IllegalStateException("BukkitAPIHelper is null.");
+
+            Class<?> helperClass = Class.forName(MYTHIC_API_HELPER_CLASS, true, loader);
+            mythicSpawnMethod = helperClass.getMethod("spawnMythicMob", String.class, Location.class);
+            mythicIsMobMethod = helperClass.getMethod("isMythicMob", Entity.class);
+            mythicGetActiveMobMethod = helperClass.getMethod("getMythicMobInstance", Entity.class);
+
+            Class<?> activeMobClass = Class.forName(MYTHIC_ACTIVE_MOB_CLASS, true, loader);
+            activeMobGetTypeMethod = activeMobClass.getMethod("getType");
+            Class<?> mythicMobClass = Class.forName(MYTHIC_MOB_TYPE_CLASS, true, loader);
+            mythicMobGetInternalNameMethod = mythicMobClass.getMethod("getInternalName");
+            return true;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            mythicApiHelper = null;
+            if (!mythicLookupFailureLogged) {
+                plugin.getLogger().log(Level.WARNING,
+                        "MythicMobs API není dostupné pro Grinch a migraci starších NPC; použije se nativní fallback.",
+                        exception);
+                mythicLookupFailureLogged = true;
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Detects Grinch entities created by ChristmasFeatures 1.5.4 and earlier,
+     * which used MythicMobs commands and therefore did not carry our PDC marker.
+     */
+    private boolean isLegacyMythicGrinch(Entity entity) {
+        if (!(entity instanceof LivingEntity) || isGrinch(entity) || !prepareMythicApi()) return false;
+        try {
+            if (!Boolean.TRUE.equals(mythicIsMobMethod.invoke(mythicApiHelper, entity))) return false;
+            Object activeMob = mythicGetActiveMobMethod.invoke(mythicApiHelper, entity);
+            if (activeMob == null) return false;
+            Object mobType = activeMobGetTypeMethod.invoke(activeMob);
+            if (mobType == null) return false;
+            Object internalName = mythicMobGetInternalNameMethod.invoke(mobType);
+            return isGrinchMobId(internalName == null ? null : internalName.toString());
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            if (!mythicLookupFailureLogged) {
+                plugin.getLogger().log(Level.WARNING,
+                        "Nepodařilo se rozpoznat starší MythicMobs Grinch NPC.", exception);
+                mythicLookupFailureLogged = true;
+            }
+            return false;
+        }
+    }
+
+    static boolean isGrinchMobId(String internalName) {
+        return internalName != null && MYTHIC_MOB_ID.equalsIgnoreCase(internalName.trim());
     }
 
     private Entity spawnNative(Location location) {
