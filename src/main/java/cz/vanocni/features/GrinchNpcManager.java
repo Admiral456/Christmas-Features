@@ -108,9 +108,11 @@ public final class GrinchNpcManager implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
         if (!isNativeGrinch(event.getRightClicked())) return;
+        // Cancel both hands so off-hand golden-apple use cannot cure the Grinch.
+        // Only the main hand opens the menu, preventing duplicate GUI opens.
         event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
         player.getWorld().playSound(event.getRightClicked().getLocation(), Sound.BLOCK_CHEST_OPEN, 0.6f, 1.25f);
         player.getWorld().spawnParticle(Particle.SNOWFLAKE,
