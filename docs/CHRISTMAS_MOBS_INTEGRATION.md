@@ -24,12 +24,12 @@ This integration uses the supplied Grinch and Yeti Blockbench models with ModelE
 Stand exactly where you want the Grinch and run:
 
 ~~~text
-/christmas npc spawn
+/vanoce npc spawn
 ~~~
 
 When MythicMobs is enabled, ChristmasFeatures uses the official MythicMobs Bukkit API to spawn the internal mob ID `ChristmasGrinch` exactly at the invoking player's location. If ModelEngine is enabled and the mob definition references the imported blueprint, the 3D model is displayed. The returned Bukkit entity is tagged by ChristmasFeatures; right-clicking it opens the same ChristmasFeatures GUI directly, without requiring an extra MythicMobs `~onInteract` skill or a command-dispatch permission.
 
-If MythicMobs is unavailable, the configured mob is missing, or the API spawn fails, ChristmasFeatures creates its own persistent, protected, clickable NPC. Both the MythicMobs and native versions use the same menu and protection logic. On startup and chunk load, 1.5.6+ also identifies Grinch mobs spawned by older versions using MythicMobs' active-mob type and migrates them to the new persistent marker. This prevents a second Grinch being created after upgrading from the former command-based spawn path. Running `/christmas npc spawn` again moves the existing loaded Grinch instead of creating duplicates. Use `/christmas npc remove` to remove marked Grinch NPCs in currently loaded chunks; the command never force-loads chunks.
+If MythicMobs is unavailable, the configured mob is missing, or the API spawn fails, ChristmasFeatures creates its own persistent, protected, clickable NPC. Both the MythicMobs and native versions use the same menu and protection logic. On startup and chunk load, 1.5.6+ also identifies Grinch mobs spawned by older versions using MythicMobs' active-mob type and migrates them to the new persistent marker. This prevents a second Grinch being created after upgrading from the former command-based spawn path. Running `/vanoce npc spawn` again moves the existing loaded Grinch instead of creating duplicates. Use `/vanoce npc odstranit` to remove marked Grinch NPCs in currently loaded chunks; the command never force-loads chunks.
 
 The GUI contains:
 - Hledání vánočních dárků: starts the global gift hunt, shows its configuration and whether the Aurora reward is unlocked.
@@ -48,7 +48,7 @@ Skills:
   - command{c="christmas trail open";asTarget=true} @trigger ~onInteract
 ~~~
 
-This runs the public `/christmas trail open` command as the player who interacted with the NPC. ChristmasFeatures opens the DeluxeMenus menu through the console (and falls back to its built-in selector if needed); no OP grant or `deluxemenus.open.others` permission is needed. Install and register the menu first using [the DeluxeMenus guide](../integrations/DeluxeMenus/README.md). Grant players `deluxemenus.guimenu.christmas_trails`; VIP effects additionally require `christmas.cosmetics.vip`.
+This runs the public `/vanoce stopa otevrit` command as the player who interacted with the NPC. ChristmasFeatures opens the DeluxeMenus menu through the console (and falls back to its built-in selector if needed); no OP grant or `deluxemenus.open.others` permission is needed. Install and register the menu first using [the DeluxeMenus guide](../integrations/DeluxeMenus/README.md). Grant players `deluxemenus.guimenu.christmas_trails`; VIP effects additionally require `christmas.cosmetics.vip`.
 
 
 The default hooks are:
