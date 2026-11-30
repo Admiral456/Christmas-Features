@@ -1,6 +1,6 @@
 # Audit dodaných vánočních assetů a pluginů
 
-**Historický audit assetů:** tato tabulka byla vytvořena pro Paper/Purpur 1.21.10 a popisuje tehdy zkoumané soubory. Aktuální ChristmasFeatures 1.5.7 cílí na Paper/Purpur 26.2 a Java 25. Tento dokument proto nepotvrzuje kompatibilitu uvedených cizích resource packů s 26.2; před nasazením je nutná nová kontrola metadat, modelů a skutečného vykreslení v testovacím klientovi. Soubory byly v původním auditu zkontrolovány jako ZIP/JAR archivy.
+**Historický audit assetů:** tato tabulka byla vytvořena pro Paper/Purpur 1.21.10 a popisuje tehdy zkoumané soubory. Aktuální Vánoční plugin Void 1.5.8 cílí na Paper/Purpur 1.21.10 a Java 21. Tato tabulka popisuje dříve provedený audit externích assetů; před nasazením každého cizího resource packu je nutné znovu ověřit jeho metadata, modely a vykreslení v testovacím klientovi. Soubory byly v původním auditu zkontrolovány jako ZIP/JAR archivy.
 
 ## Doporučené využití
 
