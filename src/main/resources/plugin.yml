@@ -7,13 +7,13 @@ description: Vánoční eventy, dárky, ChatGames a kosmetické efekty pro Paper
 softdepend: [LuckPerms, ModelEngine, MythicMobs, BetterHud, PlaceholderAPI, DeluxeMenus, christmas-season, ChristmasGift, TrailStudio]
 commands:
   christmas:
-    description: Main command for ChristmasFeatures.
+    description: Hlavní příkaz vánočního pluginu Void.
     usage: /vanoce pomoc
     aliases: [vanoce, vanocni, xfeatures]
 permissions:
   christmas.admin:
-    description: Allows managing Christmas events and winter settings.
+    description: Umožňuje spravovat vánoční eventy, NPC a zimní nastavení.
     default: op
   christmas.cosmetics.vip:
-    description: Unlocks the ultimate Christmas cosmetic effects.
+    description: Odemkne prémiové vánoční kosmetické efekty.
     default: false
