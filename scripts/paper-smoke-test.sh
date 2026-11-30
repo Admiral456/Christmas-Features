@@ -114,8 +114,14 @@ LOG="$SERVER_DIR/logs/latest.log"
 if [[ ! -f "$LOG" ]]; then
   LOG="$SERVER_DIR/console.log"
 fi
-if ! grep -Fq "Vánoční plugin Void byl úspěšně spuštěn pro Paper 1.21.10." "$LOG"; then
-  echo "Vánoční plugin Void nepotvrdil úspěšné spuštění." >&2
+if ! grep -Fq "Plugin Christmas Features byl úspěšně spuštěn pro Paper/Purpur 1.21.10." "$LOG"; then
+  echo "Plugin Christmas Features nepotvrdil úspěšné spuštění." >&2
+  tail -n 160 "$LOG" >&2
+  exit 1
+fi
+
+if ! grep -Fq "Trvalé sněžení je zapnuté pro všechny světy a biomy." "$LOG"; then
+  echo "Global snowfall manager did not start." >&2
   tail -n 160 "$LOG" >&2
   exit 1
 fi
