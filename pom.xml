@@ -7,11 +7,11 @@
     <artifactId>christmas-features</artifactId>
     <version>1.5.7</version>
     <name>ChristmasFeatures</name>
-    <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 26.2.</description>
+    <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 1.21.10.</description>
     <properties>
-        <maven.compiler.release>25</maven.compiler.release>
-        <paper.version>26.2.build.135-stable</paper.version>
-        <adventure.version>5.2.0</adventure.version>
+        <maven.compiler.release>21</maven.compiler.release>
+        <paper.version>1.21.10-R0.1-SNAPSHOT</paper.version>
+        <adventure.version>4.25.0</adventure.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <repositories>
@@ -63,7 +63,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>ChristmasFeatures-26.2</finalName>
+        <finalName>ChristmasFeatures-1.21.10</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
