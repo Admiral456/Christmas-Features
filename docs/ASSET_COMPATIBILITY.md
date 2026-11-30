@@ -1,10 +1,10 @@
 # Audit dodaných vánočních assetů a pluginů
 
-Cíl serveru: **Paper/Purpur 1.21.10**. Soubory byly lokálně zkontrolovány jako ZIP/JAR archivy; všechny archivy prošly kontrolou integrity ZIP. Kompatibilita s běžícím serverem a klientem musí být ověřena v testovací instanci.
+**Historický audit assetů:** tato tabulka byla vytvořena pro Paper/Purpur 1.21.10 a popisuje tehdy zkoumané soubory. Aktuální ChristmasFeatures 1.5.5 cílí na Paper/Purpur 26.2 a Java 25. Tento dokument proto nepotvrzuje kompatibilitu uvedených cizích resource packů s 26.2; před nasazením je nutná nová kontrola metadat, modelů a skutečného vykreslení v testovacím klientovi. Soubory byly v původním auditu zkontrolovány jako ZIP/JAR archivy.
 
 ## Doporučené využití
 
-| Soubor | Co obsahuje | Stav pro 1.21.10 | Doporučení |
+| Soubor | Co obsahuje | Historický stav pro 1.21.10 | Doporučení z původního auditu |
 |---|---|---|---|
 | `WinterPack_1.21.4_v1.9.zip` | Zimní vanilla textury, modely a OptiFine properties; pack format 46 | Vydání je pro 1.21.4, ne 1.21.10 | Nepoužívat jako hlavní pack; nahrazuje jej novější vánoční pack od stejného autora |
 | `CHRISHMAS PACK.zip` | 390 PNG, 30 TGA, 40 OGG, modely truhel a přepsané zvuky | Stránka vydání uvádí podporu 1.21.10; metadata v archivu jsou starší pack_format 34 s rozsahem supported_formats | Obsahově zajímavý, ale 40 zvukových náhrad mění i běžnou hudbu/počasí. Použít jen po testu a souhlasu s licencí |
