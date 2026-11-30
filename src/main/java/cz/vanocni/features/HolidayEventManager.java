@@ -38,6 +38,8 @@ public final class HolidayEventManager implements Listener {
     private final Random random = new Random();
     private final Map<UUID, Integer> scores = new HashMap<>();
     private final Map<UUID, String> playerNames = new HashMap<>();
+    private final Map<UUID, Long> firstScoreOrder = new HashMap<>();
+    private long nextScoreOrder;
     private final Set<UUID> eventItems = new HashSet<>();
     private final Queue<ChunkRef> cleanupQueue = new ArrayDeque<>();
 
@@ -169,6 +171,8 @@ public final class HolidayEventManager implements Listener {
 
         scores.clear();
         playerNames.clear();
+        firstScoreOrder.clear();
+        nextScoreOrder = 0L;
         eventItems.clear();
         String eventId = UUID.randomUUID().toString();
         long endsAtMillis = System.currentTimeMillis() + duration * 1000L;
@@ -328,7 +332,7 @@ public final class HolidayEventManager implements Listener {
         if (hasEventToken(event.getItem())) event.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEventItemPickup(EntityPickupItemEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
         Item item = event.getItem();
@@ -353,8 +357,12 @@ public final class HolidayEventManager implements Listener {
         }
         item.remove();
         eventItems.remove(item.getUniqueId());
-        int score = scores.merge(player.getUniqueId(), 1, Integer::sum);
-        playerNames.put(player.getUniqueId(), player.getName());
+        UUID playerId = player.getUniqueId();
+        int score = scores.merge(playerId, 1, Integer::sum);
+        if (!firstScoreOrder.containsKey(playerId)) {
+            firstScoreOrder.put(playerId, nextScoreOrder++);
+        }
+        playerNames.put(playerId, player.getName());
         player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.65f, 1.5f);
         player.sendActionBar(RewardCommands.component("§b✦ " + displayName(active.type()) + " §8| §f"
                 + score + "/" + active.targetScore() + " §8| §7Zbývá předmětů: §f" + eventItems.size()));
@@ -370,15 +378,13 @@ public final class HolidayEventManager implements Listener {
 
     public void finishByScore() {
         if (active == null) return;
-        List<Map.Entry<UUID, Integer>> ranking = scores.entrySet().stream()
-                .sorted(Map.Entry.<UUID, Integer>comparingByValue(Comparator.reverseOrder()))
-                .toList();
+        List<UUID> ranking = EventRanking.rank(scores, firstScoreOrder);
         if (ranking.isEmpty()) {
             finish("§7Event skončil, ale nikdo nic nenašel.", null, false);
             return;
         }
-        Map.Entry<UUID, Integer> first = ranking.get(0);
-        finishWithWinner(first.getKey(), playerNames.getOrDefault(first.getKey(), "hráč"), first.getValue());
+        UUID first = ranking.get(0);
+        finishWithWinner(first, playerNames.getOrDefault(first, "hráč"), scores.get(first));
     }
 
     private void finishWithWinner(UUID uuid, String name, int score) {
@@ -416,6 +422,8 @@ public final class HolidayEventManager implements Listener {
         eventItems.clear();
         scores.clear();
         playerNames.clear();
+        firstScoreOrder.clear();
+        nextScoreOrder = 0L;
         active = null;
         if (announce && message != null) Bukkit.broadcastMessage("§b§l✦ VÁNOČNÍ EVENT ✦ §f" + message);
         else if (message != null && !message.isBlank()) Bukkit.broadcastMessage("§7" + message);
