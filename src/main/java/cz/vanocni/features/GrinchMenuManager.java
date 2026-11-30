@@ -196,9 +196,13 @@ public final class GrinchMenuManager implements Listener {
     private void openTrailMenu(Player player) {
         String command = plugin.getConfig().getString("grinch.menu.trails-command", "").trim();
         if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus") && !command.isEmpty()) {
-            dispatchConfiguredPage(player, "grinch.menu.trails-command",
-                    "§eDeluxeMenus nabídka není nakonfigurovaná.");
-            return;
+            String resolved = command
+                    .replace("%player%", player.getName())
+                    .replace("%uuid%", player.getUniqueId().toString());
+            if (resolved.startsWith("/")) resolved = resolved.substring(1);
+            player.closeInventory();
+            if (Bukkit.dispatchCommand(Bukkit.getConsoleSender(), resolved)) return;
+            player.sendMessage("§eDeluxeMenus příkaz se nepodařilo spustit. Otevírám vestavěný výběr.");
         }
         player.closeInventory();
         plugin.cosmetics().openCategory(player, "trail");
