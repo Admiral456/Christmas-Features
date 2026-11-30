@@ -76,6 +76,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(grinchMenuManager, this);
         getServer().getPluginManager().registerEvents(grinchNpcManager, this);
         getServer().getPluginManager().registerEvents(cosmeticsManager, this);
+        grinchNpcManager.start();
 
         ChristmasCommand command = new ChristmasCommand(this);
         if (getCommand("christmas") != null) {
