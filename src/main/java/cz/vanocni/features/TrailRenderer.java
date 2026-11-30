@@ -238,9 +238,9 @@ final class TrailRenderer {
                 double t = i / 5.0;
                 double angle = tick * 0.065 + t * Math.PI * 2.0 + strand * Math.PI;
                 double radius = 0.34 + 0.06 * Math.sin(t * Math.PI);
-                Location point = base.clone().add(back.clone().multiply(0.28))
+                Location point = base.clone().add(back.clone().multiply(0.28 + Math.sin(angle) * radius * 0.42))
                         .add(right.clone().multiply(Math.cos(angle) * radius))
-                        .add(0, 0.28 + t * 1.12, Math.sin(angle) * radius * 0.42);
+                        .add(0, 0.28 + t * 1.12, 0);
                 dust(world, point, palette[(i + strand * 2) % palette.length], 0.72f);
                 if (i == 0 || i == 5) world.spawnParticle(Particle.END_ROD, point, 0);
             }
@@ -254,9 +254,10 @@ final class TrailRenderer {
             double height = ring == 0 ? 0.48 : 0.88;
             for (int i = 0; i < 6; i++) {
                 double angle = tick * (ring == 0 ? 0.045 : -0.052) + i * Math.PI / 3.0;
-                Location point = base.clone().add(back.clone().multiply(0.25 + ring * 0.12))
+                Location point = base.clone().add(back.clone().multiply(0.25 + ring * 0.12
+                                + Math.sin(angle) * radius * 0.32))
                         .add(right.clone().multiply(Math.cos(angle) * radius))
-                        .add(0, height + Math.sin(angle) * 0.11, Math.sin(angle) * radius * 0.32);
+                        .add(0, height + Math.sin(angle) * 0.11, 0);
                 dust(world, point, ring == 0 ? GOLD : BLUE, 0.68f);
                 if (i == 0 && ring == 0) world.spawnParticle(Particle.END_ROD, point, 0);
             }
@@ -309,9 +310,9 @@ final class TrailRenderer {
             for (int i = 0; i < 7; i++) {
                 double angle = tick * (ring == 0 ? 0.048 : -0.042)
                         + i * Math.PI * 2.0 / 7.0 + ring * 0.4;
-                Location point = base.clone().add(back.clone().multiply(0.22))
+                Location point = base.clone().add(back.clone().multiply(0.22 + Math.sin(angle) * radius * 0.28))
                         .add(right.clone().multiply(Math.cos(angle) * radius))
-                        .add(0, height + Math.sin(angle) * 0.12, Math.sin(angle) * radius * 0.28);
+                        .add(0, height + Math.sin(angle) * 0.12, 0);
                 dust(world, point, ring == 0 ? BLUE : VIOLET, 0.68f);
                 if (i == 1 || i == 5) world.spawnParticle(Particle.END_ROD, point, 0);
             }
@@ -329,9 +330,9 @@ final class TrailRenderer {
             double t = i / 8.0;
             double angle = tick * 0.048 + t * Math.PI * 2.25;
             double radius = 0.28 + Math.sin(t * Math.PI) * 0.22;
-            Location point = base.clone().add(back.clone().multiply(0.18 + t * 0.32))
+            Location point = base.clone().add(back.clone().multiply(0.18 + t * 0.32 + Math.sin(angle) * 0.12))
                     .add(right.clone().multiply(Math.cos(angle) * radius))
-                    .add(0, 0.22 + t * 1.34, Math.sin(angle) * 0.12);
+                    .add(0, 0.22 + t * 1.34, 0);
             dust(world, point, i % 3 == 0 ? ICE : BLUE, 0.74f - (float) t * 0.10f);
             if (i == 2 || i == 6) world.spawnParticle(Particle.SNOWFLAKE, point, 0);
         }
