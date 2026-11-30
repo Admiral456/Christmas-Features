@@ -281,6 +281,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         return grinchNpcToken;
     }
 
+    public ActivityHud hud() {
+        return activityHud;
+    }
+
     public WinterManager winter() {
         return winterManager;
     }
