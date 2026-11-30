@@ -83,7 +83,7 @@ public final class TrailStudioBridge implements Listener {
         Player onlinePlayer = Bukkit.getPlayer(playerId);
         if (dataLoadFailed) {
             if (onlinePlayer != null) {
-                onlinePlayer.sendMessage("§cTrailStudio odemknutí nelze bezpečně uložit. trail-unlocks.yml je poškozený a musí být opraven ze zálohy.");
+                RewardCommands.send(plugin, onlinePlayer, "§cTrailStudio odemknutí nelze bezpečně uložit. trail-unlocks.yml je poškozený a musí být opraven ze zálohy.");
             }
             return false;
         }
@@ -91,7 +91,7 @@ public final class TrailStudioBridge implements Listener {
             plugin.getLogger().warning("TrailStudio neobsahuje efekt '" + effectId
                     + "'. Přidej jej do plugins/TrailStudio/effects.yml nebo oprav cosmetics konfiguraci.");
             if (onlinePlayer != null) {
-                onlinePlayer.sendMessage("§cKosmetický efekt není v TrailStudio nakonfigurovaný: §f" + effectId);
+                RewardCommands.send(plugin, onlinePlayer, "§cKosmetický efekt není v TrailStudio nakonfigurovaný: §f" + effectId);
             }
             return false;
         }
@@ -100,7 +100,7 @@ public final class TrailStudioBridge implements Listener {
         List<String> unlocked = new ArrayList<>(data.getStringList(path));
         if (unlocked.contains(effectId)) {
             if (onlinePlayer != null) {
-                onlinePlayer.sendMessage("§7Tento TrailStudio efekt už máš odemčený: §b" + effectId);
+                RewardCommands.send(plugin, onlinePlayer, "§7Tento TrailStudio efekt už máš odemčený: §b" + effectId);
             }
             return true;
         }
@@ -111,7 +111,7 @@ public final class TrailStudioBridge implements Listener {
             unlocked.remove(effectId);
             data.set(path, unlocked.isEmpty() ? null : unlocked);
             if (onlinePlayer != null) {
-                onlinePlayer.sendMessage("§cOdemknutí se nepodařilo bezpečně uložit. Zkus to znovu nebo kontaktuj správce.");
+                RewardCommands.send(plugin, onlinePlayer, "§cOdemknutí se nepodařilo bezpečně uložit. Zkus to znovu nebo kontaktuj správce.");
             }
             return false;
         }
@@ -119,10 +119,10 @@ public final class TrailStudioBridge implements Listener {
         if (onlinePlayer != null) {
             if (isAvailable()) {
                 apply(onlinePlayer);
-                onlinePlayer.sendMessage("§aOdemkl sis vánoční kosmetiku: §b" + effectId
+                RewardCommands.send(plugin, onlinePlayer, "§aOdemkl sis vánoční kosmetiku: §b" + effectId
                         + "§a. Vybavíš ji přes §f/trails§a.");
             } else {
-                onlinePlayer.sendMessage("§aOdemknutí kosmetiky §b" + effectId
+                RewardCommands.send(plugin, onlinePlayer, "§aOdemknutí kosmetiky §b" + effectId
                         + " §aje uloženo. Efekt bude dostupný po instalaci TrailStudio a restartu serveru.");
             }
         } else {

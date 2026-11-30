@@ -1,19 +1,19 @@
 name: ChristmasFeatures
-version: 1.5.7
+version: 1.5.8
 main: cz.vanocni.features.ChristmasFeaturesPlugin
-api-version: '26.2'
-author: Server Team
-description: Christmas events, Christmas-only ChatGames, holiday trails and DeluxeMenus integration for Paper 26.2.
+api-version: '1.21.10'
+author: Void
+description: Vánoční eventy, dárky, ChatGames a kosmetické efekty pro Paper 1.21.10.
 softdepend: [LuckPerms, ModelEngine, MythicMobs, BetterHud, PlaceholderAPI, DeluxeMenus, christmas-season, ChristmasGift, TrailStudio]
 commands:
   christmas:
-    description: Main command for ChristmasFeatures.
-    usage: /christmas help
-    aliases: [vanocni, xfeatures]
+    description: Hlavní příkaz vánočního pluginu Void.
+    usage: /vanoce pomoc
+    aliases: [vanoce, vanocni, xfeatures]
 permissions:
   christmas.admin:
-    description: Allows managing Christmas events and winter settings.
+    description: Umožňuje spravovat vánoční eventy, NPC a zimní nastavení.
     default: op
   christmas.cosmetics.vip:
-    description: Unlocks the ultimate Christmas cosmetic effects.
+    description: Odemkne prémiové vánoční kosmetické efekty.
     default: false

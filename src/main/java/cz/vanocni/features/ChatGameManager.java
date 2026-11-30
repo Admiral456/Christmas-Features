@@ -84,9 +84,9 @@ public final class ChatGameManager implements Listener {
         );
         GameState state = new GameState(selected, System.currentTimeMillis() + duration * 1000L);
         active = state;
-        Bukkit.broadcastMessage("§c§l✦ §f§lVÁNOČNÍ §a§lCHATGAMES §c§l✦");
-        Bukkit.broadcastMessage("§aVánoční otázka: §f" + selected.question());
-        Bukkit.broadcastMessage("§7První správná vánoční odpověď vyhrává! Máte §6" + TimeFormat.mmss(duration) + "§7.");
+        RewardCommands.broadcast(plugin, "§c§l✦ §f§lVÁNOČNÍ §a§lCHATGAMES §c§l✦");
+        RewardCommands.broadcast(plugin, "§aVánoční otázka: §f" + selected.question());
+        RewardCommands.broadcast(plugin, "§7První správná vánoční odpověď vyhrává! Máte §6" + TimeFormat.mmss(duration) + "§7.");
         endTask = Bukkit.getScheduler().runTaskLater(plugin, () -> expire(state), duration * 20L);
         return true;
     }
@@ -147,10 +147,10 @@ public final class ChatGameManager implements Listener {
         }
 
         if (winner != null) {
-            winner.sendMessage("§aZískáváš odměnu za vítězství v ChatGames!");
-            if (vip) winner.sendMessage("§6VIP bonus: získáváš také speciální odměnu a hvězdnou auru.");
+            RewardCommands.send(plugin, winner, "§aZískáváš odměnu za vítězství v ChatGames!");
+            if (vip) RewardCommands.send(plugin, winner, "§6VIP bonus: získáváš také speciální odměnu a hvězdnou auru.");
         }
-        Bukkit.broadcastMessage("§a§l✔ " + winnerName
+        RewardCommands.broadcast(plugin, "§a§l✔ " + winnerName
                 + " vyhrál vánoční ChatGame! " + (vip ? "§6VIP odměna navíc!" : "§7Odměna byla předána."));
     }
 
@@ -158,7 +158,7 @@ public final class ChatGameManager implements Listener {
         if (active != state || !state.claimed().compareAndSet(false, true)) return;
         active = null;
         endTask = null;
-        Bukkit.broadcastMessage("§7Čas na vánoční úkol vypršel. Nikdo neodpověděl správně.");
+        RewardCommands.broadcast(plugin, "§7Čas na vánoční úkol vypršel. Nikdo neodpověděl správně.");
     }
 
     public void stop(String reason, boolean announce) {
@@ -170,7 +170,7 @@ public final class ChatGameManager implements Listener {
             endTask = null;
         }
         active = null;
-        if (announce) Bukkit.broadcastMessage("§d[ ChatGame ] §7" + reason);
+        if (announce) RewardCommands.broadcast(plugin, "§d[ ChatGame ] §7" + reason);
     }
 
     public boolean isActive() {

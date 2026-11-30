@@ -1,6 +1,6 @@
 # Vánoční kosmetika
 
-ChristmasFeatures 1.5.7 pro Paper/Purpur 26.2 a Javu 25. Vestavěné traily se vykreslují serverovými částicemi, takže nevyžadují OptiFine, EMF ani klientský mod.
+Vánoční plugin Void 1.5.8 pro Paper/Purpur 1.21.10 a Javu 21. Vestavěné traily se vykreslují serverovými částicemi, takže nevyžadují OptiFine, EMF ani klientský mod.
 
 ## Vánoční traily
 
@@ -41,7 +41,7 @@ Doporučený externí výběr používá soubor `integrations/DeluxeMenus/christ
 
 Hráč může použít:
 
-- `/christmas trail open` – otevře DeluxeMenus, pokud je nainstalovaný a nakonfigurovaný; jinak vestavěný výběr.
+- `/vanoce stopa otevrit` – otevře DeluxeMenus, pokud je nainstalovaný a nakonfigurovaný; jinak vestavěný výběr.
 - Levý klik v DeluxeMenus – vybaví trail.
 - Pravý klik – dočasný náhled na 8 sekund.
 - `Vypnout aktuální trail` – odstraní vybavený trail.
@@ -53,16 +53,16 @@ Grinchovo menu má položku **Vánoční traily**, která otevře stejné Deluxe
 Stejné API používá vestavěné menu i DeluxeMenus:
 
 ```text
-/christmas trail equip <effect-id>
-/christmas trail preview <effect-id>
-/christmas trail clear
-/christmas trail open
+/vanoce stopa vybavit <effect-id>
+/vanoce stopa nahled <effect-id>
+/vanoce stopa vypnout
+/vanoce stopa otevrit
 ```
 
 Dostupné ID jsou:
 `snow_orbit`, `aurora_ribbon`, `stardust`, `comet_wake`, `winter_fox`, `crystal_heart`, `snow_globe`, `celestial_wings`, `void_crown`, `frost_phoenix`, `prismatic_dragon`, `celestial_tempest`, `eclipse_dragon`, `aurora_seraph`, `astral_guardian`, `frost_leviathan`, `snowfall_cloak`.
 
-Příkaz `/christmas trail give <hráč> <effect-id>` zůstává určený pro předání externího TrailStudio efektu; neslouží k vybavení vestavěného částicového trailu.
+Příkaz `/vanoce stopa odemknout <hráč> <effect-id>` zůstává určený pro předání externího TrailStudio efektu; neslouží k vybavení vestavěného částicového trailu.
 
 ## VIP oprávnění
 
@@ -109,7 +109,7 @@ cosmetics:
 - `4`: doporučený výchozí kompromis.
 - `6–10`: méně aktualizací a nižší zátěž při více současně aktivních trailech.
 
-Interval částic lze změnit bez restartu přes `/christmas reload`.
+Interval částic lze změnit bez restartu přes `/vanoce obnovit`.
 
 ## Ukládání a bezpečnost
 

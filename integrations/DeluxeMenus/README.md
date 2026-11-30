@@ -1,11 +1,11 @@
 # DeluxeMenus – Vánoční traily
 
-Tato integrace přidává samostatnou nabídku `christmas_trails` pro 17 vestavěných trailů ChristmasFeatures 1.5.7.
+Tato integrace přidává samostatnou nabídku `christmas_trails` pro 17 vestavěných trailů Vánoční plugin Void 1.5.8.
 
 ## Požadavky
 
-- Paper/Purpur 26.2 a Java 25.
-- ChristmasFeatures 1.5.7.
+- Paper/Purpur 1.21.10 a Java 21.
+- Vánoční plugin Void 1.5.8.
 - DeluxeMenus – volitelný doplněk; bez něj zůstává vestavěné kosmetické menu funkční.
 - PlaceholderAPI – DeluxeMenus jej vyžaduje.
 
@@ -22,7 +22,7 @@ gui_menus:
 ```
 
 4. Spusť `/dm reload`.
-5. Otestuj nabídku příkazem `/christmas trail open` nebo přímým menu příkazem `/christmastrails`. Správcovský příkaz `/dm open christmas_trails` je určený pro administrátory.
+5. Otestuj nabídku příkazem `/vanoce stopa otevrit` nebo přímým menu příkazem `/christmastrails`. Správcovský příkaz `/dm open christmas_trails` je určený pro administrátory.
 
 DeluxeMenus může při prvním načtení externího menu vytvořit složku `gui_menus` a soubor menu. Pokud je vytvoří, vlož do něj obsah tohoto repozitářového souboru a znovu spusť `/dm reload`.
 
@@ -46,7 +46,7 @@ Název skupiny `vip` nahraď skutečnou VIP skupinou. ChristmasFeatures kontrolu
 
 Po kliknutí pravým tlačítkem na Grinche otevři Grinchovo menu a zvol `Vánoční traily`. Pokud je DeluxeMenus aktivní, ChristmasFeatures spustí `dm open christmas_trails <hráč>` přes konzoli. Bez DeluxeMenus nebo při selhání příkazu přepne na vlastní trail nabídku.
 
-Příkaz `/christmas trail open` dělá totéž. Menu lze otevřít i přímo příkazem `/christmastrails`, pokud má hráč oprávnění DeluxeMenus.
+Příkaz `/vanoce stopa otevrit` dělá totéž. Menu lze otevřít i přímo příkazem `/christmastrails`, pokud má hráč oprávnění DeluxeMenus.
 
 ## Přímé otevření z jiného MythicMobs NPC
 
@@ -66,4 +66,4 @@ MythicMobs tím nechá hráče, který na NPC klikl, spustit veřejný příkaz 
 - `Vypnout aktuální trail`: odstraní vybavený trail.
 - VIP položky vyžadují `christmas.cosmetics.vip`.
 
-Menu volá veřejné příkazy ChristmasFeatures `/christmas trail equip <id>`, `preview <id>` a `clear`. Ty používají stejnou kontrolu VIP a atomické ukládání jako vestavěné menu; integrace neobchází ochrany pluginu.
+Menu volá veřejné příkazy ChristmasFeatures `/vanoce stopa vybavit <id>`, `preview <id>` a `clear`. Ty používají stejnou kontrolu VIP a atomické ukládání jako vestavěné menu; integrace neobchází ochrany pluginu.

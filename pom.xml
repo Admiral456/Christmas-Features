@@ -5,13 +5,13 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cz.vanocni</groupId>
     <artifactId>christmas-features</artifactId>
-    <version>1.5.7</version>
+    <version>1.5.8</version>
     <name>ChristmasFeatures</name>
-    <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 26.2.</description>
+    <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 1.21.10.</description>
     <properties>
-        <maven.compiler.release>25</maven.compiler.release>
-        <paper.version>26.2.build.135-stable</paper.version>
-        <adventure.version>5.2.0</adventure.version>
+        <maven.compiler.release>21</maven.compiler.release>
+        <paper.version>1.21.10-R0.1-SNAPSHOT</paper.version>
+        <adventure.version>4.25.0</adventure.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <repositories>
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>io.github.toxicity188</groupId>
             <artifactId>BetterHud-bukkit-api</artifactId>
-            <version>2.0.0</version>
+            <version>1.14.0</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -63,7 +63,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>ChristmasFeatures-26.2</finalName>
+        <finalName>ChristmasFeatures-1.21.10</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

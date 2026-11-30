@@ -18,7 +18,7 @@ import zlib
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-TARGET_FORMAT = (88, 0)  # Java Edition 26.2
+TARGET_FORMAT = (69, 0)  # Java Edition 1.21.10
 OWN_NAMESPACE = "christmasfeatures"
 ALLOWED_VANILLA_OVERRIDES = {
     "assets/minecraft/items/paper.json",
@@ -225,7 +225,7 @@ def validate_pack(
     if not (minimum <= TARGET_FORMAT <= maximum):
         raise GuardError(
             f"{label}: resource-pack formats {minimum}–{maximum} do not include "
-            f"the required Minecraft 26.2 format {TARGET_FORMAT}."
+            f"the required Minecraft 1.21.10 format {TARGET_FORMAT}."
         )
 
     case_paths: dict[str, str] = {}

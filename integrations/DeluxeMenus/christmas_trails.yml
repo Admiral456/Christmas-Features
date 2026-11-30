@@ -1,4 +1,4 @@
-# DeluxeMenus external menu for ChristmasFeatures 1.5.7
+# DeluxeMenus external menu for Vánoční plugin Void 1.5.8
 # Register this file under gui_menus in plugins/DeluxeMenus/config.yml.
 menu_title: '&c&lVÁNOČNÍ &a&lTRAILY &6✦'
 open_command: christmastrails
@@ -15,10 +15,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip snow_orbit'
+      - '[player] vanoce stopa vybavit snow_orbit'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview snow_orbit'
+      - '[player] vanoce stopa nahled snow_orbit'
   aurora_ribbon:
     material: RED_DYE
     slot: 11
@@ -29,10 +29,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip aurora_ribbon'
+      - '[player] vanoce stopa vybavit aurora_ribbon'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview aurora_ribbon'
+      - '[player] vanoce stopa nahled aurora_ribbon'
   stardust:
     material: GOLD_NUGGET
     slot: 12
@@ -43,10 +43,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip stardust'
+      - '[player] vanoce stopa vybavit stardust'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview stardust'
+      - '[player] vanoce stopa nahled stardust'
   comet_wake:
     material: FIREWORK_STAR
     slot: 13
@@ -57,10 +57,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip comet_wake'
+      - '[player] vanoce stopa vybavit comet_wake'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview comet_wake'
+      - '[player] vanoce stopa nahled comet_wake'
   winter_fox:
     material: SWEET_BERRIES
     slot: 14
@@ -71,10 +71,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip winter_fox'
+      - '[player] vanoce stopa vybavit winter_fox'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview winter_fox'
+      - '[player] vanoce stopa nahled winter_fox'
   crystal_heart:
     material: RED_BANNER
     slot: 15
@@ -85,10 +85,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip crystal_heart'
+      - '[player] vanoce stopa vybavit crystal_heart'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview crystal_heart'
+      - '[player] vanoce stopa nahled crystal_heart'
   snow_globe:
     material: SNOWBALL
     slot: 16
@@ -99,10 +99,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip snow_globe'
+      - '[player] vanoce stopa vybavit snow_globe'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview snow_globe'
+      - '[player] vanoce stopa nahled snow_globe'
   celestial_wings:
     material: PHANTOM_MEMBRANE
     slot: 19
@@ -113,10 +113,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip celestial_wings'
+      - '[player] vanoce stopa vybavit celestial_wings'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview celestial_wings'
+      - '[player] vanoce stopa nahled celestial_wings'
   void_crown:
     material: FERN
     slot: 20
@@ -127,10 +127,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip void_crown'
+      - '[player] vanoce stopa vybavit void_crown'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview void_crown'
+      - '[player] vanoce stopa nahled void_crown'
   frost_phoenix:
     material: SPRUCE_SAPLING
     slot: 21
@@ -141,10 +141,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip frost_phoenix'
+      - '[player] vanoce stopa vybavit frost_phoenix'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview frost_phoenix'
+      - '[player] vanoce stopa nahled frost_phoenix'
   prismatic_dragon:
     material: RED_DYE
     slot: 22
@@ -155,10 +155,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip prismatic_dragon'
+      - '[player] vanoce stopa vybavit prismatic_dragon'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview prismatic_dragon'
+      - '[player] vanoce stopa nahled prismatic_dragon'
   celestial_tempest:
     material: BELL
     slot: 23
@@ -169,10 +169,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip celestial_tempest'
+      - '[player] vanoce stopa vybavit celestial_tempest'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview celestial_tempest'
+      - '[player] vanoce stopa nahled celestial_tempest'
   eclipse_dragon:
     material: NETHER_STAR
     slot: 24
@@ -183,10 +183,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip eclipse_dragon'
+      - '[player] vanoce stopa vybavit eclipse_dragon'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview eclipse_dragon'
+      - '[player] vanoce stopa nahled eclipse_dragon'
   aurora_seraph:
     material: ELYTRA
     slot: 25
@@ -197,10 +197,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip aurora_seraph'
+      - '[player] vanoce stopa vybavit aurora_seraph'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview aurora_seraph'
+      - '[player] vanoce stopa nahled aurora_seraph'
   astral_guardian:
     material: GLOW_BERRIES
     slot: 26
@@ -211,10 +211,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip astral_guardian'
+      - '[player] vanoce stopa vybavit astral_guardian'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview astral_guardian'
+      - '[player] vanoce stopa nahled astral_guardian'
   frost_leviathan:
     material: SPRUCE_LEAVES
     slot: 27
@@ -225,10 +225,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip frost_leviathan'
+      - '[player] vanoce stopa vybavit frost_leviathan'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview frost_leviathan'
+      - '[player] vanoce stopa nahled frost_leviathan'
   snowfall_cloak:
     material: WHITE_BANNER
     slot: 28
@@ -239,10 +239,10 @@ items:
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] christmas trail equip snowfall_cloak'
+      - '[player] vanoce stopa vybavit snowfall_cloak'
       - '[close]'
     right_click_commands:
-      - '[player] christmas trail preview snowfall_cloak'
+      - '[player] vanoce stopa nahled snowfall_cloak'
   vypnout_trail:
     material: BARRIER
     slot: 48
@@ -251,7 +251,7 @@ items:
       - '&7Odstraní právě vybavený vánoční efekt.'
       - '&eKlikni pro vypnutí.'
     left_click_commands:
-      - '[player] christmas trail clear'
+      - '[player] vanoce stopa vypnout'
       - '[close]'
   navrat:
     material: ARROW

@@ -34,17 +34,17 @@ class DeluxeMenusIntegrationTest {
 
             List<String> left = item.getStringList("left_click_commands");
             List<String> right = item.getStringList("right_click_commands");
-            assertTrue(left.contains("[player] christmas trail equip " + id),
+            assertTrue(left.contains("[player] vanoce stopa vybavit " + id),
                     "Left click must equip trail " + id);
-            assertTrue(right.contains("[player] christmas trail preview " + id),
+            assertTrue(right.contains("[player] vanoce stopa nahled " + id),
                     "Right click must preview trail " + id);
 
             if (CosmeticsManager.vipTrailIds().contains(id)) {
                 assertTrue(item.getStringList("lore").stream().anyMatch(line -> line.contains("VIP efekt")));
                 assertTrue(item.getStringList("left_click_commands").contains(
-                        "[player] christmas trail equip " + id));
+                        "[player] vanoce stopa vybavit " + id));
                 assertTrue(item.getStringList("right_click_commands").contains(
-                        "[player] christmas trail preview " + id));
+                        "[player] vanoce stopa nahled " + id));
                 assertTrue(!item.contains("left_click_requirement"),
                         "VIP validation belongs to ChristmasFeatures, not a Vault-dependent DeluxeMenus requirement.");
             }

@@ -18,11 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Java 25
+      - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
           cache: maven
           problem-matcher: true
 
@@ -47,7 +47,54 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress clean verify
 
       - name: Package standalone resource pack
-        run: python scripts/resourcepack_guard.py zip resourcepack target/ChristmasFeatures-ResourcePack-26.2.zip
+        run: python scripts/resourcepack_guard.py zip resourcepack target/ChristmasFeatures-ResourcePack-1.21.10.zip
+
+      - name: Create complete Czech installation bundle
+        run: |
+          BUNDLE="target/Void-ChristmasFeatures-1.21.10"
+          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack" "$BUNDLE/DeluxeMenus"
+          cp target/ChristmasFeatures-1.21.10.jar "$BUNDLE/plugins/"
+          cp target/ChristmasFeatures-ResourcePack-1.21.10.zip "$BUNDLE/resourcepack/"
+          cp integrations/DeluxeMenus/christmas_trails.yml "$BUNDLE/DeluxeMenus/"
+          cp integrations/DeluxeMenus/README.md "$BUNDLE/DeluxeMenus/"
+          cp README.md "$BUNDLE/README.md"
+          cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
+          VÁNOČNÍ PLUGIN VOID 1.5.8 — PAPER/PURPUR 1.21.10
+
+          POŽADAVKY
+          - Minecraft Paper/Purpur 1.21.10
+          - Java 21
+
+          INSTALACE
+          1. Zálohuj server.
+          2. Zkopíruj plugins/ChristmasFeatures-1.21.10.jar do serveru/plugins/.
+          3. Restartuj server.
+          4. Nápovědu zobrazíš příkazem /vanoce pomoc.
+
+          DELUXEMENUS
+          - Volitelné. Vyžaduje také PlaceholderAPI.
+          - Zkopíruj christmas_trails.yml do plugins/DeluxeMenus/gui_menus/.
+          - Registraci menu a oprávnění najdeš v DeluxeMenus/README.md.
+          - Otevření menu: /vanoce stopa otevrit.
+
+          RESOURCE PACK
+          - Soubor v resourcepack/ je doplněk, nikoli náhrada stávajícího serverového packu.
+          - Nejprve jej bezpečně sluč se zálohou hlavního packu.
+          - Podrobnosti jsou v README.md a dokumentaci repozitáře.
+
+          PREFIX A BARVY
+          - Prefix: <#F2142B>Void &8•
+          - Vánoční přechod je nastaven v messages.brand-gradient v config.yml.
+          - Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
+
+          KONTROLNÍ SOUČTY
+          - Viz CHECKSUMS-SHA256.txt.
+          EOF
+          (
+            cd "$BUNDLE"
+            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip > CHECKSUMS-SHA256.txt
+            zip -qr ../Void-ChristmasFeatures-1.21.10.zip .
+          )
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
@@ -57,11 +104,12 @@ jobs:
             target/*.jar
             target/*ResourcePack*.zip
             target/*ResourcePack*.zip.sha256
+            target/Void-ChristmasFeatures-1.21.10.zip
           if-no-files-found: error
           retention-days: 14
 
   paper-smoke:
-    name: Paper 26.2 runtime smoke test
+    name: Paper 1.21.10 runtime smoke test
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -69,11 +117,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Java 25
+      - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
 
       - name: Download built plugin artifact
         uses: actions/download-artifact@v7
@@ -81,5 +129,5 @@ jobs:
           name: ChristmasFeatures-${{ github.sha }}
           path: build-artifacts
 
-      - name: Boot Paper 26.2 and verify plugin enable
-        run: bash scripts/paper-smoke-test.sh build-artifacts/ChristmasFeatures-26.2.jar
+      - name: Boot Paper 1.21.10 and verify plugin enable
+        run: bash scripts/paper-smoke-test.sh build-artifacts/ChristmasFeatures-1.21.10.jar

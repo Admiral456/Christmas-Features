@@ -1,15 +1,21 @@
 package cz.vanocni.features;
 
-import org.bukkit.Bukkit;
-import org.bukkit.command.ConsoleCommandSender;
-import org.bukkit.entity.Player;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 final class RewardCommands {
+    private static final Pattern MINI_HEX = Pattern.compile("<#([A-Fa-f0-9]{6})>");
+    private static final Pattern BIRDFLOP_HEX = Pattern.compile("&#([A-Fa-f0-9]{6})");
+
     private RewardCommands() {}
 
     static void dispatch(ChristmasFeaturesPlugin plugin, List<String> commands, Player player,
@@ -41,8 +47,49 @@ final class RewardCommands {
         }
     }
 
+    static void send(ChristmasFeaturesPlugin plugin, CommandSender recipient, String message) {
+        if (recipient != null) recipient.sendMessage(prefixed(plugin, message));
+    }
+
+    static void broadcast(ChristmasFeaturesPlugin plugin, String message) {
+        Component component = prefixed(plugin, message);
+        for (Player player : Bukkit.getOnlinePlayers()) player.sendMessage(component);
+        Bukkit.getConsoleSender().sendMessage(LegacyComponentSerializer.legacySection().serialize(component));
+    }
+
+    static Component prefixed(ChristmasFeaturesPlugin plugin, String message) {
+        String prefix = plugin.getConfig().getString("messages.prefix", "<#F2142B>Void &8•");
+        if (prefix == null || prefix.isBlank()) prefix = "<#F2142B>Void &8•";
+        return component(prefix + " §7" + (message == null ? "" : message));
+    }
+
+    static String brand(ChristmasFeaturesPlugin plugin) {
+        String brand = plugin.getConfig().getString(
+                "messages.brand-gradient",
+                "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be"
+        );
+        return brand == null || brand.isBlank() ? "Vánoce" : brand;
+    }
+
     static String color(String input) {
-        return input == null ? "" : input.replace('&', '§');
+        if (input == null) return "";
+        String value = replaceHex(input, MINI_HEX);
+        value = replaceHex(value, BIRDFLOP_HEX);
+        return value.replace('&', '§');
+    }
+
+    private static String replaceHex(String input, Pattern pattern) {
+        Matcher matcher = pattern.matcher(input);
+        StringBuffer output = new StringBuffer();
+        while (matcher.find()) {
+            StringBuilder legacy = new StringBuilder("§x");
+            for (char digit : matcher.group(1).toCharArray()) {
+                legacy.append('§').append(digit);
+            }
+            matcher.appendReplacement(output, Matcher.quoteReplacement(legacy.toString()));
+        }
+        matcher.appendTail(output);
+        return output.toString();
     }
 
     static Component component(String input) {
