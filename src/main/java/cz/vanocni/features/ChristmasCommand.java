@@ -43,7 +43,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             case "status" -> handleStatus(sender);
             case "reload" -> {
                 if (!plugin.reloadConfigSafely()) {
-                    RewardCommands.send(plugin, sender, "§cChristmasFeatures: reload byl zrušen. Původní konfigurace zůstává aktivní; oprav config.yml a zkontroluj případnou zálohu .corrupt-....bak.");
+                    RewardCommands.send(plugin, sender, "§cVoid: obnovení bylo zrušeno. Původní konfigurace zůstává aktivní; oprav config.yml a zkontroluj případnou zálohu .corrupt-....bak.");
                     return true;
                 }
                 plugin.events().scheduleAutoStart();
@@ -53,7 +53,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 plugin.cosmetics().refresh();
                 plugin.hud().refresh();
                 plugin.getLogger().info("Konfigurace ChristmasFeatures byla bezpečně znovu načtena.");
-                RewardCommands.send(plugin, sender, "§aChristmasFeatures: konfigurace byla bezpečně znovu načtena.");
+                RewardCommands.send(plugin, sender, "§aVoid: nastavení bylo bezpečně znovu načteno.");
                 if (plugin.winter().isManagedExternally()) {
                     RewardCommands.send(plugin, sender, "§eZimní svět spravuje ChristmasSeason. Jeho nastavení načti příkazem /xmas reload.");
                 }
@@ -112,7 +112,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         } else if (args[1].equalsIgnoreCase("stop")) {
             plugin.chatGames().stop("ChatGame byl ukončen správcem.", true);
             RewardCommands.send(plugin, sender, "§aChatGame byl zastaven.");
-        } else RewardCommands.send(plugin, sender, "§ePoužití: /vanoce chatgame start|stop");
+        } else RewardCommands.send(plugin, sender, "§ePoužití: /vanoce chat spustit|zastavit");
     }
 
     private void handleTrail(CommandSender sender, String[] args) {
@@ -124,7 +124,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String action = args[1].toLowerCase(Locale.ROOT);
         if (action.equals("give")) {
             if (args.length < 4) {
-                RewardCommands.send(plugin, sender, "§ePoužití: /vanoce trail give <hráč> <effect-id>");
+                RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa odemknout <hráč> <effect-id>");
                 return;
             }
             Player target = Bukkit.getPlayerExact(args[2]);
@@ -146,14 +146,14 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         switch (action) {
             case "equip" -> {
                 if (args.length < 3) {
-                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce trail equip <effect-id>");
+                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa vybavit <effect-id>");
                     return;
                 }
                 plugin.cosmetics().equipTrail(player, args[2]);
             }
             case "preview" -> {
                 if (args.length < 3) {
-                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce trail preview <effect-id>");
+                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa nahled <effect-id>");
                     return;
                 }
                 plugin.cosmetics().previewTrail(player, args[2]);
@@ -169,7 +169,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                     plugin.cosmetics().openCategory(player, "trail");
                 }
             }
-            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce trail equip|preview|clear|open nebo /vanoce trail give <hráč> <effect-id>");
+            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|nahled|vypnout|otevrit nebo /vanoce trail give <hráč> <effect-id>");
         }
     }
 
