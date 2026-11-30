@@ -64,41 +64,43 @@ public final class CosmeticsManager implements Listener {
     );
 
     private static final List<Cosmetic> TRAILS = List.of(
-            // Standard trails – all visible without a client-side mod or resource pack.
-            new Cosmetic("snow_orbit", "Sněhová spirála", false, Material.SNOW_BLOCK,
-                    "Jemný čtyřbodový oběh vloček kolem pasu a krátká stopa při pohybu"),
-            new Cosmetic("aurora_ribbon", "Polární záře", false, Material.PRISMARINE_CRYSTALS,
-                    "Dvě lehké polární stuhy po stranách zad v tyrkysové a ledově modré"),
-            new Cosmetic("stardust", "Hvězdný prach", false, Material.NETHER_STAR,
-                    "Zlatý hvězdný prach, který zanechává diskrétní stopu za pohybem"),
-            new Cosmetic("comet_wake", "Kometa zimy", false, Material.PRISMARINE_SHARD,
-                    "Malá jasná hlava komety s elegantním modrobílým ocasem za hráčem"),
-            new Cosmetic("winter_fox", "Polární liška", false, Material.FOX_SPAWN_EGG,
-                    "Splývavý modrobílý liščí ocas a drobné světelné špičky u ramen"),
-            new Cosmetic("crystal_heart", "Srdce z křišťálu", false, Material.HEART_OF_THE_SEA,
-                    "Krystalické srdce jako decentní emblém na horní části zad"),
-            new Cosmetic("snow_globe", "Sněžítko", false, Material.SNOWBALL,
-                    "Dva jemné ledové prstence kolem spodní části postavy"),
+            // Klasické vánoční efekty pro všechny hráče.
+            new Cosmetic("snow_orbit", "Sněhový vánoční věnec", false, Material.SNOW_BLOCK,
+                    "Bílé vločky a drobné červené, zelené a zlaté ozdoby kolem pasu"),
+            new Cosmetic("aurora_ribbon", "Cukrová stuha", false, Material.RED_DYE,
+                    "Červená a zelená stuha se vlní za rameny jako vánoční cukrová hůlka"),
+            new Cosmetic("stardust", "Rolničkový třpyt", false, Material.GOLD_NUGGET,
+                    "Jemný zlatý prach, rolničkové jiskry a sníh za pohybu"),
+            new Cosmetic("comet_wake", "Santova kometa", false, Material.FIREWORK_STAR,
+                    "Krátká červeno-zeleno-zlatá stopa se sněhovými vločkami"),
+            new Cosmetic("winter_fox", "Sob Rudolf", false, Material.SWEET_BERRIES,
+                    "Zlaté stopy ve sněhu a malý červený nos inspirovaný Rudolfem"),
+            new Cosmetic("crystal_heart", "Dárková mašle", false, Material.RED_BANNER,
+                    "Červená a zlatá mašle umístěná decentně na horní části zad"),
+            new Cosmetic("snow_globe", "Vánoční sněžítko", false, Material.SNOWBALL,
+                    "Dva jemné prstence s vločkami a barevnými vánočními ozdobami"),
 
-            // VIP trails – larger silhouettes, multiple animated layers and richer colour.
-            new Cosmetic("celestial_wings", "Nebeská křídla", true, Material.PHANTOM_MEMBRANE,
-                    "Zlatá silueta křídel s jemnými pery, umístěná za rameny"),
-            new Cosmetic("void_crown", "Koruna prázdnoty", true, Material.DRAGON_BREATH,
-                    "Malá fialová koruna z portálových run za hlavou"),
-            new Cosmetic("frost_phoenix", "Ledový fénix", true, Material.BLUE_ICE,
-                    "Ledová křídla s čistým obrysem a několika jemnými vločkami"),
-            new Cosmetic("prismatic_dragon", "Prismatický drak", true, Material.END_CRYSTAL,
-                    "Dvě barevné dračí spirály v duhovém přechodu kolem zad"),
-            new Cosmetic("celestial_tempest", "Nebeská bouře", true, Material.NETHER_STAR,
-                    "Zlatý a modrý orbitální proud kolem pasu a ramen"),
-            new Cosmetic("eclipse_dragon", "Drak zatmění", true, Material.DRAGON_EGG,
-                    "Temný fialový srpek a jemné portálové jiskry za rameny"),
-            new Cosmetic("aurora_seraph", "Aurorový seraf", true, Material.ELYTRA,
-                    "Polární křídla se zlatým světelným kruhem za hlavou"),
-            new Cosmetic("astral_guardian", "Astrální strážce", true, Material.END_CRYSTAL,
-                    "Dva tenké astrální orbitální prstence a několik hvězdných bodů"),
-            new Cosmetic("frost_leviathan", "Ledový leviatan", true, Material.PRISMARINE,
-                    "Ledový had vinoucí se po zádech s drobnou zářící hlavou")
+            // VIP efekty – tradiční vánoční barvy, motivy a siluety za hráčem.
+            new Cosmetic("celestial_wings", "Vánoční andělská křídla", true, Material.PHANTOM_MEMBRANE,
+                    "Zlatá křídla s červenými a zelenými odlesky a jemným sněhem"),
+            new Cosmetic("void_crown", "Cesmínový věnec", true, Material.FERN,
+                    "Zelený vánoční věnec s červenými bobulemi a zlatou mašlí"),
+            new Cosmetic("frost_phoenix", "Vánoční stromeček", true, Material.SPRUCE_SAPLING,
+                    "Zelený stromek za zády, červené a zlaté ozdoby a hvězda na vrcholu"),
+            new Cosmetic("prismatic_dragon", "Cukrová spirála", true, Material.CANDY_CANE,
+                    "Dvě propletené červené a zelené stuhy se zlatými a bílými jiskrami"),
+            new Cosmetic("celestial_tempest", "Rolničková bouře", true, Material.BELL,
+                    "Dva úzké orbitální proudy v červené, zelené a zlaté barvě"),
+            new Cosmetic("eclipse_dragon", "Betlémská hvězda", true, Material.NETHER_STAR,
+                    "Zlatá hvězda za rameny s jemným sněžením"),
+            new Cosmetic("aurora_seraph", "Polární seraf", true, Material.ELYTRA,
+                    "Vánoční zelená křídla s červenými a zlatými odlesky"),
+            new Cosmetic("astral_guardian", "Vánoční světelný řetěz", true, Material.GLOW_BERRIES,
+                    "Jemný řetěz červených, zlatých a zelených světýlek kolem postavy"),
+            new Cosmetic("frost_leviathan", "Vánoční girlanda", true, Material.SPRUCE_LEAVES,
+                    "Zelená girlanda s červenými bobulemi, zlatými rolničkami a vločkami"),
+            new Cosmetic("snowfall_cloak", "Plášť z padajících vloček", true, Material.WHITE_BANNER,
+                    "Souvislý plášť z vloček padajících v pravidelných řadách za rameny")
     );
 
     private static final List<Cosmetic> HATS = List.of(
@@ -116,6 +118,10 @@ public final class CosmeticsManager implements Listener {
 
     static List<String> registeredTrailIds() {
         return TRAILS.stream().map(Cosmetic::id).toList();
+    }
+
+    static List<String> vipTrailIds() {
+        return TRAILS.stream().filter(Cosmetic::vipOnly).map(Cosmetic::id).toList();
     }
 
     public CosmeticsManager(ChristmasFeaturesPlugin plugin) {
@@ -176,8 +182,8 @@ public final class CosmeticsManager implements Listener {
 
         inventory.setItem(20, menuItem(Material.NAME_TAG, "§d§lChat tagy",
                 List.of("§7Vyber si vlastní vánoční označení.", "§eKlikni pro výběr."), "open", "tag"));
-        inventory.setItem(22, menuItem(Material.FIREWORK_STAR, "§b§lTrail efekty",
-                List.of("§7Částice, světelné stopy a aury.", "§eKlikni pro výběr."), "open", "trail"));
+        inventory.setItem(22, menuItem(Material.BELL, "§c§lVánoční traily",
+                List.of("§7Vločky, rolničky, dárkové stuhy", "§7a vánoční světelné efekty.", "§eKlikni pro výběr."), "open", "trail"));
         inventory.setItem(24, menuItem(Material.LEATHER_HELMET, "§6§lČepice a koruny",
                 List.of("§7Kosmetické pokrývky hlavy.", "§eKlikni pro výběr."), "open", "hat"));
         inventory.setItem(40, menuItem(Material.BARRIER, "§cZavřít", List.of(), "close", "close"));
@@ -198,7 +204,7 @@ public final class CosmeticsManager implements Listener {
         };
         String title = switch (category) {
             case "tag" -> "§d§lVánoční tagy";
-            case "trail" -> "§b§lTrail efekty";
+            case "trail" -> "§c§lVánoční traily";
             case "hat" -> "§6§lČepice a koruny";
             default -> "§bKosmetika";
         };
@@ -294,8 +300,9 @@ public final class CosmeticsManager implements Listener {
             switch (id) {
                 case "tag" -> data.set(path + ".tag", null);
                 case "trail" -> {
-                    data.set(path + ".trail", null);
-                    trailPreviews.remove(player.getUniqueId());
+                    clearTrail(player);
+                    openCategory(player, "trail", holder.page());
+                    return;
                 }
                 case "hat" -> clearHat(player);
                 default -> { return; }
@@ -316,17 +323,15 @@ public final class CosmeticsManager implements Listener {
         }
 
         if (action.equals("trail") && event.isRightClick()) {
-            long previewSeconds = Math.max(2L,
-                    Math.min(30L, plugin.getConfig().getLong("cosmetics.trails.preview-seconds", 8L)));
-            trailPreviews.put(player.getUniqueId(),
-                    new TrailPreview(id, System.currentTimeMillis() + previewSeconds * 1000L));
-            player.sendMessage("§bNáhled efektu §f" + cosmetic.label()
-                    + " §bje aktivní na " + previewSeconds + " sekund. Tvůj uložený trail se nezměnil.");
-            player.playSound(player.getLocation(), "block.amethyst_block.chime", 0.7f, 1.4f);
+            previewTrail(player, id);
             return;
         }
 
-        if (action.equals("trail")) trailPreviews.remove(player.getUniqueId());
+        if (action.equals("trail")) {
+            equipTrail(player, id);
+            openCategory(player, action, holder.page());
+            return;
+        }
 
         switch (action) {
             case "tag" -> {
@@ -426,6 +431,81 @@ public final class CosmeticsManager implements Listener {
 
     private String equipped(String category, UUID uuid) {
         return data.getString("players." + uuid + "." + category, "");
+    }
+
+    public String equippedTrail(UUID uuid) {
+        return uuid == null ? "" : equipped("trail", uuid);
+    }
+
+    public boolean equipTrail(Player player, String id) {
+        if (player == null || !player.isOnline()) return false;
+        Cosmetic cosmetic = find("trail", id);
+        if (cosmetic == null) {
+            player.sendMessage("§cNeznámý vánoční trail: §f" + id);
+            return false;
+        }
+        if (cosmetic.vipOnly() && !player.hasPermission(VIP_PERMISSION)) {
+            player.sendMessage("§cTento vánoční efekt je dostupný pouze hráčům s VIP oprávněním.");
+            player.playSound(player.getLocation(), "block.note_block.bass", 0.6f, 0.7f);
+            return false;
+        }
+        if (dataLoadFailed) {
+            player.sendMessage("§cKosmetická data jsou poškozená. Ukládání je zablokováno, aby se nepřepsala původní data.");
+            return false;
+        }
+
+        String key = path(player) + ".trail";
+        String previous = data.getString(key, null);
+        data.set(key, cosmetic.id());
+        if (!save()) {
+            data.set(key, previous);
+            player.sendMessage("§cVánoční trail se nepodařilo bezpečně uložit. Původní výběr zůstal zachován.");
+            return false;
+        }
+        trailPreviews.remove(player.getUniqueId());
+        player.sendMessage("§aVybavil sis vánoční efekt: §c" + cosmetic.label() + "§a.");
+        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.35f);
+        return true;
+    }
+
+    public boolean previewTrail(Player player, String id) {
+        if (player == null || !player.isOnline()) return false;
+        Cosmetic cosmetic = find("trail", id);
+        if (cosmetic == null) {
+            player.sendMessage("§cNeznámý vánoční trail: §f" + id);
+            return false;
+        }
+        if (cosmetic.vipOnly() && !player.hasPermission(VIP_PERMISSION)) {
+            player.sendMessage("§cNáhled tohoto efektu je dostupný pouze hráčům s VIP oprávněním.");
+            return false;
+        }
+        long previewSeconds = Math.max(2L,
+                Math.min(30L, plugin.getConfig().getLong("cosmetics.trails.preview-seconds", 8L)));
+        trailPreviews.put(player.getUniqueId(),
+                new TrailPreview(cosmetic.id(), System.currentTimeMillis() + previewSeconds * 1000L));
+        player.sendMessage("§bNáhled efektu §f" + cosmetic.label()
+                + " §bje aktivní na " + previewSeconds + " sekund. Tvůj uložený trail se nezměnil.");
+        player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.4f);
+        return true;
+    }
+
+    public boolean clearTrail(Player player) {
+        if (player == null || !player.isOnline()) return false;
+        if (dataLoadFailed) {
+            player.sendMessage("§cKosmetická data jsou poškozená. Ukládání je zablokováno, aby se nepřepsala původní data.");
+            return false;
+        }
+        String key = path(player) + ".trail";
+        String previous = data.getString(key, null);
+        data.set(key, null);
+        if (!save()) {
+            data.set(key, previous);
+            player.sendMessage("§cVypnutí vánočního trailu se nepodařilo uložit. Původní výběr zůstal zachován.");
+            return false;
+        }
+        trailPreviews.remove(player.getUniqueId());
+        player.sendMessage("§aVánoční trail byl vypnut.");
+        return true;
     }
 
     private boolean hasVip(UUID uuid) {
@@ -594,12 +674,14 @@ public final class CosmeticsManager implements Listener {
         return "players." + player.getUniqueId();
     }
 
-    private void save() {
-        if (dataLoadFailed) return;
+    private boolean save() {
+        if (dataLoadFailed) return false;
         try {
             AtomicYamlFile.save(data, dataFile);
+            return true;
         } catch (IOException | RuntimeException exception) {
             plugin.getLogger().severe("Nelze bezpečně uložit kosmetiku: " + exception.getMessage());
+            return false;
         }
     }
 
