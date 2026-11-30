@@ -1,6 +1,6 @@
 # Vánoční ChatGames
 
-ChristmasFeatures 1.5.7 používá pouze otázky označené `category: christmas`. Aktuální výchozí banka obsahuje 29 otázek o českých a světových vánočních tradicích, adventu, štědrovečerním jídle, vánočních postavách, Grinchovi a zimních svátcích. Matematické úlohy ani běžné Minecraft znalostní otázky se do hry nenačítají.
+Vánoční plugin Void 1.5.8 používá pouze otázky označené `category: christmas`. Aktuální výchozí banka obsahuje 29 otázek o českých a světových vánočních tradicích, adventu, štědrovečerním jídle, vánočních postavách, Grinchovi a zimních svátcích. Matematické úlohy ani běžné Minecraft znalostní otázky se do hry nenačítají.
 
 ## Automatické spouštění
 
@@ -26,4 +26,4 @@ V `plugins/ChristmasFeatures/config.yml` můžeš upravovat otázky v `chatgames
 
 Otázky bez `category: christmas` se záměrně ignorují. Při upgradu starší konfigurace se k odpovídajícím existujícím vánočním otázkám doplní značka kategorie, aniž by se přepsala vlastní odpověď nebo aliasy hráče/provozovatele. Staré matematické a obecné Minecraft úlohy se do výběru nedostanou.
 
-Interval 20 minut je pevný a není určen k přenastavení v YAML. Po změně seznamu otázek použij `/christmas reload`.
+Interval 20 minut je pevný a není určen k přenastavení v YAML. Po změně seznamu otázek použij `/vanoce obnovit`.
