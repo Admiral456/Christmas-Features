@@ -107,7 +107,14 @@ public final class TrailStudioBridge implements Listener {
 
         unlocked.add(effectId);
         data.set(path, unlocked);
-        save();
+        if (!save()) {
+            unlocked.remove(effectId);
+            data.set(path, unlocked.isEmpty() ? null : unlocked);
+            if (onlinePlayer != null) {
+                onlinePlayer.sendMessage("§cOdemknutí se nepodařilo bezpečně uložit. Zkus to znovu nebo kontaktuj správce.");
+            }
+            return false;
+        }
 
         if (onlinePlayer != null) {
             if (isAvailable()) {
@@ -182,12 +189,14 @@ public final class TrailStudioBridge implements Listener {
                 && effects.getBoolean("effects." + effectId + ".enabled", true);
     }
 
-    private void save() {
-        if (dataLoadFailed) return;
+    private boolean save() {
+        if (dataLoadFailed) return false;
         try {
-            data.save(dataFile);
-        } catch (IOException exception) {
-            plugin.getLogger().severe("Nepodařilo se uložit TrailStudio unlock data: " + exception.getMessage());
+            AtomicYamlFile.save(data, dataFile);
+            return true;
+        } catch (IOException | RuntimeException exception) {
+            plugin.getLogger().severe("Nepodařilo se bezpečně uložit TrailStudio unlock data: " + exception.getMessage());
+            return false;
         }
     }
 }

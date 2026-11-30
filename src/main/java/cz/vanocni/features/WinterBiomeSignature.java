@@ -13,16 +13,20 @@ import java.util.TreeSet;
  */
 final class WinterBiomeSignature {
     static final String EXTERNAL_MANAGED = "winter-external-managed-v1";
-    private static final String VERSION = "winter-biome-v2";
+    private static final String VERSION = "winter-biome-v3";
 
     private WinterBiomeSignature() {
     }
 
-    static String create(String targetBiome, String worldId, List<String> preservedBiomes) {
+    static String create(String targetBiome, String worldId, List<String> preservedBiomes,
+                         List<String> selectedWorlds) {
         StringBuilder canonical = new StringBuilder(VERSION).append('\n');
         appendValue(canonical, normalize(targetBiome));
         appendValue(canonical, normalize(worldId));
         appendList(canonical, preservedBiomes);
+        // The selected-world set changes which chunks are supposed to be managed.
+        // Include it so re-adding a world invalidates stale markers and reapplies winter.
+        appendList(canonical, selectedWorlds);
 
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
