@@ -7,6 +7,7 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
+import java.util.Set;
 
 /**
  * Renders the built-in cosmetic trails.
@@ -21,6 +22,18 @@ final class TrailRenderer {
     private static final Color AURORA = Color.fromRGB(75, 225, 190);
     private static final Color GOLD = Color.fromRGB(255, 220, 135);
     private static final Color VIOLET = Color.fromRGB(160, 115, 255);
+
+    private static final Set<String> SUPPORTED_TRAIL_IDS = Set.of(
+            "snow_orbit", "aurora_ribbon", "stardust", "comet_wake",
+            "winter_fox", "crystal_heart", "snow_globe",
+            "celestial_wings", "void_crown", "frost_phoenix", "prismatic_dragon",
+            "celestial_tempest", "eclipse_dragon", "aurora_seraph",
+            "astral_guardian", "frost_leviathan"
+    );
+
+    static Set<String> supportedTrailIds() {
+        return SUPPORTED_TRAIL_IDS;
+    }
 
     void render(Player player, String id, long animationTick, long intervalTicks) {
         if (player == null || !player.isValid() || player.isDead()
