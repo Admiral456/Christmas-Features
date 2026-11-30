@@ -18,7 +18,7 @@ class TrailRendererTest {
     }
 
     @Test
-    void vipCatalogContainsNineDistinctEffects() {
+    void vipCatalogContainsTenDistinctChristmasEffects() {
         var vipIds = java.util.List.of(
                 "celestial_wings",
                 "void_crown",
@@ -32,6 +32,7 @@ class TrailRendererTest {
                 "snowfall_cloak"
         );
         assertEquals(10, new HashSet<>(vipIds).size());
+        assertEquals(new HashSet<>(CosmeticsManager.vipTrailIds()), new HashSet<>(vipIds));
         assertTrue(TrailRenderer.supportedTrailIds().containsAll(vipIds));
     }
 }
