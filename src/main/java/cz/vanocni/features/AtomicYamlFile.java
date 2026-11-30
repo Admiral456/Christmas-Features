@@ -1,6 +1,6 @@
 package cz.vanocni.features;
 
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.file.FileConfiguration;
 
 import java.io.File;
 import java.io.IOException;
@@ -22,7 +22,7 @@ final class AtomicYamlFile {
     private AtomicYamlFile() {
     }
 
-    static void save(YamlConfiguration configuration, File file) throws IOException {
+    static void save(FileConfiguration configuration, File file) throws IOException {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(file, "file");
 
