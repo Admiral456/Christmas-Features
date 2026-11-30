@@ -179,8 +179,7 @@ public final class GrinchMenuManager implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        long cooldown = TaskTiming.menuCooldownMillis(plugin.getConfig().getLong(
-                "grinch.menu.chatgame-start-cooldown-seconds", 900L));
+        long cooldown = TaskTiming.chatGameAutoStartIntervalMillis();
         if (!player.hasPermission("christmas.admin") && now < nextChatGameStartAtMillis) {
             long remaining = (nextChatGameStartAtMillis - now + 999L) / 1000L;
             player.sendMessage("§eDalší úkol může Grinch vyhlásit za §f"
