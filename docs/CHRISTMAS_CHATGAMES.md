@@ -1,6 +1,6 @@
 # Vánoční ChatGames
 
-Vánoční plugin Void 1.5.8 používá pouze otázky označené `category: christmas`. Aktuální výchozí banka obsahuje 29 otázek o českých a světových vánočních tradicích, adventu, štědrovečerním jídle, vánočních postavách, Grinchovi a zimních svátcích. Matematické úlohy ani běžné Minecraft znalostní otázky se do hry nenačítají.
+Christmas Features 1.5.9 používá pouze otázky označené `category: christmas`. Aktuální výchozí banka obsahuje 29 otázek o českých a světových vánočních tradicích, adventu, štědrovečerním jídle, vánočních postavách, Grinchovi a zimních svátcích. Matematické úlohy ani běžné Minecraft znalostní otázky se do hry nenačítají.
 
 ## Automatické spouštění
 

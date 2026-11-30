@@ -1,13 +1,12 @@
 name: ChristmasFeatures
-version: 1.5.8
+version: 1.5.9
 main: cz.vanocni.features.ChristmasFeaturesPlugin
 api-version: '1.21.10'
-author: Void
-description: Vánoční eventy, dárky, ChatGames a kosmetické efekty pro Paper 1.21.10.
+description: Vánoční eventy, dárky, ChatGames, kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.
 softdepend: [LuckPerms, ModelEngine, MythicMobs, BetterHud, PlaceholderAPI, DeluxeMenus, christmas-season, ChristmasGift, TrailStudio]
 commands:
   christmas:
-    description: Hlavní příkaz vánočního pluginu Void.
+    description: Hlavní příkaz pluginu Christmas Features.
     usage: /vanoce pomoc
     aliases: [vanoce, vanocni, xfeatures]
 permissions:

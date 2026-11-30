@@ -1,6 +1,6 @@
 # Vánoční kosmetika
 
-Vánoční plugin Void 1.5.8 pro Paper/Purpur 1.21.10 a Javu 21. Vestavěné traily se vykreslují serverovými částicemi, takže nevyžadují OptiFine, EMF ani klientský mod.
+Christmas Features 1.5.9 pro Paper/Purpur 1.21.10 a Javu 21. Vestavěné traily se vykreslují serverovými částicemi, takže nevyžadují OptiFine, EMF ani klientský mod.
 
 ## Vánoční traily
 

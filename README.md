@@ -1,4 +1,4 @@
-# Vánoční plugin Void 1.5.8 — Paper/Purpur 1.21.10
+# Christmas Features 1.5.9 — Paper/Purpur 1.21.10
 
 Vánoční eventy, dárky, ozdoby, ChatGames, kosmetické efekty a zimní atmosféra pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
@@ -12,7 +12,8 @@ Vánoční eventy, dárky, ozdoby, ChatGames, kosmetické efekty a zimní atmosf
 - **Vánoční traily:** 7 běžných a 10 VIP efektů v červené, zelené, bílé a zlaté barvě, včetně VIP pláště z padajících vloček. Efekty se vykreslují serverovými částicemi, takže nevyžadují OptiFine ani klientský mod.
 - **DeluxeMenus:** samostatný výběr trailů; bez něj zůstává funkční vestavěné menu. MythicMobs NPC může nabídku otevřít příkazem.
 - **TrailStudio:** vítězové eventů a ChatGames mohou získávat externí kosmetické odměny.
-- **Zimní svět:** volitelná správa zimních biomů, sněžení a decentních ledových částic. Pokud biomy a počasí spravuje ChristmasSeason, vlastní zimní správa se vypne.
+- **Trvalé sněžení:** samostatné vločky pro online hráče ve všech světech, dimenzích a biomech. Funguje i při aktivním ChristmasSeason a nepřepisuje terén.
+- **Zimní svět:** volitelná správa zimních biomů a přirozeného počasí ve vybraných světech. Pokud biomy a počasí spravuje ChristmasSeason, vlastní zimní správa se vypne.
 - **BetterHud a PlaceholderAPI:** volitelné napojení eventového panelu a placeholderů.
 
 ## Požadavky
@@ -64,6 +65,10 @@ Základní alias je `/vanoce`. Původní `/christmas` a `/vanocni` zůstávají 
 | `/vanoce obnovit` | Bezpečně znovu načte konfiguraci (správce) |
 
 Anglické podoby příkazů zůstávají zachované, například `/christmas event start gifts` nebo `/christmas trail open`. Našeptávání příkazů nabízí české varianty.
+
+## Trvalé sněžení
+
+Efekt vloček je ve výchozím stavu zapnutý v `snowfall.enabled`. Zobrazuje se všem online hráčům ve všech světech a biomech, včetně Netheru a Endu. Standardně se vykresluje pouze venku; hustotu, interval, výšku a poloměr lze upravit v `plugins/ChristmasFeatures/config.yml`. Efekt nemění biomy ani bloky. Vznik skutečných sněhových vrstev a zamrzání vody dál závisí na zimní správě biomů nebo na ChristmasSeason.
 
 ## Prefix a vánoční barvy
 
