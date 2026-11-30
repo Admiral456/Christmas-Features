@@ -34,6 +34,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private NamespacedKey grinchNpcToken;
 
     private WinterManager winterManager;
+    private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
     private ChatGameManager chatGameManager;
     private ActivityHud activityHud;
@@ -59,6 +60,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         grinchNpcToken = new NamespacedKey(this, "grinch_npc");
 
         winterManager = new WinterManager(this);
+        snowfallManager = new GlobalSnowfallManager(this);
         eventManager = new HolidayEventManager(this);
         chatGameManager = new ChatGameManager(this);
         activityHud = new ActivityHud(this, eventManager, chatGameManager);
@@ -85,6 +87,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         }
 
         winterManager.start();
+        snowfallManager.start();
         eventManager.startScheduler();
         chatGameManager.startScheduler();
         cosmeticsManager.start();
@@ -101,7 +104,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         }
         betterHudBridge.start();
         activityHud.start();
-        getLogger().info("Vánoční plugin Void byl úspěšně spuštěn pro Paper 1.21.10.");
+        getLogger().info("Plugin Christmas Features byl úspěšně spuštěn pro Paper/Purpur 1.21.10.");
     }
 
     /**
@@ -189,6 +192,12 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES
         );
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.enabled", true);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.interval-ticks", 4);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.particles-per-player", 9);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.radius", 10.0);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.height", 7.0);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.outdoor-only", true);
 
         // Add defaults only when the server file has no explicit value.
         // Old default-like values may be intentional administrator settings.
@@ -275,6 +284,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         if (activityHud != null) activityHud.shutdown();
         if (betterHudBridge != null) betterHudBridge.shutdown();
         if (winterManager != null) winterManager.shutdown();
+        if (snowfallManager != null) snowfallManager.shutdown();
         if (trailStudioBridge != null) trailStudioBridge.shutdown();
         if (cosmeticsManager != null) cosmeticsManager.shutdown();
         if (placeholderExpansion != null && placeholderExpansion.isRegistered()) placeholderExpansion.unregister();
@@ -302,6 +312,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public WinterManager winter() {
         return winterManager;
+    }
+
+    public GlobalSnowfallManager snowfall() {
+        return snowfallManager;
     }
 
     public HolidayEventManager events() {
