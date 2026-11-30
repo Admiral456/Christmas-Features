@@ -6,6 +6,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GiftLocationSelectorTest {
     @Test
@@ -26,7 +27,7 @@ class GiftLocationSelectorTest {
                 GiftLocationSelector.Candidate b = candidates.get(selected.get(j));
                 int dx = a.x() - b.x();
                 int dz = a.z() - b.z();
-                assertEquals(true, dx * dx + dz * dz >= 81);
+                assertTrue(dx * dx + dz * dz >= 81);
             }
         }
     }
@@ -45,7 +46,7 @@ class GiftLocationSelectorTest {
         List<Integer> selected = GiftLocationSelector.selectIndices(candidates, 6, 9.0);
 
         assertEquals(6, selected.size());
-        assertEquals(6, selected.stream().distinct().count());
+        assertEquals(6L, selected.stream().distinct().count());
     }
 
     @Test
