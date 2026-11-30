@@ -100,7 +100,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         }
         betterHudBridge.start();
         activityHud.start();
-        getLogger().info("ChristmasFeatures has been enabled for Paper 26.2.");
+        getLogger().info("ChristmasFeatures has been enabled for Paper 1.21.10.");
     }
 
     /**
