@@ -96,7 +96,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             return;
         }
         boolean started = sender instanceof Player player
-                ? plugin.events().start(args[2], player.getLocation())\n                : plugin.events().start(args[2]);
+                ? plugin.events().start(args[2], player.getLocation())
+                : plugin.events().start(args[2]);
         RewardCommands.send(plugin, sender, started ? "§aVánoční event byl spuštěn." : "§cEvent nešel spustit. Ověř typ, svět a zda už neběží jiný event.");
     }
 
