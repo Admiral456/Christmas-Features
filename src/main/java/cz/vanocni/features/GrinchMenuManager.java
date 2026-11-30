@@ -37,8 +37,8 @@ public final class GrinchMenuManager implements Listener {
                 List.of("§7Vítej ve vánočním koutku!", "§7Najdi dárky, vyhraj ChatGame", "§7a odemkni si zimní kosmetiku.")));
         inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční chat tagy",
                 List.of("§7Vyber si vlastní vánoční označení.", "§eKlikni pro otevření nabídky.")));
-        inventory.setItem(31, item(Material.FIREWORK_STAR, "§b§lTrail efekty",
-                List.of("§7Světelné stopy, polární záře", "§7a další částicové efekty.", "§eKlikni pro výběr.")));
+        inventory.setItem(31, item(Material.BELL, "§c§lVánoční traily",
+                List.of("§7Sněhové vločky, rolničky, dárkové", "§7stuhy a vánoční světelné efekty.", "§eOtevře DeluxeMenus nabídku.")));
         inventory.setItem(33, questItem());
         inventory.setItem(40, item(Material.BARRIER, "§cZavřít", List.of("§7Zavře vánoční menu.")));
 
@@ -93,17 +93,18 @@ public final class GrinchMenuManager implements Listener {
         String status = plugin.chatGames().isActive()
                 ? "§eChatGame právě probíhá • " + TimeFormat.mmss(plugin.chatGames().remainingSeconds())
                 : "§aDalší úkol může začít";
-        return item(Material.ENCHANTED_BOOK, "§d§lVánoční ChatGames",
+        return item(Material.ENCHANTED_BOOK, "§c§l✦ §f§lVánoční §a§lChatGames §c§l✦",
                 List.of(
-                        "§7Rychlé otázky, hádanky a počítání.",
-                        "§7Odpověz první do veřejného chatu.",
+                        "§7Pouze vánoční otázky a tradice.",
+                        "§7Odpověz jako první do veřejného chatu.",
+                        "§7Automatické kolo každých 20 minut.",
                         " ",
                         "§aBěžný hráč: §f3 smaragdy + 12 XP",
                         "§6VIP bonus: §f2 smaragdy + 2 zlaté ingoty",
-                        "§6VIP navíc: §fHvězdná aura",
+                        "§6VIP navíc: §fVánoční hvězdná aura",
                         " ",
                         status,
-                        "§eKlikni pro spuštění úkolu."
+                        "§eKlikni pro spuštění vánoční otázky."
                 ));
     }
 
@@ -129,10 +130,7 @@ public final class GrinchMenuManager implements Listener {
             case 15 -> startChatGame(player);
             case 29 -> dispatchConfiguredPage(player, "grinch.menu.tags-command",
                     "§eVánoční tagy zatím nejsou nakonfigurované.");
-            case 31 -> {
-                player.closeInventory();
-                plugin.cosmetics().openCategory(player, "trail");
-            }
+            case 31 -> openTrailMenu(player);
             case 33 -> dispatchConfiguredPage(player, "grinch.menu.quests-command",
                     "§eGrinchovy úkoly zatím nejsou napojené na quest plugin.");
             case 40 -> {
@@ -197,6 +195,17 @@ public final class GrinchMenuManager implements Listener {
         }
     }
 
+    private void openTrailMenu(Player player) {
+        String command = plugin.getConfig().getString("grinch.menu.trails-command", "").trim();
+        if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus") && !command.isEmpty()) {
+            dispatchConfiguredPage(player, "grinch.menu.trails-command",
+                    "§eDeluxeMenus nabídka není nakonfigurovaná.");
+            return;
+        }
+        player.closeInventory();
+        plugin.cosmetics().openCategory(player, "trail");
+    }
+
     private void dispatchConfiguredPage(Player player, String configPath, String missingMessage) {
         String command = plugin.getConfig().getString(configPath, "").trim();
         if (command.isEmpty()) {
@@ -205,8 +214,10 @@ public final class GrinchMenuManager implements Listener {
             return;
         }
         if (command.startsWith("/")) command = command.substring(1);
-        RewardCommands.dispatch(plugin, List.of(command), player, Map.of());
+        // Close the Grinch screen first. The configured command may open another GUI
+        // (for example DeluxeMenus), which must not be closed immediately afterwards.
         player.closeInventory();
+        RewardCommands.dispatch(plugin, List.of(command), player, Map.of());
     }
 
     private ItemStack item(Material material, String name, List<String> lore) {
