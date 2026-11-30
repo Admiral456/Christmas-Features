@@ -1,6 +1,6 @@
-# ChristmasFeatures 1.5.4 — Paper/Purpur 26.2
+# ChristmasFeatures 1.5.5 — Paper/Purpur 1.21.10
 
-Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
+Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 25.
 
 ## Funkce
 
@@ -19,8 +19,8 @@ Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 
 ## Požadavky
 
-- Paper nebo kompatibilní Purpur 26.2
-- Java 25
+- Paper nebo kompatibilní Purpur 1.21.10
+- Java 21
 - Maven 3.9+ pro lokální sestavení
 - Python 3.9+ pouze pro kontroly a bezpečné sloučení resource packu
 
@@ -30,11 +30,11 @@ Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 mvn clean verify
 ~~~
 
-Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestaví plugin proti Paper API 26.2, spustí 38 Java testů a Python kontroly, ověří resource pack a item modely, vytvoří artefakty a v navazujícím jobu spustí čistý Paper 26.2 server s pluginem. Smoke test ověřuje, že server doběhne do stavu `Done` a ChristmasFeatures se úspěšně povolí i bez volitelných pluginů.
+Výsledný plugin bude target/ChristmasFeatures-1.21.10.jar. GitHub Actions sestaví plugin proti Paper API 1.21.10, spustí 38 Java testů a Python kontroly, ověří resource pack a item modely, vytvoří artefakty a v navazujícím jobu spustí čistý Paper 1.21.10 server s pluginem. Smoke test ověřuje, že server doběhne do stavu `Done` a ChristmasFeatures se úspěšně povolí i bez volitelných pluginů.
 
 ## Instalace
 
-1. Vlož target/ChristmasFeatures-26.2.jar do složky plugins/.
+1. Vlož target/ChristmasFeatures-1.21.10.jar do složky plugins/.
 2. Spusť server. Starší konfigurace 1.1.0 se automaticky doplní o nové ChatGames úkoly a nastavení hledání dárků.
 3. Ověř název světa v winter.worlds a events.gifts.world.
 4. Resource pack nepoužívej jako náhradu již existujícího serverového packu. Před nasazením jej bezpečně sluč s kopií finálního serverového packu podle [návodu na kompatibilitu assetů](docs/ASSET_COMPATIBILITY.md).
