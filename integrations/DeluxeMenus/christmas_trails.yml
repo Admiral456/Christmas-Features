@@ -8,9 +8,9 @@ items:
   snow_orbit:
     material: SNOW_BLOCK
     slot: 10
-    display_name: '§fSněhový vánoční věnec'
+    display_name: '&fSněhový vánoční věnec'
     lore:
-      - '§7Vločky a červené, zelené a zlaté ozdoby.'
+      - '&7Vločky a červené, zelené a zlaté ozdoby.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -22,9 +22,9 @@ items:
   aurora_ribbon:
     material: RED_DYE
     slot: 11
-    display_name: '§cCukrová stuha'
+    display_name: '&cCukrová stuha'
     lore:
-      - '§7Červeno-zelené stuhy za rameny.'
+      - '&7Červeno-zelené stuhy za rameny.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -36,9 +36,9 @@ items:
   stardust:
     material: GOLD_NUGGET
     slot: 12
-    display_name: '§6Rolničkový třpyt'
+    display_name: '&6Rolničkový třpyt'
     lore:
-      - '§7Zlatý prach a jemné vločky.'
+      - '&7Zlatý prach a jemné vločky.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -50,9 +50,9 @@ items:
   comet_wake:
     material: FIREWORK_STAR
     slot: 13
-    display_name: '§cSantova kometa'
+    display_name: '&cSantova kometa'
     lore:
-      - '§7Krátká vánoční světelná stopa.'
+      - '&7Krátká vánoční světelná stopa.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -64,9 +64,9 @@ items:
   winter_fox:
     material: SWEET_BERRIES
     slot: 14
-    display_name: '§cSob Rudolf'
+    display_name: '&cSob Rudolf'
     lore:
-      - '§7Zlaté stopy a červený nos.'
+      - '&7Zlaté stopy a červený nos.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -78,9 +78,9 @@ items:
   crystal_heart:
     material: RED_BANNER
     slot: 15
-    display_name: '§6Dárková mašle'
+    display_name: '&6Dárková mašle'
     lore:
-      - '§7Červená a zlatá mašle na zádech.'
+      - '&7Červená a zlatá mašle na zádech.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -92,9 +92,9 @@ items:
   snow_globe:
     material: SNOWBALL
     slot: 16
-    display_name: '§fVánoční sněžítko'
+    display_name: '&fVánoční sněžítko'
     lore:
-      - '§7Dva jemné prstence s vločkami.'
+      - '&7Dva jemné prstence s vločkami.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -106,9 +106,9 @@ items:
   celestial_wings:
     material: PHANTOM_MEMBRANE
     slot: 19
-    display_name: '§6Vánoční andělská křídla'
+    display_name: '&6Vánoční andělská křídla'
     lore:
-      - '§7Zlatá křídla a vánoční odlesky.'
+      - '&7Zlatá křídla a vánoční odlesky.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -134,9 +134,9 @@ items:
   void_crown:
     material: FERN
     slot: 20
-    display_name: '§aCesmínový věnec'
+    display_name: '&aCesmínový věnec'
     lore:
-      - '§7Zelený věnec, červené bobule a mašle.'
+      - '&7Zelený věnec, červené bobule a mašle.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -162,9 +162,9 @@ items:
   frost_phoenix:
     material: SPRUCE_SAPLING
     slot: 21
-    display_name: '§aVánoční stromeček'
+    display_name: '&aVánoční stromeček'
     lore:
-      - '§7Stromeček s ozdobami a hvězdou.'
+      - '&7Stromeček s ozdobami a hvězdou.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -190,9 +190,9 @@ items:
   prismatic_dragon:
     material: RED_DYE
     slot: 22
-    display_name: '§cCukrová spirála'
+    display_name: '&cCukrová spirála'
     lore:
-      - '§7Propletené červené a zelené stuhy.'
+      - '&7Propletené červené a zelené stuhy.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -218,9 +218,9 @@ items:
   celestial_tempest:
     material: BELL
     slot: 23
-    display_name: '§6Rolničková bouře'
+    display_name: '&6Rolničková bouře'
     lore:
-      - '§7Zlaté a červené orbitální rolničky.'
+      - '&7Zlaté a červené orbitální rolničky.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -246,9 +246,9 @@ items:
   eclipse_dragon:
     material: NETHER_STAR
     slot: 24
-    display_name: '§6Betlémská hvězda'
+    display_name: '&6Betlémská hvězda'
     lore:
-      - '§7Zlatá hvězda se sněžením.'
+      - '&7Zlatá hvězda se sněžením.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -274,9 +274,9 @@ items:
   aurora_seraph:
     material: ELYTRA
     slot: 25
-    display_name: '§aPolární seraf'
+    display_name: '&aPolární seraf'
     lore:
-      - '§7Zelená křídla s červeným a zlatým leskem.'
+      - '&7Zelená křídla s červeným a zlatým leskem.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -302,9 +302,9 @@ items:
   astral_guardian:
     material: GLOW_BERRIES
     slot: 26
-    display_name: '§cVánoční světelný řetěz'
+    display_name: '&cVánoční světelný řetěz'
     lore:
-      - '§7Řetěz drobných vánočních světýlek.'
+      - '&7Řetěz drobných vánočních světýlek.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -330,9 +330,9 @@ items:
   frost_leviathan:
     material: SPRUCE_LEAVES
     slot: 27
-    display_name: '§2Vánoční girlanda'
+    display_name: '&2Vánoční girlanda'
     lore:
-      - '§7Girlanda, červené bobule a rolničky.'
+      - '&7Girlanda, červené bobule a rolničky.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -358,9 +358,9 @@ items:
   snowfall_cloak:
     material: WHITE_BANNER
     slot: 28
-    display_name: '§f§lPlášť z padajících vloček'
+    display_name: '&f&lPlášť z padajících vloček'
     lore:
-      - '§7Pravidelné řady padajících vloček tvoří sněhový plášť.'
+      - '&7Pravidelné řady padajících vloček tvoří sněhový plášť.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -401,7 +401,6 @@ items:
       - '&7Otevře Grinchovo vánoční menu.'
     left_click_commands:
       - '[player] christmas grinch open'
-      - '[close]'
   zavrit:
     material: BARRIER
     slot: 50
