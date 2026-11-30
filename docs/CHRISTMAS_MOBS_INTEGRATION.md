@@ -45,10 +45,10 @@ For a separate MythicMobs NPC that should open the trail menu directly, add this
 
 ~~~yaml
 Skills:
-  - command{c="dm open christmas_trails";asTarget=true;asOp=true} @trigger ~onInteract
+  - command{c="christmas trail open";asTarget=true;asOp=true} @trigger ~onInteract
 ~~~
 
-This runs `/dm open christmas_trails` as the player who interacted with the NPC. Install and register the menu first using [the DeluxeMenus guide](../integrations/DeluxeMenus/README.md). Grant players `deluxemenus.guimenu.christmas_trails`; VIP effects additionally require `christmas.cosmetics.vip`.
+This runs `/christmas trail open` as the player who interacted with the NPC. ChristmasFeatures opens the DeluxeMenus menu through the console (and falls back to its built-in selector if needed). Install and register the menu first using [the DeluxeMenus guide](../integrations/DeluxeMenus/README.md). Grant players `deluxemenus.guimenu.christmas_trails`; VIP effects additionally require `christmas.cosmetics.vip`.
 
 
 The default hooks are:
