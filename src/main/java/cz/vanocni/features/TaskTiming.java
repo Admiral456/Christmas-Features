@@ -17,6 +17,14 @@ final class TaskTiming {
         return minutes * 60L * 20L;
     }
 
+    static long chatGameAutoStartIntervalTicks() {
+        return 20L * 60L * 20L;
+    }
+
+    static long chatGameAutoStartIntervalMillis() {
+        return 20L * 60L * 1_000L;
+    }
+
     static int eventDurationSeconds(int configuredSeconds) {
         return Math.max(30, Math.min(MAX_EVENT_DURATION_SECONDS, configuredSeconds));
     }
