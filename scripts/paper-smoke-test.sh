@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 if [[ $# -ne 1 ]]; then
-  echo "Usage: $0 /path/to/ChristmasFeatures-26.2.jar" >&2
+  echo "Usage: $0 /path/to/ChristmasFeatures-1.21.10.jar" >&2
   exit 2
 fi
 
@@ -33,11 +33,11 @@ trap cleanup EXIT
 USER_AGENT="ChristmasFeatures-CI/1.0 (https://github.com/Admiral456/Christmas-Features)"
 BUILDS_JSON="$WORK_DIR/paper-builds.json"
 
-echo "Resolving the latest stable Paper 26.2 build..."
+echo "Resolving the latest stable Paper 1.21.10 build..."
 curl --fail --silent --show-error --location \
   --connect-timeout 15 --max-time 60 --retry 2 --retry-delay 3 \
   --user-agent "$USER_AGENT" \
-  "https://fill.papermc.io/v3/projects/paper/versions/26.2/builds" \
+  "https://fill.papermc.io/v3/projects/paper/versions/1.21.10/builds" \
   --output "$BUILDS_JSON"
 
 PAPER_URL="$(python3 - "$BUILDS_JSON" <<'PY'
@@ -56,21 +56,21 @@ stable = [
     and build["downloads"]["server:default"].get("url")
 ]
 if not stable:
-    raise SystemExit("PaperMC returned no stable Paper 26.2 server build.")
+    raise SystemExit("PaperMC returned no stable Paper 1.21.10 server build.")
 
 build = max(stable, key=lambda item: int(item.get("id", 0)))
 print(build["downloads"]["server:default"]["url"])
 PY
 )"
 
-echo "Downloading Paper 26.2 server..."
+echo "Downloading Paper 1.21.10 server..."
 curl --fail --silent --show-error --location \
   --connect-timeout 15 --max-time 180 --retry 2 --retry-delay 3 \
   --user-agent "$USER_AGENT" \
   "$PAPER_URL" \
   --output "$SERVER_DIR/paper.jar"
 
-cp "$PLUGIN_JAR" "$SERVER_DIR/plugins/ChristmasFeatures-26.2.jar"
+cp "$PLUGIN_JAR" "$SERVER_DIR/plugins/ChristmasFeatures-1.21.10.jar"
 printf 'eula=true\n' > "$SERVER_DIR/eula.txt"
 cat > "$SERVER_DIR/server.properties" <<'PROPERTIES'
 server-port=25575
@@ -114,7 +114,7 @@ LOG="$SERVER_DIR/logs/latest.log"
 if [[ ! -f "$LOG" ]]; then
   LOG="$SERVER_DIR/console.log"
 fi
-if ! grep -Fq "ChristmasFeatures has been enabled for Paper 26.2." "$LOG"; then
+if ! grep -Fq "ChristmasFeatures has been enabled for Paper 1.21.10." "$LOG"; then
   echo "ChristmasFeatures did not report a successful enable." >&2
   tail -n 160 "$LOG" >&2
   exit 1
@@ -128,7 +128,7 @@ if grep -Eiq \
   exit 1
 fi
 
-echo "PASS: Paper 26.2 reached Done and ChristmasFeatures enabled without optional plugins."
+echo "PASS: Paper 1.21.10 reached Done and ChristmasFeatures enabled without optional plugins."
 grep -E "ChristmasFeatures|ChatGames načteny|Done \(" "$LOG" | tail -n 30 || true
 
 # Stop cleanly, but do not let an unresponsive JVM hang the CI job.
