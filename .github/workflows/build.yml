@@ -1,4 +1,4 @@
-name: Build ChristmasFeatures
+name: Build Christmas Features
 
 on:
   push:
@@ -51,7 +51,7 @@ jobs:
 
       - name: Create complete Czech installation bundle
         run: |
-          BUNDLE="target/Void-ChristmasFeatures-1.21.10"
+          BUNDLE="target/Christmas-Features-1.21.10"
           mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack" "$BUNDLE/DeluxeMenus"
           cp target/ChristmasFeatures-1.21.10.jar "$BUNDLE/plugins/"
           cp target/ChristmasFeatures-ResourcePack-1.21.10.zip "$BUNDLE/resourcepack/"
@@ -59,7 +59,7 @@ jobs:
           cp integrations/DeluxeMenus/README.md "$BUNDLE/DeluxeMenus/"
           cp README.md "$BUNDLE/README.md"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          VÁNOČNÍ PLUGIN VOID 1.5.8 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.5.9 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
@@ -93,7 +93,7 @@ jobs:
           (
             cd "$BUNDLE"
             sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip > CHECKSUMS-SHA256.txt
-            zip -qr ../Void-ChristmasFeatures-1.21.10.zip .
+            zip -qr ../Christmas-Features-1.21.10.zip .
           )
 
       - name: Upload build artifacts
@@ -104,7 +104,7 @@ jobs:
             target/*.jar
             target/*ResourcePack*.zip
             target/*ResourcePack*.zip.sha256
-            target/Void-ChristmasFeatures-1.21.10.zip
+            target/Christmas-Features-1.21.10.zip
           if-no-files-found: error
           retention-days: 14
 
