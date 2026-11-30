@@ -114,7 +114,7 @@ chatgames:
     - category: christmas
       question: "Jak se jmenuje rostlina, pod kterou se lidé o Vánocích tradičně líbají?"
       answer: "jmelí"
-      aliases: ["j멜í", "mistletoe"]
+      aliases: ["jmelí", "mistletoe"]
     - category: christmas
       question: "Kam podle tradice vstupuje Santa Claus, aby nechal dárky?"
       answer: "komín"
