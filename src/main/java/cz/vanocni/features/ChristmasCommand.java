@@ -30,7 +30,10 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 && args.length == 2 && args[1].equalsIgnoreCase("open");
         boolean publicCosmetics = args[0].equalsIgnoreCase("cosmetics") && args.length == 1;
         boolean publicStatus = args[0].equalsIgnoreCase("status");
-        if (!publicGrinchOpen && !publicCosmetics && !publicStatus && !sender.hasPermission("christmas.admin")) {
+        boolean publicTrailAction = args[0].equalsIgnoreCase("trail") && args.length >= 2
+                && List.of("equip", "preview", "clear", "open").contains(args[1].toLowerCase(Locale.ROOT));
+        if (!publicGrinchOpen && !publicCosmetics && !publicStatus && !publicTrailAction
+                && !sender.hasPermission("christmas.admin")) {
             sender.sendMessage("§cNa tento příkaz nemáš oprávnění.");
             return true;
         }
@@ -110,18 +113,61 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleTrail(CommandSender sender, String[] args) {
-        if (args.length < 4 || !args[1].equalsIgnoreCase("give")) {
-            sender.sendMessage("§ePoužití: /christmas trail give <hráč> <effect-id>");
+        if (args.length < 2) {
+            sender.sendMessage("§ePoužití: /christmas trail equip|preview|clear|open nebo /christmas trail give <hráč> <effect-id>");
             return;
         }
-        Player target = Bukkit.getPlayerExact(args[2]);
-        if (target == null) {
-            sender.sendMessage("§cHráč není online.");
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        if (action.equals("give")) {
+            if (args.length < 4) {
+                sender.sendMessage("§ePoužití: /christmas trail give <hráč> <effect-id>");
+                return;
+            }
+            Player target = Bukkit.getPlayerExact(args[2]);
+            if (target == null) {
+                sender.sendMessage("§cHráč není online.");
+                return;
+            }
+            boolean granted = plugin.trailStudio().grant(target, args[3]);
+            if (granted) sender.sendMessage("§aTrailStudio kosmetika byla předána hráči " + target.getName() + ".");
+            else sender.sendMessage("§cOdemknutí se nepodařilo. Ověř TrailStudio a effect ID.");
             return;
         }
-        boolean granted = plugin.trailStudio().grant(target, args[3]);
-        if (granted) sender.sendMessage("§aTrailStudio kosmetika byla předána hráči " + target.getName() + ".");
-        else sender.sendMessage("§cOdemknutí se nepodařilo. Ověř TrailStudio a effect ID.");
+
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("§cTato akce musí být spuštěna ve hře.");
+            return;
+        }
+
+        switch (action) {
+            case "equip" -> {
+                if (args.length < 3) {
+                    player.sendMessage("§ePoužití: /christmas trail equip <effect-id>");
+                    return;
+                }
+                plugin.cosmetics().equipTrail(player, args[2]);
+            }
+            case "preview" -> {
+                if (args.length < 3) {
+                    player.sendMessage("§ePoužití: /christmas trail preview <effect-id>");
+                    return;
+                }
+                plugin.cosmetics().previewTrail(player, args[2]);
+            }
+            case "clear" -> plugin.cosmetics().clearTrail(player);
+            case "open" -> {
+                player.closeInventory();
+                if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus")) {
+                    boolean opened = Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                            "dm open christmas_trails " + player.getName());
+                    if (!opened) plugin.cosmetics().openCategory(player, "trail");
+                } else {
+                    plugin.cosmetics().openCategory(player, "trail");
+                }
+            }
+            default -> sender.sendMessage("§ePoužití: /christmas trail equip|preview|clear|open nebo /christmas trail give <hráč> <effect-id>");
+        }
     }
 
     private void handleCosmetics(CommandSender sender, String[] args) {
@@ -220,6 +266,10 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§f/christmas chatgame start|stop §7— správa ChatGames");
         sender.sendMessage("§f/christmas cosmetics §7— otevře tagy, trail efekty a čepice");
         sender.sendMessage("§f/christmas status §7— zobrazí stav hlavních systémů");
+        sender.sendMessage("§f/christmas trail open §7— otevře vánoční traily (DeluxeMenus)");
+        sender.sendMessage("§f/christmas trail equip <effect-id> §7— vybaví vánoční efekt");
+        sender.sendMessage("§f/christmas trail preview <effect-id> §7— zobrazí dočasný náhled");
+        sender.sendMessage("§f/christmas trail clear §7— vypne aktuální trail");
         sender.sendMessage("§f/christmas trail give <hráč> <effect-id> §7— odemkne TrailStudio kosmetiku");
         sender.sendMessage("§f/christmas grinch open [hráč] §7— otevře Grinchovo menu");
         sender.sendMessage("§f/christmas npc spawn §7— vytvoří nebo přesune Grinche");
@@ -238,7 +288,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             return switch (args[0].toLowerCase(Locale.ROOT)) {
                 case "event" -> filter(List.of("start", "stop"), args[1]);
                 case "chatgame" -> filter(List.of("start", "stop"), args[1]);
-                case "trail" -> filter(List.of("give"), args[1]);
+                case "trail" -> filter(List.of("open", "equip", "preview", "clear", "give"), args[1]);
                 case "cosmetics" -> Bukkit.getOnlinePlayers().stream().map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
                 case "grinch" -> filter(List.of("open"), args[1]);
@@ -253,9 +303,19 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         if (args.length == 3 && args[0].equalsIgnoreCase("event") && args[1].equalsIgnoreCase("start")) {
             return filter(List.of("gifts", "ornaments"), args[2]);
         }
-        if (args.length == 3 && args[0].equalsIgnoreCase("trail") && args[1].equalsIgnoreCase("give")) {
-            return Bukkit.getOnlinePlayers().stream().map(Player::getName)
-                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
+        if (args.length == 3 && args[0].equalsIgnoreCase("trail")) {
+            if (args[1].equalsIgnoreCase("give")) {
+                return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+                        .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args[1].equalsIgnoreCase("equip") || args[1].equalsIgnoreCase("preview")) {
+                return CosmeticsManager.registeredTrailIds().stream()
+                        .filter(id -> id.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
+            }
+        }
+        if (args.length == 4 && args[0].equalsIgnoreCase("trail") && args[1].equalsIgnoreCase("give")) {
+            return CosmeticsManager.registeredTrailIds().stream()
+                    .filter(id -> id.toLowerCase(Locale.ROOT).startsWith(args[3].toLowerCase(Locale.ROOT))).toList();
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("grinch") && args[1].equalsIgnoreCase("open")) {
             if (!sender.hasPermission("christmas.admin")) return suggestions;
