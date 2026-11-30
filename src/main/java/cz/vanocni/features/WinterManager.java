@@ -257,9 +257,16 @@ public final class WinterManager implements Listener {
 
     private void queueLoadedChunks(boolean force) {
         for (World world : Bukkit.getWorlds()) {
-            if (!isWinterWorld(world)) continue;
-            String signature = currentBiomeSignature(world);
+            boolean selected = isWinterWorld(world);
             for (Chunk chunk : world.getLoadedChunks()) {
+                if (!selected) {
+                    // Clear stale markers when an administrator removes a world from winter.worlds.
+                    // If the world is selected again later, its chunks will be converted again.
+                    chunk.getPersistentDataContainer().remove(plugin.winterAppliedToken());
+                    continue;
+                }
+
+                String signature = currentBiomeSignature(world);
                 if (force) {
                     chunk.getPersistentDataContainer().remove(plugin.winterAppliedToken());
                 } else if (hasCurrentBiomeMarker(chunk, signature)) {
@@ -274,7 +281,8 @@ public final class WinterManager implements Listener {
         return WinterBiomeSignature.create(
                 plugin.getConfig().getString("winter.biome", "SNOWY_PLAINS"),
                 world.getUID().toString(),
-                plugin.getConfig().getStringList("winter.preserve-biomes")
+                plugin.getConfig().getStringList("winter.preserve-biomes"),
+                plugin.getConfig().getStringList("winter.worlds")
         );
     }
 
