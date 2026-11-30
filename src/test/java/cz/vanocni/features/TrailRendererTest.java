@@ -13,12 +13,12 @@ class TrailRendererTest {
         var menuIds = new HashSet<>(CosmeticsManager.registeredTrailIds());
         var rendererIds = TrailRenderer.supportedTrailIds();
 
-        assertEquals(16, menuIds.size(), "The cosmetics menu should expose seven standard and nine VIP trails.");
+        assertEquals(17, menuIds.size(), "The cosmetics menu should expose seven standard and ten VIP Christmas trails.");
         assertEquals(menuIds, rendererIds, "Every menu entry must map to exactly one renderer case.");
     }
 
     @Test
-    void vipCatalogContainsNineDistinctEffects() {
+    void vipCatalogContainsTenDistinctChristmasEffects() {
         var vipIds = java.util.List.of(
                 "celestial_wings",
                 "void_crown",
@@ -28,9 +28,11 @@ class TrailRendererTest {
                 "eclipse_dragon",
                 "aurora_seraph",
                 "astral_guardian",
-                "frost_leviathan"
+                "frost_leviathan",
+                "snowfall_cloak"
         );
-        assertEquals(9, new HashSet<>(vipIds).size());
+        assertEquals(10, new HashSet<>(vipIds).size());
+        assertEquals(new HashSet<>(CosmeticsManager.vipTrailIds()), new HashSet<>(vipIds));
         assertTrue(TrailRenderer.supportedTrailIds().containsAll(vipIds));
     }
 }

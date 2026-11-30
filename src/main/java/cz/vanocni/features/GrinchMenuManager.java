@@ -18,7 +18,6 @@ import java.util.Map;
 public final class GrinchMenuManager implements Listener {
     private final ChristmasFeaturesPlugin plugin;
     private long nextGiftStartAtMillis;
-    private long nextChatGameStartAtMillis;
 
     public GrinchMenuManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
@@ -37,8 +36,8 @@ public final class GrinchMenuManager implements Listener {
                 List.of("§7Vítej ve vánočním koutku!", "§7Najdi dárky, vyhraj ChatGame", "§7a odemkni si zimní kosmetiku.")));
         inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční chat tagy",
                 List.of("§7Vyber si vlastní vánoční označení.", "§eKlikni pro otevření nabídky.")));
-        inventory.setItem(31, item(Material.FIREWORK_STAR, "§b§lTrail efekty",
-                List.of("§7Světelné stopy, polární záře", "§7a další částicové efekty.", "§eKlikni pro výběr.")));
+        inventory.setItem(31, item(Material.BELL, "§c§lVánoční traily",
+                List.of("§7Sněhové vločky, rolničky, dárkové", "§7stuhy a vánoční světelné efekty.", "§eOtevře DeluxeMenus nabídku.")));
         inventory.setItem(33, questItem());
         inventory.setItem(40, item(Material.BARRIER, "§cZavřít", List.of("§7Zavře vánoční menu.")));
 
@@ -91,19 +90,21 @@ public final class GrinchMenuManager implements Listener {
 
     private ItemStack chatGameItem() {
         String status = plugin.chatGames().isActive()
-                ? "§eChatGame právě probíhá • " + TimeFormat.mmss(plugin.chatGames().remainingSeconds())
-                : "§aDalší úkol může začít";
-        return item(Material.ENCHANTED_BOOK, "§d§lVánoční ChatGames",
+                ? "§eVánoční otázka probíhá • " + TimeFormat.mmss(plugin.chatGames().remainingSeconds())
+                : "§aDalší kolo se ohlásí automaticky";
+        return item(Material.ENCHANTED_BOOK, "§c§l✦ §f§lVánoční §a§lChatGames §c§l✦",
                 List.of(
-                        "§7Rychlé otázky, hádanky a počítání.",
-                        "§7Odpověz první do veřejného chatu.",
+                        "§7Pouze vánoční otázky a tradice.",
+                        "§7Odpověz jako první do veřejného chatu.",
+                        "§7Nové kolo se spouští automaticky",
+                        "§7každých 20 minut.",
                         " ",
                         "§aBěžný hráč: §f3 smaragdy + 12 XP",
                         "§6VIP bonus: §f2 smaragdy + 2 zlaté ingoty",
-                        "§6VIP navíc: §fHvězdná aura",
+                        "§6VIP navíc: §fVánoční hvězdná aura",
                         " ",
                         status,
-                        "§eKlikni pro spuštění úkolu."
+                        "§eSleduj veřejný chat pro další kolo."
                 ));
     }
 
@@ -129,10 +130,7 @@ public final class GrinchMenuManager implements Listener {
             case 15 -> startChatGame(player);
             case 29 -> dispatchConfiguredPage(player, "grinch.menu.tags-command",
                     "§eVánoční tagy zatím nejsou nakonfigurované.");
-            case 31 -> {
-                player.closeInventory();
-                plugin.cosmetics().openCategory(player, "trail");
-            }
+            case 31 -> openTrailMenu(player);
             case 33 -> dispatchConfiguredPage(player, "grinch.menu.quests-command",
                     "§eGrinchovy úkoly zatím nejsou napojené na quest plugin.");
             case 40 -> {
@@ -177,24 +175,36 @@ public final class GrinchMenuManager implements Listener {
 
     private void startChatGame(Player player) {
         if (plugin.chatGames().isActive()) {
-            player.sendMessage("§eChatGame už právě probíhá. Odpověz na otázku v chatu!");
+            player.sendMessage("§eVánoční ChatGames už právě probíhají. Odpověz na otázku ve veřejném chatu!");
             return;
         }
-        long now = System.currentTimeMillis();
-        long cooldown = TaskTiming.menuCooldownMillis(plugin.getConfig().getLong(
-                "grinch.menu.chatgame-start-cooldown-seconds", 900L));
-        if (!player.hasPermission("christmas.admin") && now < nextChatGameStartAtMillis) {
-            long remaining = (nextChatGameStartAtMillis - now + 999L) / 1000L;
-            player.sendMessage("§eDalší úkol může Grinch vyhlásit za §f"
-                    + TimeFormat.mmss(remaining) + "§e.");
+        if (!player.hasPermission("christmas.admin")) {
+            player.closeInventory();
+            player.sendMessage("§c§lVánoční ChatGames §7se automaticky vyhlašují každých 20 minut. "
+                    + "Další otázku sleduj ve veřejném chatu.");
             return;
         }
         if (plugin.chatGames().start()) {
-            nextChatGameStartAtMillis = now + cooldown;
             player.closeInventory();
+            player.sendMessage("§aSprávcovský test vánočních ChatGames byl spuštěn.");
         } else {
-            player.sendMessage("§cChatGame nelze spustit. Správce musí ověřit seznam úkolů.");
+            player.sendMessage("§cChatGame nelze spustit. Ověř seznam vánočních otázek.");
         }
+    }
+
+    private void openTrailMenu(Player player) {
+        String command = plugin.getConfig().getString("grinch.menu.trails-command", "").trim();
+        if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus") && !command.isEmpty()) {
+            String resolved = command
+                    .replace("%player%", player.getName())
+                    .replace("%uuid%", player.getUniqueId().toString());
+            if (resolved.startsWith("/")) resolved = resolved.substring(1);
+            player.closeInventory();
+            if (Bukkit.dispatchCommand(Bukkit.getConsoleSender(), resolved)) return;
+            player.sendMessage("§eDeluxeMenus příkaz se nepodařilo spustit. Otevírám vestavěný výběr.");
+        }
+        player.closeInventory();
+        plugin.cosmetics().openCategory(player, "trail");
     }
 
     private void dispatchConfiguredPage(Player player, String configPath, String missingMessage) {
@@ -205,8 +215,10 @@ public final class GrinchMenuManager implements Listener {
             return;
         }
         if (command.startsWith("/")) command = command.substring(1);
-        RewardCommands.dispatch(plugin, List.of(command), player, Map.of());
+        // Close the Grinch screen first. The configured command may open another GUI
+        // (for example DeluxeMenus), which must not be closed immediately afterwards.
         player.closeInventory();
+        RewardCommands.dispatch(plugin, List.of(command), player, Map.of());
     }
 
     private ItemStack item(Material material, String name, List<String> lore) {

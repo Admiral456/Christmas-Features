@@ -15,6 +15,12 @@ class TaskTimingTest {
     }
 
     @Test
+    void automaticChristmasChatGamesRunEveryTwentyMinutes() {
+        assertEquals(24_000L, TaskTiming.chatGameAutoStartIntervalTicks());
+        assertEquals(1_200_000L, TaskTiming.chatGameAutoStartIntervalMillis());
+    }
+
+    @Test
     void eventDurationIsBoundedToThirtySecondsThroughTwentyFourHours() {
         assertEquals(30, TaskTiming.eventDurationSeconds(Integer.MIN_VALUE));
         assertEquals(300, TaskTiming.eventDurationSeconds(300));

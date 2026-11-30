@@ -37,6 +37,20 @@ The GUI contains:
 - Vánoční tagy and Trail effects: opens the built-in cosmetic selectors.
 - Grinchovy úkoly: optional command handoff to an external quest plugin.
 
+## Open the trail selector from MythicMobs
+
+The Grinch NPC managed by ChristmasFeatures already opens the built-in Grinch GUI. In that GUI, the **Vánoční traily** item opens the registered DeluxeMenus menu `christmas_trails` when DeluxeMenus is installed. Do not add a second direct-open skill to the managed `ChristmasGrinch` entity, otherwise two inventories may open from one click.
+
+For a separate MythicMobs NPC that should open the trail menu directly, add this skill to that mob definition:
+
+~~~yaml
+Skills:
+  - command{c="christmas trail open";asTarget=true} @trigger ~onInteract
+~~~
+
+This runs the public `/christmas trail open` command as the player who interacted with the NPC. ChristmasFeatures opens the DeluxeMenus menu through the console (and falls back to its built-in selector if needed); no OP grant or `deluxemenus.open.others` permission is needed. Install and register the menu first using [the DeluxeMenus guide](../integrations/DeluxeMenus/README.md). Grant players `deluxemenus.guimenu.christmas_trails`; VIP effects additionally require `christmas.cosmetics.vip`.
+
+
 The default hooks are:
 
 ~~~yaml
@@ -45,7 +59,8 @@ grinch:
     tags-command: "christmas cosmetics %player% tag"
     quests-command: ""
     gift-start-cooldown-seconds: 1800
-    chatgame-start-cooldown-seconds: 900
+    chatgame-start-cooldown-seconds: 1200
+    trails-command: "dm open christmas_trails %player%"
 ~~~
 
 ## Yeti – mountains
