@@ -1,4 +1,4 @@
-# Vánoční plugin Void — Paper/Purpur 1.21.10 / Java 21
+# Christmas Features — Paper/Purpur 1.21.10 / Java 21
 # Před hromadnými změnami biomů vždy vytvoř zálohu světa.
 
 messages:
@@ -32,6 +32,16 @@ winter:
     interval-ticks: 40
     particles-per-player: 2
     radius: 8
+
+# Vizuální sněžení ve všech dimenzích a biomech; terén ani biomy se tím nemění.
+snowfall:
+  enabled: true
+  interval-ticks: 4
+  particles-per-player: 9
+  radius: 10
+  height: 7
+  # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
+  outdoor-only: true
 
 # Event se spustí u hráče, který jej zahájil; jinak u spawnu nastaveného světa. Ruční souřadnice mají přednost.
 # Poloměr 45 bloků poskytuje větší oblast pro rozmístění dárků.
