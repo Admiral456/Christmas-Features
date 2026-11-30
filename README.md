@@ -1,4 +1,4 @@
-# ChristmasFeatures 1.5.4 — Paper/Purpur 26.2
+# ChristmasFeatures 1.5.5 — Paper/Purpur 26.2
 
 Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 
@@ -6,7 +6,7 @@ Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 
 - **Hledání dárků:** 10 ukrytých dárků na 10 minut v kruhové oblasti. Dárky mají bezpečný prostor nad sebou a drží nastavený odstup, takže neleží v jedné hromadě. Předměty jemně jiskří a při sebrání se spustí částicový efekt i osobní ukazatel postupu. Výhra dává 10 diamantů a trvale odemyká TrailStudio efekt trail-aurora-braid (Polární stuha).
 - **Hledání ozdob:** samostatný soutěžní event s vlastní konfigurací a odměnou.
-- **Grinch NPC:** /christmas npc spawn umístí Grinche na aktuální pozici hráče. S importovanými modely ModelEngine + MythicMobs použije 3D model; bez nich vytvoří persistentní vestavěné NPC, které pravým kliknutím otevře vánoční GUI.
+- **Grinch NPC:** /christmas npc spawn vytvoří nebo přesune jednoho Grinche na aktuální pozici hráče. MythicMobs se používá přes oficiální Bukkit API, takže plugin ověří skutečně vrácenou entitu; pokud model chybí nebo spawn selže, vytvoří nativní NPC. Obě varianty mají stejnou ochranu a pravým kliknutím otevírají vánoční GUI. Příkaz /christmas npc remove odstraní všechna načtená Grinch NPC bez vynuceného načítání chunků.
 - **Grinchovo GUI:** obsahuje hledání dárků, ChatGames, kosmetické tagy a trail efekty. Hledání dárků i ChatGame lze spustit přímo z menu.
 - **ChatGames:** rozšířená sada více než 20 početních úloh, hádanek a Minecraft/vánočních otázek. Odpovědi se kontrolují bez ohledu na velikost písmen, českou diakritiku a běžnou interpunkci. Běžný hráč získá 3 smaragdy a 12 XP; VIP má navíc 2 smaragdy, 2 zlaté ingoty a zvláštní TrailStudio auru.
 - **BetterHud panel:** při použití kompatibilního BetterHud 2.x zobrazuje vánoční sezónu, event, skóre, čas a ChatGames. Při nedostupnosti nebo chybě API se bezpečně přepne na BossBar/scoreboard.
@@ -53,7 +53,8 @@ Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestav�
 | /christmas status | Zobrazí stav hlavních systémů a počet úkolů |
 | /christmas trail give <hráč> <effect-id> | Trvale odemkne TrailStudio efekt |
 | /christmas grinch open [hráč] | Otevře Grinchovo menu |
-| /christmas npc spawn | Umístí Grinche na aktuální pozici hráče |
+| /christmas npc spawn | Vytvoří nebo přesune Grinche na aktuální pozici hráče |
+| /christmas npc remove | Odstraní načtená Grinch NPC |
 | /christmas winter apply | Znovu aplikuje zimu na načtené chunky |
 | /christmas reload | Znovu načte konfiguraci |
 
