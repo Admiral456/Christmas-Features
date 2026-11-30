@@ -104,6 +104,7 @@ jobs:
             target/*.jar
             target/*ResourcePack*.zip
             target/*ResourcePack*.zip.sha256
+            target/Void-ChristmasFeatures-1.21.10.zip
           if-no-files-found: error
           retention-days: 14
 
