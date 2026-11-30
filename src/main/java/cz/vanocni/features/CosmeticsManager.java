@@ -114,6 +114,10 @@ public final class CosmeticsManager implements Listener {
                     "Zlatá VIP koruna")
     );
 
+    static List<String> registeredTrailIds() {
+        return TRAILS.stream().map(Cosmetic::id).toList();
+    }
+
     public CosmeticsManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
         this.dataFile = new File(plugin.getDataFolder(), "cosmetics.yml");
