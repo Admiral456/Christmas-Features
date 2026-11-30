@@ -108,13 +108,13 @@ public final class GrinchNpcManager implements Listener {
         Entity existing = findAndDeduplicateExisting();
         if (existing != null) {
             if (!existing.teleport(player.getLocation())) {
-                player.sendMessage("§cGrinche se nepodařilo přesunout na nové místo.");
+                RewardCommands.send(plugin, player, "§cGrinche se nepodařilo přesunout na nové místo.");
                 return;
             }
             applyNpcProtection(existing);
             playSpawnFeedback(existing.getLocation());
-            player.sendMessage("§aExistující Grinch byl přesunut na tvou pozici.");
-            player.sendMessage("§7Pravým kliknutím otevřeš jeho vánoční menu.");
+            RewardCommands.send(plugin, player, "§aExistující Grinch byl přesunut na tvou pozici.");
+            RewardCommands.send(plugin, player, "§7Pravým kliknutím otevřeš jeho vánoční menu.");
             return;
         }
 
@@ -125,7 +125,7 @@ public final class GrinchNpcManager implements Listener {
         }
 
         if (grinch == null) {
-            player.sendMessage("§cGrinche se nepodařilo vytvořit. Zkontroluj konzoli serveru.");
+            RewardCommands.send(plugin, player, "§cGrinche se nepodařilo vytvořit. Zkontroluj konzoli serveru.");
             return;
         }
 
@@ -135,13 +135,13 @@ public final class GrinchNpcManager implements Listener {
 
         if (modelled) {
             boolean modelEngine = Bukkit.getPluginManager().isPluginEnabled("ModelEngine");
-            player.sendMessage(modelEngine
+            RewardCommands.send(plugin, player, modelEngine
                     ? "§a3D Grinch byl vytvořen přes MythicMobs + ModelEngine."
                     : "§aGrinch byl vytvořen přes MythicMobs. ModelEngine není aktivní.");
         } else {
-            player.sendMessage("§aGrinch byl vytvořen v nativním režimu ChristmasFeatures.");
+            RewardCommands.send(plugin, player, "§aGrinch byl vytvořen v nativním režimu ChristmasFeatures.");
         }
-        player.sendMessage("§7Pravým kliknutím otevřeš jeho vánoční menu.");
+        RewardCommands.send(plugin, player, "§7Pravým kliknutím otevřeš jeho vánoční menu.");
     }
 
     /**
