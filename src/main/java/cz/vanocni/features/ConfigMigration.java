@@ -85,6 +85,23 @@ final class ConfigMigration {
             }
             String normalized = normalizeQuestion(String.valueOf(question));
             if (!existingQuestions.add(normalized)) {
+                // Older defaults may already be present without category metadata.
+                // Keep their server-owned answers/aliases but tag matching Christmas
+                // questions so the new runtime filter does not discard them.
+                Object category = task.get("category");
+                if (category != null) {
+                    for (Map<String, Object> existing : merged) {
+                        Object existingQuestion = existing.get("question");
+                        if (existingQuestion == null
+                                || !normalizeQuestion(String.valueOf(existingQuestion)).equals(normalized)
+                                || existing.containsKey("category")) {
+                            continue;
+                        }
+                        existing.put("category", category);
+                        changed = true;
+                        break;
+                    }
+                }
                 continue;
             }
             merged.add(copyTask(task));
