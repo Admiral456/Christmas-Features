@@ -54,7 +54,7 @@ events:
 chatgames:
   auto-start:
     enabled: true
-    # Interval is clamped to 1 minute–7 days.
+    # The automatic Christmas ChatGames cadence is fixed at 20 minutes.
     interval-minutes: 20
   # Duration is clamped to 15 seconds–1 hour.
   duration-seconds: 75
@@ -147,7 +147,8 @@ grinch:
     tags-command: "christmas cosmetics %player% tag"
     quests-command: ""
     gift-start-cooldown-seconds: 1800
-    chatgame-start-cooldown-seconds: 900
+    chatgame-start-cooldown-seconds: 1200
+    trails-command: "dm open christmas_trails %player%"
 
 cosmetics:
   trails:
