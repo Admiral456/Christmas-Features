@@ -27,9 +27,9 @@ Stand exactly where you want the Grinch and run:
 /christmas npc spawn
 ~~~
 
-When ModelEngine and MythicMobs are enabled, ChristmasFeatures calls MythicMobs' /mm m spawn ChristmasGrinch at the invoking player's position, using the imported Blockbench model. Right-clicking that model opens the ChristmasFeatures GUI when the supplied MythicMobs interaction definition is installed.
+When MythicMobs is enabled, ChristmasFeatures uses the official MythicMobs Bukkit API to spawn the internal mob ID `ChristmasGrinch` exactly at the invoking player's location. If ModelEngine is enabled and the mob definition references the imported blueprint, the 3D model is displayed. The returned Bukkit entity is tagged by ChristmasFeatures; right-clicking it opens the same ChristmasFeatures GUI directly, without requiring an extra MythicMobs `~onInteract` skill or a command-dispatch permission.
 
-If either model plugin is unavailable, ChristmasFeatures creates its own persistent, clickable in-plugin Grinch NPC at the player's position. Right-click opens the same menu.
+If MythicMobs is unavailable, the configured mob is missing, or the API spawn fails, ChristmasFeatures creates its own persistent, protected, clickable NPC. Both the MythicMobs and native versions use the same menu and protection logic. Running `/christmas npc spawn` again moves the existing loaded Grinch instead of creating duplicates. Use `/christmas npc remove` to remove Grinch NPCs in currently loaded chunks; the command never force-loads chunks.
 
 The GUI contains:
 - Hledání vánočních dárků: starts the global gift hunt, shows its configuration and whether the Aurora reward is unlocked.

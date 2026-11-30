@@ -1,11 +1,16 @@
 package cz.vanocni.features;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Color;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.ZombieVillager;
 import org.bukkit.event.EventHandler;
@@ -13,6 +18,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
@@ -21,8 +27,25 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.logging.Level;
+
+/**
+ * Owns the Christmas Grinch NPC lifecycle and its clickable menu interaction.
+ *
+ * MythicMobs is an optional integration and is loaded reflectively so the core
+ * plugin does not require MythicMobs at compile time. Both Mythic and native
+ * entities receive the same persistent marker and use the same menu listener.
+ */
 public final class GrinchNpcManager implements Listener {
+    private static final String MYTHIC_MOB_CLASS = "io.lumine.mythic.bukkit.MythicBukkit";
+    private static final String MYTHIC_API_HELPER_CLASS = "io.lumine.mythic.bukkit.BukkitAPIHelper";
+    private static final String MYTHIC_MOB_ID = "ChristmasGrinch";
+    private static final String DISPLAY_NAME = "§2§lGRINCH §8• §fVánoční průvodce";
+
     private final ChristmasFeaturesPlugin plugin;
 
     public GrinchNpcManager(ChristmasFeaturesPlugin plugin) {
@@ -30,58 +53,203 @@ public final class GrinchNpcManager implements Listener {
     }
 
     /**
-     * Uses the imported Blockbench model if both optional model plugins are enabled.
-     * Otherwise it creates a persistent, clickable in-plugin Grinch NPC.
+     * Moves the existing Grinch if one is already loaded. Otherwise it attempts
+     * the real MythicMobs API and falls back to the built-in NPC on any safe failure.
      */
     public void spawn(Player player) {
-        boolean modelPluginsAvailable =
-                Bukkit.getPluginManager().isPluginEnabled("MythicMobs")
-                        && Bukkit.getPluginManager().isPluginEnabled("ModelEngine");
-        if (modelPluginsAvailable) {
-            boolean dispatched = Bukkit.dispatchCommand(player, "mm m spawn ChristmasGrinch");
-            if (dispatched) {
-                player.sendMessage("§aPříkaz pro 3D Grinche byl předán MythicMobs.");
-                player.sendMessage("§7Model musí být importovaný podle docs/CHRISTMAS_MOBS_INTEGRATION.md.");
+        if (player == null || !player.isOnline()) return;
+
+        Entity existing = findAndDeduplicateExisting();
+        if (existing != null) {
+            if (!existing.teleport(player.getLocation())) {
+                player.sendMessage("§cGrinche se nepodařilo přesunout na nové místo.");
                 return;
             }
+            applyNpcProtection(existing);
+            playSpawnFeedback(existing.getLocation());
+            player.sendMessage("§aExistující Grinch byl přesunut na tvou pozici.");
+            player.sendMessage("§7Pravým kliknutím otevřeš jeho vánoční menu.");
+            return;
         }
-        spawnNative(player);
+
+        Entity grinch = spawnMythic(player.getLocation());
+        boolean modelled = grinch != null;
+        if (grinch == null) {
+            grinch = spawnNative(player.getLocation());
+        }
+
+        if (grinch == null) {
+            player.sendMessage("§cGrinche se nepodařilo vytvořit. Zkontroluj konzoli serveru.");
+            return;
+        }
+
+        markAsGrinch(grinch);
+        applyNpcProtection(grinch);
+        playSpawnFeedback(grinch.getLocation());
+
+        if (modelled) {
+            boolean modelEngine = Bukkit.getPluginManager().isPluginEnabled("ModelEngine");
+            player.sendMessage(modelEngine
+                    ? "§a3D Grinch byl vytvořen přes MythicMobs + ModelEngine."
+                    : "§aGrinch byl vytvořen přes MythicMobs. ModelEngine není aktivní.");
+        } else {
+            player.sendMessage("§aGrinch byl vytvořen v nativním režimu ChristmasFeatures.");
+        }
+        player.sendMessage("§7Pravým kliknutím otevřeš jeho vánoční menu.");
     }
 
-    private void spawnNative(Player player) {
-        ZombieVillager grinch = player.getWorld().spawn(player.getLocation(), ZombieVillager.class);
-        grinch.setAdult();
-        grinch.setAI(false);
-        grinch.setSilent(true);
-        grinch.setInvulnerable(true);
-        grinch.setPersistent(true);
-        grinch.setRemoveWhenFarAway(false);
-        grinch.setCanPickupItems(false);
-        grinch.setCollidable(false);
-        grinch.setCustomName("§2§lGRINCH §8• §fVánoční průvodce");
-        grinch.setCustomNameVisible(true);
-        grinch.getPersistentDataContainer().set(plugin.grinchNpcToken(), PersistentDataType.BYTE, (byte) 1);
-
-        EntityEquipment equipment = grinch.getEquipment();
-        if (equipment != null) {
-            equipment.setHelmet(leather(Material.LEATHER_HELMET, Color.fromRGB(28, 92, 38), "§2Grinchova kapuce"));
-            equipment.setChestplate(leather(Material.LEATHER_CHESTPLATE, Color.fromRGB(37, 132, 52), "§aGrinchův kabátek"));
-            equipment.setLeggings(leather(Material.LEATHER_LEGGINGS, Color.fromRGB(24, 78, 35), "§2Zelené kalhoty"));
-            equipment.setBoots(leather(Material.LEATHER_BOOTS, Color.fromRGB(91, 48, 34), "§6Kožené boty"));
-            equipment.setItemInMainHand(named(Material.CHEST, "§cGrinchův dárek"));
-            equipment.setHelmetDropChance(0.0f);
-            equipment.setChestplateDropChance(0.0f);
-            equipment.setLeggingsDropChance(0.0f);
-            equipment.setBootsDropChance(0.0f);
-            equipment.setItemInMainHandDropChance(0.0f);
+    /**
+     * Removes all currently loaded Christmas Grinch entities. Unloaded chunks are
+     * intentionally not force-loaded just to locate a persistent NPC.
+     *
+     * @return the number of removed entities
+     */
+    public int removeAll() {
+        int removed = 0;
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                for (Entity entity : chunk.getEntities()) {
+                    if (!isGrinch(entity)) continue;
+                    entity.remove();
+                    removed++;
+                }
+            }
         }
+        return removed;
+    }
 
-        grinch.getWorld().spawnParticle(Particle.SNOWFLAKE,
-                grinch.getLocation().add(0, 1.0, 0), 24, 0.45, 0.65, 0.45, 0.02);
-        grinch.getWorld().playSound(grinch.getLocation(), Sound.ENTITY_EVOKER_PREPARE_SUMMON, 0.55f, 1.5f);
-        player.sendMessage("§aGrinch byl umístěn přesně na tvou pozici.");
-        player.sendMessage("§7Pravým kliknutím otevřeš jeho vánoční menu.");
-        player.sendMessage("§8Pro importovaný 3D model zapni ModelEngine + MythicMobs a nahraj modelový balíček.");
+    private Entity findAndDeduplicateExisting() {
+        Entity retained = null;
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                for (Entity entity : chunk.getEntities()) {
+                    if (!isGrinch(entity)) continue;
+                    if (retained == null) {
+                        retained = entity;
+                    } else {
+                        entity.remove();
+                        plugin.getLogger().warning("Byl odstraněn duplicitní Grinch NPC ("
+                                + entity.getUniqueId() + ").");
+                    }
+                }
+            }
+        }
+        return retained;
+    }
+
+    /**
+     * Uses MythicMobs' supported BukkitAPIHelper rather than dispatching a text
+     * command as the player. The returned Bukkit entity is tagged by this plugin,
+     * so its interaction opens the same GUI as the native fallback.
+     */
+    private Entity spawnMythic(Location location) {
+        Plugin mythicPlugin = Bukkit.getPluginManager().getPlugin("MythicMobs");
+        if (mythicPlugin == null || !mythicPlugin.isEnabled()) return null;
+
+        try {
+            ClassLoader loader = mythicPlugin.getClass().getClassLoader();
+            Class<?> mythicClass = Class.forName(MYTHIC_MOB_CLASS, true, loader);
+            Object mythicInstance = mythicClass.getMethod("inst").invoke(null);
+            if (mythicInstance == null) {
+                plugin.getLogger().warning("MythicMobs API není inicializované; používám nativního Grinche.");
+                return null;
+            }
+
+            Object apiHelper = mythicClass.getMethod("getAPIHelper").invoke(mythicInstance);
+            if (apiHelper == null) {
+                plugin.getLogger().warning("MythicMobs BukkitAPIHelper není dostupný; používám nativního Grinche.");
+                return null;
+            }
+
+            Class<?> helperClass = Class.forName(MYTHIC_API_HELPER_CLASS, true, loader);
+            Method spawnMethod = helperClass.getMethod(
+                    "spawnMythicMob", String.class, Location.class);
+            Object result = spawnMethod.invoke(apiHelper, MYTHIC_MOB_ID, location.clone());
+            if (result instanceof Entity entity && entity.isValid()) {
+                return entity;
+            }
+
+            plugin.getLogger().warning("MythicMobs nevrátilo entitu '" + MYTHIC_MOB_ID
+                    + "'. Ověř, že je mob definovaný a načtený. Používám nativního Grinche.");
+        } catch (InvocationTargetException exception) {
+            Throwable cause = exception.getCause() == null ? exception : exception.getCause();
+            plugin.getLogger().log(Level.WARNING,
+                    "MythicMobs nedokázalo vytvořit '" + MYTHIC_MOB_ID
+                            + "'. Používám nativního Grinche.", cause);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            plugin.getLogger().log(Level.WARNING,
+                    "MythicMobs API není kompatibilní nebo není dostupné. Používám nativního Grinche.",
+                    exception);
+        }
+        return null;
+    }
+
+    private Entity spawnNative(Location location) {
+        try {
+            ZombieVillager grinch = location.getWorld().spawn(location, ZombieVillager.class);
+            grinch.setAdult();
+            grinch.setAI(false);
+            grinch.setSilent(true);
+            grinch.setInvulnerable(true);
+            grinch.setPersistent(true);
+            grinch.setRemoveWhenFarAway(false);
+            grinch.setCanPickupItems(false);
+            grinch.setCollidable(false);
+            grinch.setCustomName(DISPLAY_NAME);
+            grinch.setCustomNameVisible(true);
+
+            EntityEquipment equipment = grinch.getEquipment();
+            if (equipment != null) {
+                // Keep the face visible; a full helmet hid the most recognizable part
+                // of the fallback Grinch's green zombie-villager appearance.
+                equipment.setHelmet(null);
+                equipment.setChestplate(leather(Material.LEATHER_CHESTPLATE,
+                        Color.fromRGB(36, 132, 52), "§aGrinchův kabátek"));
+                equipment.setLeggings(leather(Material.LEATHER_LEGGINGS,
+                        Color.fromRGB(25, 82, 38), "§2Zelené kalhoty"));
+                equipment.setBoots(leather(Material.LEATHER_BOOTS,
+                        Color.fromRGB(92, 48, 34), "§6Kožené boty"));
+                equipment.setItemInMainHand(named(Material.RED_SHULKER_BOX, "§cGrinchův dárek"));
+                equipment.setChestplateDropChance(0.0f);
+                equipment.setLeggingsDropChance(0.0f);
+                equipment.setBootsDropChance(0.0f);
+                equipment.setItemInMainHandDropChance(0.0f);
+            }
+
+            markAsGrinch(grinch);
+            return grinch;
+        } catch (RuntimeException exception) {
+            plugin.getLogger().log(Level.SEVERE, "Nativního Grinche se nepodařilo vytvořit.", exception);
+            return null;
+        }
+    }
+
+    private void markAsGrinch(Entity entity) {
+        entity.getPersistentDataContainer().set(
+                plugin.grinchNpcToken(), PersistentDataType.BYTE, (byte) 1);
+    }
+
+    private void applyNpcProtection(Entity entity) {
+        entity.setInvulnerable(true);
+        if (entity instanceof Mob mob) {
+            mob.setAI(false);
+            mob.setPersistent(true);
+            mob.setRemoveWhenFarAway(false);
+            mob.setCanPickupItems(false);
+        }
+        if (entity instanceof LivingEntity living) {
+            living.setCollidable(false);
+        }
+    }
+
+    private void playSpawnFeedback(Location location) {
+        World world = location.getWorld();
+        if (world == null) return;
+        world.spawnParticle(Particle.SNOWFLAKE,
+                location.clone().add(0, 1.0, 0), 16, 0.32, 0.45, 0.32, 0.008);
+        world.spawnParticle(Particle.END_ROD, location.clone().add(0, 1.15, 0), 3,
+                0.18, 0.20, 0.18, 0.002);
+        world.playSound(location, Sound.ENTITY_EVOKER_PREPARE_SUMMON, 0.45f, 1.45f);
     }
 
     private ItemStack leather(Material material, Color color, String name) {
@@ -102,31 +270,41 @@ public final class GrinchNpcManager implements Listener {
         return stack;
     }
 
-    private boolean isNativeGrinch(Entity entity) {
-        return entity.getPersistentDataContainer().has(plugin.grinchNpcToken(), PersistentDataType.BYTE);
+    private boolean isGrinch(Entity entity) {
+        return entity != null && entity.getPersistentDataContainer()
+                .has(plugin.grinchNpcToken(), PersistentDataType.BYTE);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
-        if (!isNativeGrinch(event.getRightClicked())) return;
-        // Cancel both hands so off-hand golden-apple use cannot cure the Grinch.
-        // Only the main hand opens the menu, preventing duplicate GUI opens.
+        Entity clicked = event.getRightClicked();
+        if (!isGrinch(clicked)) return;
+
+        // Cancel both hands to prevent off-hand items, especially golden apples,
+        // from being used on the native zombie-villager fallback.
         event.setCancelled(true);
         if (event.getHand() != EquipmentSlot.HAND) return;
+
         Player player = event.getPlayer();
-        player.getWorld().playSound(event.getRightClicked().getLocation(), Sound.BLOCK_CHEST_OPEN, 0.6f, 1.25f);
-        player.getWorld().spawnParticle(Particle.SNOWFLAKE,
-                event.getRightClicked().getLocation().add(0, 1.5, 0), 8, 0.25, 0.25, 0.25, 0.01);
+        World world = clicked.getWorld();
+        world.playSound(clicked.getLocation(), Sound.BLOCK_CHEST_OPEN, 0.55f, 1.25f);
+        world.spawnParticle(Particle.SNOWFLAKE,
+                clicked.getLocation().add(0, 1.45, 0), 6, 0.18, 0.20, 0.18, 0.004);
         plugin.grinchMenu().open(player);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDamage(EntityDamageEvent event) {
-        if (isNativeGrinch(event.getEntity())) event.setCancelled(true);
+        if (isGrinch(event.getEntity())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onCombust(EntityCombustEvent event) {
+        if (isGrinch(event.getEntity())) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onCombust(EntityCombustEvent event) {
-        if (isNativeGrinch(event.getEntity())) event.setCancelled(true);
+    public void onTarget(EntityTargetEvent event) {
+        if (isGrinch(event.getEntity())) event.setCancelled(true);
     }
 }

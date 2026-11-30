@@ -195,12 +195,19 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleNpc(CommandSender sender, String[] args) {
+        if (args.length >= 2 && args[1].equalsIgnoreCase("remove")) {
+            int removed = plugin.grinchNpc().removeAll();
+            sender.sendMessage(removed == 0
+                    ? "§7V načtených světech nebyl nalezen žádný Grinch."
+                    : "§aBylo odstraněno Grinch NPC: §f" + removed + "§a.");
+            return;
+        }
         if (args.length < 2 || !args[1].equalsIgnoreCase("spawn")) {
-            sender.sendMessage("§ePoužití: /christmas npc spawn");
+            sender.sendMessage("§ePoužití: /christmas npc spawn nebo /christmas npc remove");
             return;
         }
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("§cTento příkaz musíš spustit přímo ve hře.");
+            sender.sendMessage("§cPříkaz /christmas npc spawn musíš spustit přímo ve hře.");
             return;
         }
         plugin.grinchNpc().spawn(player);
@@ -215,7 +222,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§f/christmas status §7— zobrazí stav hlavních systémů");
         sender.sendMessage("§f/christmas trail give <hráč> <effect-id> §7— odemkne TrailStudio kosmetiku");
         sender.sendMessage("§f/christmas grinch open [hráč] §7— otevře Grinchovo menu");
-        sender.sendMessage("§f/christmas npc spawn §7— umístí Grinche na tvou pozici");
+        sender.sendMessage("§f/christmas npc spawn §7— vytvoří nebo přesune Grinche");
+        sender.sendMessage("§f/christmas npc remove §7— odstraní načtené Grinch NPC");
         sender.sendMessage("§f/christmas winter apply §7— znovu aplikuje zimu na načtené chunky");
         sender.sendMessage("§f/christmas reload §7— načte konfiguraci");
     }
@@ -234,7 +242,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 case "cosmetics" -> Bukkit.getOnlinePlayers().stream().map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
                 case "grinch" -> filter(List.of("open"), args[1]);
-                case "npc" -> filter(List.of("spawn"), args[1]);
+                case "npc" -> filter(List.of("spawn", "remove"), args[1]);
                 case "winter" -> filter(List.of("apply"), args[1]);
                 default -> suggestions;
             };

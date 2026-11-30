@@ -1,4 +1,4 @@
-# ChristmasFeatures 1.5.4 — Paper/Purpur 26.2
+# ChristmasFeatures 1.5.5 — Paper/Purpur 26.2
 
 Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 
@@ -6,12 +6,12 @@ Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 
 - **Hledání dárků:** 10 ukrytých dárků na 10 minut v kruhové oblasti. Dárky mají bezpečný prostor nad sebou a drží nastavený odstup, takže neleží v jedné hromadě. Předměty jemně jiskří a při sebrání se spustí částicový efekt i osobní ukazatel postupu. Výhra dává 10 diamantů a trvale odemyká TrailStudio efekt trail-aurora-braid (Polární stuha).
 - **Hledání ozdob:** samostatný soutěžní event s vlastní konfigurací a odměnou.
-- **Grinch NPC:** /christmas npc spawn umístí Grinche na aktuální pozici hráče. S importovanými modely ModelEngine + MythicMobs použije 3D model; bez nich vytvoří persistentní vestavěné NPC, které pravým kliknutím otevře vánoční GUI.
+- **Grinch NPC:** /christmas npc spawn vytvoří nebo přesune jednoho Grinche na aktuální pozici hráče. MythicMobs se používá přes oficiální Bukkit API, takže plugin ověří skutečně vrácenou entitu; pokud model chybí nebo spawn selže, vytvoří nativní NPC. Obě varianty mají stejnou ochranu a pravým kliknutím otevírají vánoční GUI. Příkaz /christmas npc remove odstraní všechna načtená Grinch NPC bez vynuceného načítání chunků.
 - **Grinchovo GUI:** obsahuje hledání dárků, ChatGames, kosmetické tagy a trail efekty. Hledání dárků i ChatGame lze spustit přímo z menu.
 - **ChatGames:** rozšířená sada více než 20 početních úloh, hádanek a Minecraft/vánočních otázek. Odpovědi se kontrolují bez ohledu na velikost písmen, českou diakritiku a běžnou interpunkci. Běžný hráč získá 3 smaragdy a 12 XP; VIP má navíc 2 smaragdy, 2 zlaté ingoty a zvláštní TrailStudio auru.
 - **BetterHud panel:** při použití kompatibilního BetterHud 2.x zobrazuje vánoční sezónu, event, skóre, čas a ChatGames. Při nedostupnosti nebo chybě API se bezpečně přepne na BossBar/scoreboard.
 - **PlaceholderAPI:** expanze `christmas` poskytuje `%christmas_tag%`, `%christmas_event_active%`, `%christmas_event_name%`, `%christmas_event_score%`, `%christmas_event_time%`, `%christmas_chatgame_active%`, `%christmas_chatgame_question%` a `%christmas_chatgame_time%`.
-- **Vánoční kosmetika:** 7 běžných a 9 VIP propracovaných částicových trailů, chat tagy, čepice a koruny. Pravým kliknutím v menu si lze zobrazit dočasný náhled bez vybavení. Nové traily zahrnují Polární lišku, Srdce z křišťálu, Sněžítko, Aurorového serafa, Astrálního strážce a Ledového leviatana.
+- **Vánoční kosmetika:** 7 běžných a 9 VIP propracovaných částicových trailů s novým samostatným rendererem. VIP efekty používají jemné vrstvené barvy a kompaktní křídla či orbitální obrazce za hráčem, aby zůstával čistý výhled. Součástí jsou chat tagy, čepice a koruny. Pravým kliknutím v menu si lze zobrazit dočasný náhled bez vybavení. Nové traily zahrnují Polární lišku, Srdce z křišťálu, Sněžítko, Aurorového serafa, Astrálního strážce a Ledového leviatana.
 - **TrailStudio kosmetika:** vítězové eventů a ChatGames mohou trvale odemykat částicové efekty.
 - **Zimní svět:** při načítání chunků převádí běžné 3D biomy na SNOWY_PLAINS, ale zachovává horské a větrné horské biomy uvedené v `winter.preserve-biomes`. Každý chunk si ukládá podpis cílového biomu, identity světa a výjimek, takže běžný `/christmas reload` nepřepisuje beze změny již hotové chunky; přidání světa nespouští převod v ostatních světech. Práce je omezena na maximálně 4 chunky za tick. Udržuje sněžení, brání tání sněhu/ledu a přidává decentní venkovní ledové třpytky kolem hráčů. Efekt je omezený počtem částic a nevykresluje se pod střechou, v jeskyních ani ve spectator režimu. Pokud biomy a počasí spravuje ChristmasSeason, třpytky z ChristmasFeatures zůstávají aktivní. Terén ani stavby se znovu negenerují.
 - **Resource pack:** vlastní item modely/textury vánočního dárku a ozdoby.
@@ -30,7 +30,7 @@ Samostatný vánoční plugin pro Paper/Purpur 26.2. Projekt cílí na Javu 25.
 mvn clean verify
 ~~~
 
-Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestaví plugin proti Paper API 26.2, spustí 38 Java testů a Python kontroly, ověří resource pack a item modely, vytvoří artefakty a v navazujícím jobu spustí čistý Paper 26.2 server s pluginem. Smoke test ověřuje, že server doběhne do stavu `Done` a ChristmasFeatures se úspěšně povolí i bez volitelných pluginů.
+Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestaví plugin proti Paper API 26.2, spustí Java testy a Python kontroly, ověří resource pack a item modely, vytvoří artefakty a v navazujícím jobu spustí čistý Paper 26.2 server s pluginem. Smoke test ověřuje, že server doběhne do stavu `Done` a ChristmasFeatures se úspěšně povolí i bez volitelných pluginů.
 
 ## Instalace
 
@@ -53,7 +53,8 @@ Výsledný plugin bude target/ChristmasFeatures-26.2.jar. GitHub Actions sestav�
 | /christmas status | Zobrazí stav hlavních systémů a počet úkolů |
 | /christmas trail give <hráč> <effect-id> | Trvale odemkne TrailStudio efekt |
 | /christmas grinch open [hráč] | Otevře Grinchovo menu |
-| /christmas npc spawn | Umístí Grinche na aktuální pozici hráče |
+| /christmas npc spawn | Vytvoří nebo přesune Grinche na aktuální pozici hráče |
+| /christmas npc remove | Odstraní načtená Grinch NPC |
 | /christmas winter apply | Znovu aplikuje zimu na načtené chunky |
 | /christmas reload | Znovu načte konfiguraci |
 
