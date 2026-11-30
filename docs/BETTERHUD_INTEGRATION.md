@@ -40,7 +40,7 @@ If BetterHud's YAML is invalid, or the backup cannot be created, ChristmasFeatur
 6. ChristmasFeatures registers its custom placeholders before reloading BetterHud, so the HUD parser can resolve them while loading the files.
 7. Rejoin and accept BetterHud's resource pack. The HUD is server-side, but its display still depends on the generated BetterHud resource pack being accepted by each client.
 
-ChristmasFeatures 1.5.4 compiles against BetterHud Bukkit API 2.0.0. The BetterHud 1.14.x line targets the older 1.21.x generation and must not be assumed compatible with Paper 26.2. Use a BetterHud 2.x build that explicitly lists 26.2 support (the verified 2.1.0-SNAPSHOT-448 does). The bridge is optional: if its API, configuration migration or reload fails, ChristmasFeatures disables the integration and switches to `hud.fallback-mode` (BOSSBAR by default).
+ChristmasFeatures 1.5.5 compiles against BetterHud Bukkit API 2.0.0. The BetterHud 1.14.x line targets the older 1.21.x generation and must not be assumed compatible with Paper 26.2. Use a BetterHud 2.x build that explicitly lists 26.2 support (the verified 2.1.0-SNAPSHOT-448 does). The bridge is optional: if its API, configuration migration or reload fails, ChristmasFeatures disables the integration and switches to `hud.fallback-mode` (BOSSBAR by default).
 
 ## Configuration
 
