@@ -239,8 +239,8 @@ public final class HolidayEventManager implements Listener {
         visualTask = Bukkit.getScheduler().runTaskTimer(plugin, this::animateEventItems, 5L, 10L);
 
         String label = displayName(type);
-        Bukkit.broadcastMessage("§b§l✦ VÁNOČNÍ EVENT ✦ §f" + label + " právě začíná!");
-        Bukkit.broadcastMessage("§7Najdi a seber co nejvíce předmětů. První hráč s §e" + target
+        RewardCommands.broadcast(plugin, "§b§l✦ VÁNOČNÍ EVENT ✦ §f" + label + " právě začíná!");
+        RewardCommands.broadcast(plugin, "§7Najdi a seber co nejvíce předmětů. První hráč s §e" + target
                 + "§7 kusy vyhrává. Zbývá §b" + TimeFormat.mmss(duration) + "§7.");
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendTitle("§b❄ " + label, "§fHledej předměty po okolí!", 10, 50, 10);
@@ -442,7 +442,7 @@ public final class HolidayEventManager implements Listener {
         player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.65f, 1.5f);
         player.sendActionBar(RewardCommands.component("§b✦ " + displayName(active.type()) + " §8| §f"
                 + score + "/" + active.targetScore() + " §8| §7Zbývá předmětů: §f" + eventItems.size()));
-        Bukkit.broadcastMessage("§b[ Vánoční event ] §f" + player.getName() + " §7našel předmět! (§e" + score
+        RewardCommands.broadcast(plugin, "§b[ Vánoční event ] §f" + player.getName() + " §7našel předmět! (§e" + score
                 + "§7/" + active.targetScore() + "§7) • Zbývá: §b" + eventItems.size());
 
         if (score >= active.targetScore()) {
@@ -501,8 +501,8 @@ public final class HolidayEventManager implements Listener {
         firstScoreOrder.clear();
         nextScoreOrder = 0L;
         active = null;
-        if (announce && message != null) Bukkit.broadcastMessage("§b§l✦ VÁNOČNÍ EVENT ✦ §f" + message);
-        else if (message != null && !message.isBlank()) Bukkit.broadcastMessage("§7" + message);
+        if (announce && message != null) RewardCommands.broadcast(plugin, "§b§l✦ VÁNOČNÍ EVENT ✦ §f" + message);
+        else if (message != null && !message.isBlank()) RewardCommands.broadcast(plugin, "§7" + message);
     }
 
     public boolean isActive() {
