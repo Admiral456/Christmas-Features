@@ -1,4 +1,4 @@
-# ChristmasFeatures 1.5.2 — Paper/Purpur 1.21.10
+# ChristmasFeatures 1.5.3 — Paper/Purpur 1.21.10
 
 Samostatný vánoční plugin pro Paper/Purpur 1.21.10. Projekt cílí na Javu 21.
 
@@ -69,7 +69,7 @@ Správcovské příkazy vyžadují christmas.admin (defaultně OP). Grinchovo me
 
 - Při migraci konfigurace plugin doplňuje pouze chybějící položky. Existující hodnoty se nepřepisují ani tehdy, když se rovnají dřívějším výchozím hodnotám. Záměrně prázdné příkazy a prázdný seznam ChatGames úkolů zůstávají prázdné; do neprázdného seznamu se pouze přidají nové dosud chybějící otázky.
 - Hledání dárků se centruje na světový spawn, pokud není nastaveno events.gifts.center.x/y/z. Automatické intervaly eventů a ChatGames jsou omezené na 1 minutu až 7 dní; délka eventu nejvýše na 24 hodin a ChatGame na 1 hodinu. Extrémní hodnoty v YAML proto nemohou přetéct při výpočtu scheduler ticků.
-- Hledání dárků se nespustí, pokud plugin bezpečně nerozmístí všech 10 samostatných předmětů. Minimální odstup mezi dárky a ozdobami lze upravit pomocí `events.gifts.min-distance-between-items` a `events.ornaments.min-distance-between-items`. Zimní třpytky lze vypnout přes `winter.ambience.enabled: false`.
+- Eventy umisťují předměty pouze do již načtených chunků; při hledání bezpečných míst se negeneruje ani nenačítá nový terén, aby zahájení eventu nezpůsobilo náhlé špičky zatížení. Pokud je kolem středu málo načtených chunků, nejprve oblast navštiv a poté event spusť znovu. Hledání dárků se nespustí, pokud plugin bezpečně nerozmístí všech 10 samostatných předmětů. Minimální odstup mezi dárky a ozdobami lze upravit pomocí `events.gifts.min-distance-between-items` a `events.ornaments.min-distance-between-items`. Zimní třpytky lze vypnout přes `winter.ambience.enabled: false`.
 - Starší sekce konfigurace `bosses.frost_emperor`, `bosses.winter_boss`, `bosses.illusioner` a `chest` aktuální verze nepoužívá, ale při startu je nemaže. Plugin pouze vypíše upozornění; případné ruční odstranění proveď až po záloze a kontrole obsahu.
 - Pokud je hlavní `config.yml` neplatný YAML, plugin před jakoukoliv migrací vytvoří kopii s příponou `.corrupt-....bak` a bezpečně se vypne. Poškozené soubory `cosmetics.yml` a `trail-unlocks.yml` se také zálohují a zápis do nich se zablokuje. Původní soubory se automaticky neopravují ani nepřepisují; po ruční opravě a kontrole zálohy server restartuj. Při `/christmas reload` se `config.yml` kontroluje ještě před načtením; při chybě se reload zruší a aktuální konfigurace zůstane aktivní v paměti. Po opravě YAML lze příkaz bezpečně zopakovat bez restartu.
 - Pokud je nainstalován ChristmasSeason, přebírá správu zimních biomů a počasí, aby se systémy nepřepisovaly.
