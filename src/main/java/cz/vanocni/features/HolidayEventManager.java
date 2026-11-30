@@ -321,38 +321,11 @@ public final class HolidayEventManager implements Listener {
         }
 
         Collections.shuffle(candidates, random);
-        double configuredSpacing = Math.max(0.0, minDistance);
-        double[] spacingAttempts = {
-                configuredSpacing,
-                Math.max(4.0, configuredSpacing * 0.75),
-                Math.max(2.0, configuredSpacing * 0.5),
-                0.0
-        };
-        for (double spacing : spacingAttempts) {
-            List<Location> selected = selectSpacedLocations(candidates, desiredCount, spacing);
-            if (selected.size() >= desiredCount || spacing == 0.0) return selected;
-        }
-        return List.of();
-    }
-
-    private List<Location> selectSpacedLocations(List<Location> candidates, int desiredCount,
-                                                 double minDistance) {
-        List<Location> selected = new ArrayList<>();
-        double minimumSquared = minDistance * minDistance;
-        for (Location candidate : candidates) {
-            boolean crowded = false;
-            for (Location existing : selected) {
-                double dx = existing.getX() - candidate.getX();
-                double dz = existing.getZ() - candidate.getZ();
-                if (dx * dx + dz * dz < minimumSquared) {
-                    crowded = true;
-                    break;
-                }
-            }
-            if (!crowded) selected.add(candidate);
-            if (selected.size() >= desiredCount) break;
-        }
-        return selected;
+        List<GiftLocationSelector.Candidate> coordinates = candidates.stream()
+                .map(location -> new GiftLocationSelector.Candidate(location.getBlockX(), location.getBlockZ()))
+                .toList();
+        List<Integer> selectedIndices = GiftLocationSelector.selectIndices(coordinates, desiredCount, minDistance);
+        return selectedIndices.stream().map(candidates::get).toList();
     }
 
     private void animateEventItems() {
