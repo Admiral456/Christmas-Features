@@ -59,7 +59,8 @@ grinch:
     tags-command: "christmas cosmetics %player% tag"
     quests-command: ""
     gift-start-cooldown-seconds: 1800
-    chatgame-start-cooldown-seconds: 900
+    chatgame-start-cooldown-seconds: 1200
+    trails-command: "dm open christmas_trails %player%"
 ~~~
 
 ## Yeti – mountains
