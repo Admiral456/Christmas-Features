@@ -33,15 +33,13 @@ class BetterHudConfigMigrationTest {
 
     @Test
     void safelyRequotesEscapedControlCharactersAndSpecialCharacters() throws Exception {
-        String source = "default-hud: [\\"line\\\\nfeed\\", \\"tab\\\\tentry\\", "
-                + "\\"quote\\\\\\"value\\", \\"slash\\\\\\\\value\\"]\\n";
+        String source = "default-hud: [\"line\\nfeed\", \"tab\\tentry\", "
+                + "\"quote\\\"value\", \"slash\\\\value\"]\n";
 
         String migrated = BetterHudConfigMigration.migrateDefaultHud(source);
 
-        assertEquals(List.of("line\\nfeed".replace("\\n", "\n"),
-                        "tab\\tentry".replace("\\t", "\t"),
-                        "quote\\"value", "slash\\\\value",
-                        BetterHudConfigMigration.HUD_ID), parseHudList(migrated));
+        assertEquals(List.of("line\nfeed", "tab\tentry", "quote\"value", "slash\\value",
+                BetterHudConfigMigration.HUD_ID), parseHudList(migrated));
         assertValidYaml(migrated);
     }
 
