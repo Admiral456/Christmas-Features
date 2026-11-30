@@ -1,6 +1,5 @@
 package cz.vanocni.features;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
@@ -41,23 +40,53 @@ public final class ActivityHud implements Listener {
     }
 
     public void start() {
+        refresh();
+    }
+
+    /**
+     * Rebuild the selected HUD after a config reload without leaving an old
+     * BossBar or scoreboard session attached to players.
+     */
+    public void refresh() {
+        if (updateTask != null) {
+            updateTask.cancel();
+            updateTask = null;
+        }
+        restoreAll();
+        wasActive = false;
+
         String requestedMode = plugin.getConfig().getString("hud.mode", "SIDEBAR");
-        if ("BETTERHUD".equalsIgnoreCase(requestedMode)) {
+        requestedMode = requestedMode == null ? "SIDEBAR" : requestedMode.trim().toUpperCase(java.util.Locale.ROOT);
+
+        if ("BETTERHUD".equals(requestedMode)) {
             if (plugin.betterHud() != null && plugin.betterHud().isAvailable()) {
                 displayMode = "BETTERHUD";
                 plugin.getLogger().info("Vánoční event HUD vykresluje BetterHud.");
                 return;
             }
-            displayMode = plugin.getConfig().getString("hud.fallback-mode", "SIDEBAR");
+            displayMode = normalizedFallbackMode();
             plugin.getLogger().warning("BetterHud není dostupný; použit náhradní HUD režim: " + displayMode);
-        } else {
+        } else if ("SIDEBAR".equals(requestedMode) || "BOSSBAR".equals(requestedMode)) {
             displayMode = requestedMode;
+        } else {
+            displayMode = "BOSSBAR";
+            plugin.getLogger().warning("Neznámý hud.mode '" + requestedMode + "'; používám BOSSBAR.");
         }
 
-        if ("SIDEBAR".equalsIgnoreCase(displayMode)) {
+        if ("SIDEBAR".equals(displayMode)) {
             plugin.getLogger().warning("HUD používá postranní scoreboard. Pokud ho už zobrazuje jiný plugin, nastav hud.fallback-mode: BOSSBAR.");
         }
         updateTask = Bukkit.getScheduler().runTaskTimer(plugin, this::update, 1L, 20L);
+        update();
+    }
+
+    private String normalizedFallbackMode() {
+        String configured = plugin.getConfig().getString("hud.fallback-mode", "BOSSBAR");
+        if (configured == null) return "BOSSBAR";
+        String normalized = configured.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("SIDEBAR".equals(normalized) || "BOSSBAR".equals(normalized)) return normalized;
+        plugin.getLogger().warning("Neznámý hud.fallback-mode '" + configured + "'; používám BOSSBAR.");
+        return "BOSSBAR";
     }
 
     @EventHandler
@@ -159,7 +188,11 @@ public final class ActivityHud implements Listener {
     private void restoreAll() {
         for (Map.Entry<UUID, ScoreboardSession> entry : sessions.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
-            if (player != null) player.setScoreboard(entry.getValue().previous());
+            if (player != null && player.getScoreboard() == entry.getValue().board()) {
+                // Do not overwrite a scoreboard another plugin deliberately installed
+                // while the Christmas sidebar was active.
+                player.setScoreboard(entry.getValue().previous());
+            }
         }
         sessions.clear();
         bossBar.removeAll();
@@ -167,7 +200,10 @@ public final class ActivityHud implements Listener {
     }
 
     public void shutdown() {
-        if (updateTask != null) updateTask.cancel();
+        if (updateTask != null) {
+            updateTask.cancel();
+            updateTask = null;
+        }
         restoreAll();
     }
 
