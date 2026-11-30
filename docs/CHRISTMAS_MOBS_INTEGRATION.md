@@ -45,7 +45,7 @@ For a separate MythicMobs NPC that should open the trail menu directly, add this
 
 ~~~yaml
 Skills:
-  - command{c="christmas trail open";asTarget=true} @trigger ~onInteract
+  - command{c="vanoce stopa otevrit";asTarget=true} @trigger ~onInteract
 ~~~
 
 This runs the public `/vanoce stopa otevrit` command as the player who interacted with the NPC. ChristmasFeatures opens the DeluxeMenus menu through the console (and falls back to its built-in selector if needed); no OP grant or `deluxemenus.open.others` permission is needed. Install and register the menu first using [the DeluxeMenus guide](../integrations/DeluxeMenus/README.md). Grant players `deluxemenus.guimenu.christmas_trails`; VIP effects additionally require `christmas.cosmetics.vip`.
@@ -88,7 +88,7 @@ ChristmasFeatures can preserve the original mountain biome IDs while converting 
 
 ## Chunk conversion markers and performance
 
-ChristmasFeatures stores a versioned SHA-256 signature in each processed chunk's persistent data. It covers the target biome, the UUID of that chunk's world and the preserved biome list. The configured world list only controls which worlds are selected: changing it does not invalidate signatures in other worlds. During a reload, loaded chunks in newly unselected worlds have their markers cleared; chunks loaded later while unselected are cleared on load. This lets a world be selected again without needlessly reprocessing unchanged chunks. A normal `/christmas reload` queues only chunks whose own biome settings have changed; cosmetic, reward and ChatGames changes do not trigger another biome pass.
+ChristmasFeatures stores a versioned SHA-256 signature in each processed chunk's persistent data. It covers the target biome, the UUID of that chunk's world and the preserved biome list. The configured world list only controls which worlds are selected: changing it does not invalidate signatures in other worlds. During a reload, loaded chunks in newly unselected worlds have their markers cleared; chunks loaded later while unselected are cleared on load. This lets a world be selected again without needlessly reprocessing unchanged chunks. A normal `/vanoce obnovit` queues only chunks whose own biome settings have changed; cosmetic, reward and ChatGames changes do not trigger another biome pass.
 
 Old BYTE markers from previous plugin versions are treated as outdated once and converted to the new signature after a successful pass. When ChristmasSeason owns biome conversion, loaded and newly loaded configured chunks receive a separate external-owner marker. If the owner changes back to ChristmasFeatures, those chunks no longer appear up to date and are queued for conversion.
 
