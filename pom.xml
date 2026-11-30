@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cz.vanocni</groupId>
     <artifactId>christmas-features</artifactId>
-    <version>1.5.8</version>
-    <name>ChristmasFeatures</name>
-    <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 1.21.10.</description>
+    <version>1.5.9</version>
+    <name>Christmas Features</name>
+    <description>Christmas events, ChatGames, native cosmetics and global snowfall for Paper/Purpur 1.21.10.</description>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <paper.version>1.21.10-R0.1-SNAPSHOT</paper.version>
