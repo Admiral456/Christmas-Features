@@ -18,8 +18,10 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Right-side event panel, with a BossBar fallback for servers that already use a sidebar scoreboard. */
@@ -28,6 +30,7 @@ public final class ActivityHud implements Listener {
     private final HolidayEventManager events;
     private final ChatGameManager chatGames;
     private final Map<UUID, ScoreboardSession> sessions = new HashMap<>();
+    private final Set<UUID> scoreboardConflicts = new HashSet<>();
     private final BossBar bossBar = Bukkit.createBossBar("❄ Vánoční event", BarColor.BLUE, BarStyle.SEGMENTED_10);
     private BukkitTask updateTask;
     private boolean wasActive;
@@ -102,7 +105,9 @@ public final class ActivityHud implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        sessions.remove(event.getPlayer().getUniqueId());
+        UUID playerId = event.getPlayer().getUniqueId();
+        sessions.remove(playerId);
+        scoreboardConflicts.remove(playerId);
         bossBar.removePlayer(event.getPlayer());
     }
 
@@ -125,7 +130,18 @@ public final class ActivityHud implements Listener {
 
     private void updateSidebars() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            ScoreboardSession session = sessions.get(player.getUniqueId());
+            UUID playerId = player.getUniqueId();
+            if (scoreboardConflicts.contains(playerId)) continue;
+
+            ScoreboardSession session = sessions.get(playerId);
+            if (session != null && player.getScoreboard() != session.board()) {
+                // Relinquish this player's sidebar rather than fighting another plugin
+                // that has deliberately installed its own scoreboard.
+                sessions.remove(playerId);
+                scoreboardConflicts.add(playerId);
+                continue;
+            }
+
             if (session == null) {
                 ScoreboardManager manager = Bukkit.getScoreboardManager();
                 if (manager == null) continue;
@@ -135,7 +151,7 @@ public final class ActivityHud implements Listener {
                         RewardCommands.component("§b§l❄ VÁNOČNÍ UDÁLOSTI ❄"));
                 objective.setDisplaySlot(DisplaySlot.SIDEBAR);
                 session = new ScoreboardSession(previous, board, objective, new ArrayList<>());
-                sessions.put(player.getUniqueId(), session);
+                sessions.put(playerId, session);
                 player.setScoreboard(board);
             }
 
@@ -149,7 +165,6 @@ public final class ActivityHud implements Listener {
                 session.objective().getScore(unique).setScore(score--);
                 session.lines().add(unique);
             }
-            if (player.getScoreboard() != session.board()) player.setScoreboard(session.board());
         }
     }
 
@@ -199,6 +214,7 @@ public final class ActivityHud implements Listener {
             }
         }
         sessions.clear();
+        scoreboardConflicts.clear();
         bossBar.removeAll();
         bossBar.setVisible(false);
     }
