@@ -5,11 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cz.vanocni</groupId>
     <artifactId>christmas-features</artifactId>
-    <version>1.5.3</version>
+    <version>1.5.4</version>
     <name>ChristmasFeatures</name>
-    <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 1.21.10.</description>
+    <description>Christmas events, ChatGames, winter ambience and native cosmetics for Paper 26.2.</description>
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
+        <paper.version>26.2.build.129-stable</paper.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <repositories>
@@ -32,7 +33,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.10-R0.1-SNAPSHOT</version>
+            <version>${paper.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -49,14 +50,14 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>ChristmasFeatures-1.21.10</finalName>
+        <finalName>ChristmasFeatures-26.2</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>21</release>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
             <plugin>
