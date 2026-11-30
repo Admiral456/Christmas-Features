@@ -181,7 +181,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 getConfig(), "messages.prefix", "<#F2142B>Void &8•"
         );
         changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "messages.brand-gradient", "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bč&#F2142Be"
+                getConfig(), "messages.brand-gradient", "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be"
         );
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "cosmetics.trails.interval-ticks", 4
