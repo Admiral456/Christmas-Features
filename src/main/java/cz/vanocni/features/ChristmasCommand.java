@@ -159,7 +159,12 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 ? "§aChristmasSeason"
                 : plugin.getConfig().getBoolean("winter.enabled", true)
                     ? "§aChristmasFeatures" : "§cVypnuto";
-        String hudStatus = plugin.betterHud().isAvailable() ? "§aBetterHud" : "§eFallback";
+        String hudStatus = switch (plugin.hud().displayMode()) {
+            case "BETTERHUD" -> "§aBetterHud";
+            case "SIDEBAR" -> "§eScoreboard";
+            case "BOSSBAR" -> "§eBossBar";
+            default -> "§eFallback";
+        };
         String trailStatus = plugin.trailStudio().isAvailable() ? "§aTrailStudio" : "§7Není nainstalováno";
         boolean papi = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
 
