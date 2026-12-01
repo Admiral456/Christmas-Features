@@ -136,10 +136,10 @@ public final class GrinchNpcManager implements Listener {
         if (modelled) {
             boolean modelEngine = Bukkit.getPluginManager().isPluginEnabled("ModelEngine");
             RewardCommands.send(plugin, player, modelEngine
-                    ? "§a3D Grinch byl vytvořen přes MythicMobs + ModelEngine."
-                    : "§aGrinch byl vytvořen přes MythicMobs. ModelEngine není aktivní.");
+                    ? "§a3D Grinch s 3D modelem byl vytvořen pomocí MythicMobs a ModelEngine."
+                    : "§aGrinch byl vytvořen pomocí MythicMobs. ModelEngine není zapnutý.");
         } else {
-            RewardCommands.send(plugin, player, "§aGrinch byl vytvořen v nativním režimu ChristmasFeatures.");
+            RewardCommands.send(plugin, player, "§aGrinch byl vytvořen pomocí základního systému pluginu.");
         }
         RewardCommands.send(plugin, player, "§7Pravým kliknutím otevřeš jeho vánoční menu.");
     }
