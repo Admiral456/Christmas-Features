@@ -28,6 +28,17 @@ final class ConfigMigration {
     }
 
     /**
+     * Removes a setting that belongs to a feature which is no longer available.
+     */
+    static boolean removeIfPresent(ConfigurationSection config, String path) {
+        if (!config.isSet(path)) {
+            return false;
+        }
+        config.set(path, null);
+        return true;
+    }
+
+    /**
      * Replaces a known legacy default without overwriting administrator-customized values.
      */
     static boolean replaceIfEquals(
