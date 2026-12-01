@@ -8,11 +8,3 @@ christmas_features_hud:
       pixel:
         x: -8
         y: 0
-    2:
-      name: christmas_features_chatgame
-      gui:
-        x: 100
-        y: 43
-      pixel:
-        x: -8
-        y: 0
