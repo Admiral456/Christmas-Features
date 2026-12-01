@@ -28,7 +28,6 @@ import java.util.UUID;
 public final class ActivityHud implements Listener {
     private final ChristmasFeaturesPlugin plugin;
     private final HolidayEventManager events;
-    private final ChatGameManager chatGames;
     private final Map<UUID, ScoreboardSession> sessions = new HashMap<>();
     private final Set<UUID> scoreboardConflicts = new HashSet<>();
     private final BossBar bossBar = Bukkit.createBossBar("❄ Vánoční event", BarColor.BLUE, BarStyle.SEGMENTED_10);
@@ -36,10 +35,9 @@ public final class ActivityHud implements Listener {
     private boolean wasActive;
     private String displayMode = "SIDEBAR";
 
-    public ActivityHud(ChristmasFeaturesPlugin plugin, HolidayEventManager events, ChatGameManager chatGames) {
+    public ActivityHud(ChristmasFeaturesPlugin plugin, HolidayEventManager events) {
         this.plugin = plugin;
         this.events = events;
-        this.chatGames = chatGames;
     }
 
     public void start() {
@@ -113,7 +111,7 @@ public final class ActivityHud implements Listener {
 
     public void update() {
         if ("BETTERHUD".equalsIgnoreCase(displayMode)) return;
-        boolean active = events.isActive() || chatGames.isActive();
+        boolean active = events.isActive();
         if (!active) {
             if (wasActive) restoreAll();
             wasActive = false;
@@ -176,11 +174,6 @@ public final class ActivityHud implements Listener {
             lines.add("§7Nasbíráno: §f" + events.hudScore(player));
             lines.add("§7Zbývá: §b" + TimeFormat.mmss(events.remainingSeconds()));
         }
-        if (chatGames.isActive()) {
-            lines.add("§d✧ §fVánoční ChatGame");
-            lines.add("§7Úkol: §fOdpověz do chatu");
-            lines.add("§7Zbývá: §d" + TimeFormat.mmss(chatGames.remainingSeconds()));
-        }
         lines.add("§8                    ");
         lines.add("§b❄ §7Vánoční sezóna");
         return lines;
@@ -193,10 +186,6 @@ public final class ActivityHud implements Listener {
             title = "❄ " + events.hudType() + "  |  " + TimeFormat.mmss(events.remainingSeconds());
             progress = Math.min(1.0, events.remainingSeconds() / (double) Math.max(1,
                     plugin.getConfig().getInt("events." + (events.hudType().contains("dárků") ? "gifts" : "ornaments") + ".duration-seconds", 300)));
-        } else {
-            title = "✦ Vánoční ChatGame  |  " + TimeFormat.mmss(chatGames.remainingSeconds());
-            progress = Math.min(1.0, chatGames.remainingSeconds() / (double) Math.max(1,
-                    plugin.getConfig().getInt("chatgames.duration-seconds", 60)));
         }
         bossBar.setTitle(title);
         bossBar.setProgress(Math.max(0.0, progress));
