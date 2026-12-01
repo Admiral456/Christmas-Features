@@ -91,7 +91,7 @@ public final class TrailStudioBridge implements Listener {
             plugin.getLogger().warning("TrailStudio neobsahuje efekt '" + effectId
                     + "'. Přidej jej do plugins/TrailStudio/effects.yml nebo oprav cosmetics konfiguraci.");
             if (onlinePlayer != null) {
-                RewardCommands.send(plugin, onlinePlayer, "§cKosmetický efekt není v TrailStudio nakonfigurovaný: §f" + effectId);
+                RewardCommands.send(plugin, onlinePlayer, "§cEfekt není v TrailStudio nastavený: §f" + effectId);
             }
             return false;
         }
@@ -119,11 +119,11 @@ public final class TrailStudioBridge implements Listener {
         if (onlinePlayer != null) {
             if (isAvailable()) {
                 apply(onlinePlayer);
-                RewardCommands.send(plugin, onlinePlayer, "§aZískal jsi vánoční kosmetický efekt: §b" + effectId
-                        + "§a. Vybavíš ji přes §f/trails§a.");
+                RewardCommands.send(plugin, onlinePlayer, "§aZískal jsi vánoční efekt: §b" + effectId
+                        + "§a. Nasadit si ho můžeš příkazem §f/trails§a.");
             } else {
-                RewardCommands.send(plugin, onlinePlayer, "§aOdemknutí kosmetiky §b" + effectId
-                        + " §aje uložen. Efekt bude dostupný po instalaci TrailStudio a restartu serveru.");
+                RewardCommands.send(plugin, onlinePlayer, "§aOdemčení efektu §b" + effectId
+                        + " §abylo uloženo. Použít ho půjde po instalaci TrailStudio a restartu serveru.");
             }
         } else {
             plugin.getLogger().info("Odemčený efekt TrailStudio '" + effectId + "' byl uložen pro odpojeného hráče " + playerId + ".");
