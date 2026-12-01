@@ -43,8 +43,8 @@ snowfall:
   # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
-# Event se spustí u hráče, který jej zahájil; jinak u spawnu nastaveného světa. Ruční souřadnice mají přednost.
-# Poloměr 45 bloků poskytuje větší oblast pro rozmístění dárků.
+# Automatické soutěže se spouštějí v nastaveném světě. Příkaz /vanoce darky spawn naopak vždy použije aktuální pozici správce.
+# Při ručním rozmístění se dárky vybírají z bezpečných míst v okolí hráče.
 events:
   auto-start:
     enabled: true
@@ -67,130 +67,6 @@ events:
     min-distance-between-items: 7
     target-score: 5
 
-chatgames:
-  auto-start:
-    enabled: true
-    # Automatické vánoční ChatGames se spouštějí každých 20 minut.
-    interval-minutes: 20
-  # Délka je omezena na 15 sekund až 1 hodinu.
-  duration-seconds: 75
-  tasks:
-    - category: christmas
-      question: "Který den v prosinci se slaví Štědrý den? Napiš den v měsíci."
-      answer: "24"
-      aliases: ["24.12", "24. prosince", "dvacet čtyři", "dvacet ctyri"]
-    - category: christmas
-      question: "Která ryba bývá tradiční českou štědrovečerní večeří?"
-      answer: "kapr"
-      aliases: ["kapřík"]
-    - category: christmas
-      question: "Jak se jmenuje tradiční české vánoční pečivo z kynutého těsta?"
-      answer: "vánočka"
-      aliases: ["vanocka"]
-    - category: christmas
-      question: "Jak se jmenuje zelený vánoční bručoun, který krade dárky?"
-      answer: "Grinch"
-      aliases: ["grinč"]
-    - category: christmas
-      question: "Jak se jmenuje sob s červeným nosem?"
-      answer: "Rudolf"
-      aliases: ["Rudolph"]
-    - category: christmas
-      question: "Kolik okének má běžný adventní kalendář?"
-      answer: "24"
-      aliases: ["dvacet čtyři", "dvacet ctyri"]
-    - category: christmas
-      question: "Jakou barvu má Grinch?"
-      answer: "zelenou"
-      aliases: ["zelená", "zeleny", "zelené"]
-    - category: christmas
-      question: "Jak se jmenuje rostlina s červenými listy známá jako vánoční hvězda?"
-      answer: "vánoční hvězda"
-      aliases: ["vanocni hvezda", "poinsettia"]
-    - category: christmas
-      question: "Kdo podle české tradice nosí dětem vánoční dárky?"
-      answer: "Ježíšek"
-      aliases: ["jezisek"]
-    - category: christmas
-      question: "Jak se nazývá období čtyř neděl před Vánoci?"
-      answer: "advent"
-      aliases: ["adventní období"]
-    - category: christmas
-      question: "Kolik svíček má tradiční adventní věnec?"
-      answer: "4"
-      aliases: ["čtyři", "ctyri"]
-    - category: christmas
-      question: "Kdy slavíme první svátek vánoční? Napiš den v měsíci."
-      answer: "25"
-      aliases: ["25.12", "25. prosince", "dvacet pět", "dvacet pet"]
-    - category: christmas
-      question: "Kdy slavíme druhý svátek vánoční? Napiš den v měsíci."
-      answer: "26"
-      aliases: ["26.12", "26. prosince", "dvacet šest", "dvacet sest"]
-    - category: christmas
-      question: "Jak se jmenuje rostlina, pod kterou se lidé o Vánocích tradičně líbají?"
-      answer: "jmelí"
-      aliases: ["jmelí", "mistletoe"]
-    - category: christmas
-      question: "Kam podle tradice vstupuje Santa Claus, aby nechal dárky?"
-      answer: "komín"
-      aliases: ["komínem"]
-    - category: christmas
-      question: "Co tradičně zdobíme baňkami, světýlky a řetězy?"
-      answer: "vánoční stromeček"
-      aliases: ["vánoční stromek", "vanocni stromek", "stromeček"]
-    - category: christmas
-      question: "Co se podle české tradice dává na Štědrý večer pod talíř pro štěstí?"
-      answer: "kapří šupina"
-      aliases: ["šupina", "kapří šupinky", "kapri supina"]
-    - category: christmas
-      question: "Jak se jmenuje město, kde se podle Bible narodil Ježíš?"
-      answer: "Betlém"
-      aliases: ["betlem", "Bethlehem"]
-    - category: christmas
-      question: "Kolik sobů táhne Santovy sáně, když počítáme i Rudolfa?"
-      answer: "9"
-      aliases: ["devět", "devet"]
-    - category: christmas
-      question: "Jak se jmenuje Grinchův věrný pes?"
-      answer: "Max"
-      aliases: []
-    - category: christmas
-      question: "Jak se nazývá sladké pečivo, které se v Česku peče na Vánoce v mnoha tvarech?"
-      answer: "vánoční cukroví"
-      aliases: ["cukroví", "vanocni cukrovi"]
-    - category: christmas
-      question: "Který teplý nápoj se na vánočních trzích připravuje z vína, cukru a koření?"
-      answer: "svařák"
-      aliases: ["svarak", "svařené víno", "svarene vino"]
-    - category: christmas
-      question: "Jak se jmenuje kořeněné vánoční pečivo připravované z medu?"
-      answer: "perníčky"
-      aliases: ["perniky", "perníky", "pernicky"]
-    - category: christmas
-      question: "Jak se jmenuje tradiční česká polévka podávaná na Štědrý večer?"
-      answer: "rybí polévka"
-      aliases: ["rybi polevka"]
-    - category: christmas
-      question: "Jak se nazývá hvězda, která podle tradice ukázala cestu do Betléma?"
-      answer: "Betlémská hvězda"
-      aliases: ["betlemska hvezda"]
-    - category: christmas
-      question: "Jaký den v týdnu zahajuje advent?"
-      answer: "první neděle"
-      aliases: ["první adventní neděle", "prvni nedele", "prvni adventni nedele"]
-    - category: christmas
-      question: "Kdy se v Česku slaví Mikulášská nadílka?"
-      answer: "6. prosince"
-      aliases: ["6.12", "šestého prosince", "sesteho prosince", "6"]
-    - category: christmas
-      question: "Která tradiční vánoční barva představuje jehličí na stromečku a cesmínu?"
-      answer: "zelená"
-      aliases: ["zelena", "zelenou"]
-    - category: christmas
-      question: "Jak se nazývá malý betlémek s figurkami Marie, Josefa a Ježíška?"
-      answer: "jesličky"
-      aliases: ["jeslicky", "betlém", "betlem"]
 hud:
   mode: BETTERHUD
   fallback-mode: BOSSBAR
@@ -200,7 +76,6 @@ grinch:
     tags-command: "christmas cosmetics %player% tag"
     quests-command: ""
     gift-start-cooldown-seconds: 1800
-    chatgame-start-cooldown-seconds: 1200
     trails-command: "dm open christmas_trails %player%"
 
 cosmetics:
@@ -217,12 +92,3 @@ cosmetics:
       trailstudio-effect: burst-frost-flower
       first-place-commands:
         - "give %player% emerald 5"
-  chatgames:
-    trailstudio-effect: wings-ice-dragon
-    vip-trailstudio-effect: aura-astral-star
-    winner-commands:
-      - "give %player% emerald 3"
-      - "experience add %player% 12 points"
-    vip-winner-commands:
-      - "give %player% emerald 2"
-      - "give %player% gold_ingot 2"
