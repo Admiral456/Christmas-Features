@@ -180,10 +180,10 @@ public final class CosmeticsManager implements Listener {
         holder.setInventory(inventory);
         fill(inventory);
 
-        inventory.setItem(20, menuItem(Material.NAME_TAG, "§d§lChat tagy",
-                List.of("§7Vyber si vlastní vánoční označení.", "§eKlikni pro výběr."), "open", "tag"));
+        inventory.setItem(20, menuItem(Material.NAME_TAG, "§d§lŠtítky do chatu",
+                List.of("§7Vyber si vánoční štítek, který uvidí ostatní.", "§eKliknutím otevřeš nabídku."), "open", "tag"));
         inventory.setItem(22, menuItem(Material.BELL, "§c§lVánoční traily",
-                List.of("§7Vločky, rolničky, dárkové stuhy", "§7a vánoční světelné efekty.", "§eKlikni pro výběr."), "open", "trail"));
+                List.of("§7Vločky, rolničky a dárkové stuhy", "§7a vánoční světelné efekty.", "§eKlikni pro výběr."), "open", "trail"));
         inventory.setItem(24, menuItem(Material.LEATHER_HELMET, "§6§lČepice a koruny",
                 List.of("§7Kosmetické pokrývky hlavy.", "§eKlikni pro výběr."), "open", "hat"));
         inventory.setItem(40, menuItem(Material.BARRIER, "§cZavřít", List.of(), "close", "close"));
@@ -235,7 +235,7 @@ public final class CosmeticsManager implements Listener {
                 lore.add("§bPravý klik: náhled na "
                         + Math.max(2, Math.min(30, plugin.getConfig().getLong("cosmetics.trails.preview-seconds", 8L)))
                         + " s");
-                lore.add("§eLevý klik: vybavit");
+                lore.add("§eLevým kliknutím efekt nasadíš");
             }
             inventory.setItem(slots[i - start], menuItem(cosmetic.icon(), cosmetic.label(), lore, category, cosmetic.id()));
         }
@@ -245,7 +245,7 @@ public final class CosmeticsManager implements Listener {
                     List.of("§7Zobrazí předchozí kosmetiku."), "prev", category));
         }
         inventory.setItem(48, menuItem(Material.BARRIER, "§cSundat / vypnout",
-                List.of("§7Vypne vybraný tag nebo trail.", "§7U čepice obnoví původní helmu."), "clear", category));
+                List.of("§7Vypne vybraný štítek nebo vánoční stopu.", "§7U čepice vrátí původní přilbu."), "clear", category));
         inventory.setItem(49, menuItem(Material.ARROW, "§eZpět",
                 List.of("§7Návrat do kosmetického menu."), "back", "main"));
         inventory.setItem(50, menuItem(Material.BARRIER, "§cZavřít", List.of(), "close", "close"));
@@ -337,12 +337,12 @@ public final class CosmeticsManager implements Listener {
             case "tag" -> {
                 data.set(path(player) + ".tag", id);
                 save();
-                RewardCommands.send(plugin, player, "§aVybavil sis tag: " + cosmetic.label() + "§a.");
+                RewardCommands.send(plugin, player, "§aAktivoval sis štítek: " + cosmetic.label() + "§a.");
             }
             case "trail" -> {
                 data.set(path(player) + ".trail", id);
                 save();
-                RewardCommands.send(plugin, player, "§aVybavil sis efekt: §b" + cosmetic.label() + "§a.");
+                RewardCommands.send(plugin, player, "§aNasadil sis efekt: §b" + cosmetic.label() + "§a.");
             }
             case "hat" -> equipHat(player, id);
             default -> {
@@ -364,7 +364,7 @@ public final class CosmeticsManager implements Listener {
         save();
         player.getInventory().setHelmet(createHat(id));
         Cosmetic cosmetic = find("hat", id);
-        RewardCommands.send(plugin, player, "§aVybavil sis pokrývku hlavy: §6" + (cosmetic == null ? id : cosmetic.label()) + "§a.");
+        RewardCommands.send(plugin, player, "§aNasadil sis pokrývku hlavy: §6" + (cosmetic == null ? id : cosmetic.label()) + "§a.");
     }
 
     private void captureCurrentHelmet(Player player) {
@@ -441,7 +441,7 @@ public final class CosmeticsManager implements Listener {
         if (player == null || !player.isOnline()) return false;
         Cosmetic cosmetic = find("trail", id);
         if (cosmetic == null) {
-            RewardCommands.send(plugin, player, "§cNeznámý vánoční trail: §f" + id);
+            RewardCommands.send(plugin, player, "§cNeznámý vánoční efekt: §f" + id);
             return false;
         }
         if (cosmetic.vipOnly() && !player.hasPermission(VIP_PERMISSION)) {
@@ -459,11 +459,11 @@ public final class CosmeticsManager implements Listener {
         data.set(key, cosmetic.id());
         if (!save()) {
             data.set(key, previous);
-            RewardCommands.send(plugin, player, "§cVánoční trail se nepodařilo bezpečně uložit. Původní výběr zůstal zachován.");
+            RewardCommands.send(plugin, player, "§cVánoční efekt se nepodařilo uložit. Původní výběr zůstal zachován.");
             return false;
         }
         trailPreviews.remove(player.getUniqueId());
-        RewardCommands.send(plugin, player, "§aVybavil sis vánoční efekt: §c" + cosmetic.label() + "§a.");
+        RewardCommands.send(plugin, player, "§aNasadil sis vánoční efekt: §c" + cosmetic.label() + "§a.");
         player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.35f);
         return true;
     }
@@ -483,8 +483,8 @@ public final class CosmeticsManager implements Listener {
                 Math.min(30L, plugin.getConfig().getLong("cosmetics.trails.preview-seconds", 8L)));
         trailPreviews.put(player.getUniqueId(),
                 new TrailPreview(cosmetic.id(), System.currentTimeMillis() + previewSeconds * 1000L));
-        RewardCommands.send(plugin, player, "§bNáhled efektu §f" + cosmetic.label()
-                + " §bje aktivní na " + previewSeconds + " sekund. Tvůj uložený trail se nezměnil.");
+        RewardCommands.send(plugin, player, "§bUkázka efektu §f" + cosmetic.label()
+                + " §bse zobrazí na dalších " + previewSeconds + " sekund. Nastavený efekt se nezměnil.");
         player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.4f);
         return true;
     }
@@ -500,11 +500,11 @@ public final class CosmeticsManager implements Listener {
         data.set(key, null);
         if (!save()) {
             data.set(key, previous);
-            RewardCommands.send(plugin, player, "§cVypnutí vánočního trailu se nepodařilo uložit. Původní výběr zůstal zachován.");
+            RewardCommands.send(plugin, player, "§cVypnutí vánočního efektu se nepodařilo uložit. Původní výběr zůstal zachován.");
             return false;
         }
         trailPreviews.remove(player.getUniqueId());
-        RewardCommands.send(plugin, player, "§aVánoční trail byl vypnut.");
+        RewardCommands.send(plugin, player, "§aVánoční efekt byl vypnut.");
         return true;
     }
 
@@ -613,7 +613,7 @@ public final class CosmeticsManager implements Listener {
             default -> "§bVánoční pokrývka hlavy";
         };
         meta.displayName(RewardCommands.component(label));
-        meta.lore(List.of(RewardCommands.component("§7Kosmetika ChristmasFeatures")));
+        meta.lore(List.of(RewardCommands.component("§7Vánoční kosmetika")));
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
         meta.getPersistentDataContainer().set(hatKey, PersistentDataType.STRING, id);
@@ -717,7 +717,7 @@ public final class CosmeticsManager implements Listener {
                 && clicked.getType().name().endsWith("_HELMET");
         if (replacingHelmet || shiftEquippingHelmet) {
             event.setCancelled(true);
-            RewardCommands.send(plugin, player, "§7Nejprve si v kosmetickém menu sundej nasazenou čepici.");
+            RewardCommands.send(plugin, player, "§7Nejprve si v kosmetickém menu sundej nasazenou pokrývku hlavy.");
         }
     }
 
