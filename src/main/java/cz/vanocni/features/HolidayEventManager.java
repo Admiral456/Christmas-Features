@@ -5,6 +5,7 @@ import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.HeightMap;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
@@ -19,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -150,26 +152,42 @@ public final class HolidayEventManager implements Listener {
     }
 
     public boolean start(String requestedType) {
-        return start(requestedType, null);
+        return startInternal(requestedType, null, null, false);
     }
 
     /**
-     * Starts an event near the initiating player unless an administrator has
-     * explicitly configured a fixed event centre in config.yml.
+     * Starts an event using the normal configuration rules. A configured
+     * fixed centre takes precedence over the initiating player's location.
      */
     public boolean start(String requestedType, Location preferredCenter) {
+        return startInternal(requestedType, preferredCenter, null, false);
+    }
+
+    /**
+     * Starts an event around the exact location supplied by an administrator.
+     * This deliberately ignores a fixed centre configured for scheduled events.
+     */
+    public boolean startAt(String requestedType, Location center, Integer requestedCount) {
+        if (center == null || center.getWorld() == null) return false;
+        return startInternal(requestedType, center, requestedCount, true);
+    }
+
+    private boolean startInternal(String requestedType, Location preferredCenter,
+                                  Integer requestedCount, boolean forcePreferredCenter) {
         if (active != null) return false;
         String type = requestedType == null ? "" : requestedType.toLowerCase(Locale.ROOT);
         if (!type.equals("gifts") && !type.equals("ornaments")) return false;
 
         String path = "events." + type;
-        boolean fixedCenterConfigured = plugin.getConfig().contains(path + ".center.x")
+        boolean fixedCenterConfigured = !forcePreferredCenter
+                && plugin.getConfig().contains(path + ".center.x")
                 && plugin.getConfig().contains(path + ".center.y")
                 && plugin.getConfig().contains(path + ".center.z");
         List<String> winterWorlds = plugin.getConfig().getStringList("winter.worlds");
         String defaultWorld = winterWorlds.isEmpty() ? "world" : winterWorlds.get(0);
         String worldName = plugin.getConfig().getString(path + ".world", defaultWorld);
-        World world = preferredCenter != null && !fixedCenterConfigured && preferredCenter.getWorld() != null
+        World world = preferredCenter != null && preferredCenter.getWorld() != null
+                && (forcePreferredCenter || !fixedCenterConfigured)
                 ? preferredCenter.getWorld()
                 : Bukkit.getWorld(worldName);
         if (world == null) {
@@ -184,7 +202,8 @@ public final class HolidayEventManager implements Listener {
         }
 
         // Guard against accidental extreme values in server configuration.
-        int count = Math.min(128, Math.max(1, plugin.getConfig().getInt(path + ".spawn-count", 12)));
+        int configuredCount = plugin.getConfig().getInt(path + ".spawn-count", 12);
+        int count = Math.min(128, Math.max(1, requestedCount == null ? configuredCount : requestedCount));
         int radius = Math.min(128, Math.max(5, plugin.getConfig().getInt(path + ".radius", 28)));
         int duration = TaskTiming.eventDurationSeconds(
                 plugin.getConfig().getInt(path + ".duration-seconds", 300)
@@ -193,7 +212,9 @@ public final class HolidayEventManager implements Listener {
         double minDistance = Math.max(0.0, Math.min(32.0,
                 plugin.getConfig().getDouble(path + ".min-distance-between-items",
                         type.equals("gifts") ? 9.0 : 7.0)));
-        Location center = resolveCenter(world, path, preferredCenter);
+        Location center = forcePreferredCenter && preferredCenter != null
+                ? preferredCenter.clone()
+                : resolveCenter(world, path, preferredCenter);
 
         scores.clear();
         playerNames.clear();
@@ -209,6 +230,7 @@ public final class HolidayEventManager implements Listener {
         for (Location location : spawnLocations) {
             ItemStack stack = createEventItem(type, eventId);
             Item item = world.dropItem(location, stack);
+            item.setVelocity(new Vector(0, 0, 0));
             item.setPickupDelay(0);
             item.setGlowing(true);
             item.setInvulnerable(true);
@@ -306,7 +328,7 @@ public final class HolidayEventManager implements Listener {
                         int dz = z - centerZ;
                         if (dx * dx + dz * dz > radiusSquared) continue;
 
-                        int y = world.getHighestBlockYAt(x, z);
+                        int y = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
                         if (y < world.getMinHeight() || y + 2 >= world.getMaxHeight()) continue;
 
                         org.bukkit.block.Block ground = world.getBlockAt(x, y, z);
@@ -325,7 +347,11 @@ public final class HolidayEventManager implements Listener {
             }
         }
 
+        // Randomize positions with equal distance, but prefer safe spots closest
+        // to the requested centre. A manual spawn therefore stays around the
+        // administrator's current position instead of drifting to the edge.
         Collections.shuffle(candidates, random);
+        candidates.sort(Comparator.comparingDouble(location -> location.distanceSquared(center)));
         List<GiftLocationSelector.Candidate> coordinates = candidates.stream()
                 .map(location -> new GiftLocationSelector.Candidate(location.getBlockX(), location.getBlockZ()))
                 .toList();
@@ -368,6 +394,7 @@ public final class HolidayEventManager implements Listener {
             meta.setCustomModelData(12023);
         }
         meta.getPersistentDataContainer().set(plugin.eventItemToken(), PersistentDataType.STRING, eventId);
+        meta.getPersistentDataContainer().set(plugin.eventItemTypeToken(), PersistentDataType.STRING, type);
         // Distinct metadata prevents nearby collectibles from merging into a single stack.
         meta.getPersistentDataContainer().set(plugin.eventItemUniqueToken(), PersistentDataType.STRING,
                 UUID.randomUUID().toString());
@@ -457,6 +484,41 @@ public final class HolidayEventManager implements Listener {
     public void stop(String reason, boolean announce) {
         if (active == null) return;
         finish(announce ? reason : null, null, announce);
+    }
+
+    /**
+     * Removes the active gift hunt, or any leftover gift entities in loaded chunks.
+     * Other event types, such as ornaments, are left untouched.
+     *
+     * @return number of gifts removed
+     */
+    public int hideGifts() {
+        if (active != null && "gifts".equals(active.type())) {
+            int removed = eventItems.size();
+            finish(null, null, false);
+            return removed;
+        }
+
+        int removed = 0;
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                for (org.bukkit.entity.Entity entity : chunk.getEntities()) {
+                    if (!(entity instanceof Item item)) continue;
+                    ItemMeta meta = item.getItemStack().getItemMeta();
+                    if (meta == null) continue;
+                    String type = meta.getPersistentDataContainer().get(
+                            plugin.eventItemTypeToken(), PersistentDataType.STRING);
+                    if (!"gifts".equals(type)) continue;
+                    item.remove();
+                    removed++;
+                }
+            }
+        }
+        return removed;
+    }
+
+    public int activeItemCount() {
+        return eventItems.size();
     }
 
     private void finish(String message, UUID winner, boolean announce) {
