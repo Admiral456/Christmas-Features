@@ -183,9 +183,9 @@ public final class CosmeticsManager implements Listener {
         inventory.setItem(20, menuItem(Material.NAME_TAG, "§d§lŠtítky do chatu",
                 List.of("§7Vyber si vánoční štítek, který uvidí ostatní.", "§eKliknutím otevřeš nabídku."), "open", "tag"));
         inventory.setItem(22, menuItem(Material.BELL, "§c§lVánoční traily",
-                List.of("§7Vločky, rolničky a dárkové stuhy", "§7a vánoční světelné efekty.", "§eKlikni pro výběr."), "open", "trail"));
+                List.of("§7Vločky, rolničky a dárkové stuhy,", "§7světelné a další vánoční efekty.", "§eKliknutím otevřeš nabídku."), "open", "trail"));
         inventory.setItem(24, menuItem(Material.LEATHER_HELMET, "§6§lČepice a koruny",
-                List.of("§7Kosmetické pokrývky hlavy.", "§eKlikni pro výběr."), "open", "hat"));
+                List.of("§7Kosmetické pokrývky hlavy.", "§eKliknutím otevřeš nabídku."), "open", "hat"));
         inventory.setItem(40, menuItem(Material.BARRIER, "§cZavřít", List.of(), "close", "close"));
         player.openInventory(inventory);
         player.playSound(player.getLocation(), "ui.button.click", 0.65f, 1.15f);
@@ -203,7 +203,7 @@ public final class CosmeticsManager implements Listener {
             default -> List.of();
         };
         String title = switch (category) {
-            case "tag" -> "§d§lVánoční tagy";
+            case "tag" -> "§d§lVánoční štítky";
             case "trail" -> "§c§lVánoční traily";
             case "hat" -> "§6§lČepice a koruny";
             default -> "§bKosmetika";
@@ -232,7 +232,7 @@ public final class CosmeticsManager implements Listener {
             lore.add(cosmetic.vipOnly() ? "§6✦ VIP kosmetika" : "§aDostupné všem hráčům");
             lore.add(status);
             if (category.equals("trail")) {
-                lore.add("§bPravý klik: náhled na "
+                lore.add( "§bPravým kliknutím zobrazíš ukázku na "
                         + Math.max(2, Math.min(30, plugin.getConfig().getLong("cosmetics.trails.preview-seconds", 8L)))
                         + " s");
                 lore.add("§eLevým kliknutím efekt nasadíš");
@@ -472,11 +472,11 @@ public final class CosmeticsManager implements Listener {
         if (player == null || !player.isOnline()) return false;
         Cosmetic cosmetic = find("trail", id);
         if (cosmetic == null) {
-            RewardCommands.send(plugin, player, "§cNeznámý vánoční trail: §f" + id);
+            RewardCommands.send(plugin, player, "§cNeznámý vánoční efekt: §f" + id);
             return false;
         }
         if (cosmetic.vipOnly() && !player.hasPermission(VIP_PERMISSION)) {
-            RewardCommands.send(plugin, player, "§cNáhled tohoto efektu je dostupný pouze hráčům s VIP oprávněním.");
+            RewardCommands.send(plugin, player, "§cUkázka tohoto efektu je dostupná pouze hráčům s VIP oprávněním.");
             return false;
         }
         long previewSeconds = Math.max(2L,
