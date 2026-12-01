@@ -31,9 +31,12 @@ public final class GrinchMenuManager implements Listener {
         decorate(inventory);
 
         inventory.setItem(11, giftItem(player));
-        inventory.setItem(15, chatGameItem());
+        inventory.setItem(15, item(Material.AMETHYST_SHARD, "§b§lHledání vánočních ozdob",
+                List.of("§7V okolí se rozmístí vánoční ozdoby.",
+                        "§7Sbírej je a zapoj se do soutěže.",
+                        "§eKliknutím zahájíš hledání.")));
         inventory.setItem(22, item(Material.NETHER_STAR, "§6§lGrinchův stánek",
-                List.of("§7Vítej ve vánočním koutku!", "§7Najdi dárky, vyhraj ChatGame", "§7a odemkni si zimní kosmetiku.")));
+                List.of("§7Vítej ve vánočním koutku!", "§7Vydej se hledat dárky a ozdoby", "§7nebo si vyber vánoční kosmetiku.")));
         inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční chat tagy",
                 List.of("§7Vyber si vlastní vánoční označení.", "§eKlikni pro otevření nabídky.")));
         inventory.setItem(31, item(Material.BELL, "§c§lVánoční traily",
@@ -75,36 +78,16 @@ public final class GrinchMenuManager implements Listener {
 
         return item(Material.CHEST, "§c§lHledání vánočních dárků",
                 List.of(
-                        "§7Po okolí se ukryje §f" + count + "§7 dárků.",
+                        "§7V okolí se rozmístí §f" + count + "§7 dárků.",
                         "§7Časový limit: §f" + TimeFormat.mmss(duration),
-                        "§7Poloměr oblasti: §f" + radius + " bloků",
+                        "§7Oblast hledání: §f" + radius + " bloků",
                         " ",
                         "§6Výhra: §f10 diamantů",
                         "§bOdemčení: §fPolární stuha",
                         unlocked ? "§a✓ Kosmetika už je odemčená" : "§c○ Kosmetika zatím není odemčená",
                         " ",
                         eventStatus,
-                        "§eKlikni pro zahájení hledání."
-                ));
-    }
-
-    private ItemStack chatGameItem() {
-        String status = plugin.chatGames().isActive()
-                ? "§eVánoční otázka probíhá • " + TimeFormat.mmss(plugin.chatGames().remainingSeconds())
-                : "§aDalší kolo se ohlásí automaticky";
-        return item(Material.ENCHANTED_BOOK, "§c§l✦ §f§lVánoční §a§lChatGames §c§l✦",
-                List.of(
-                        "§7Pouze vánoční otázky a tradice.",
-                        "§7Odpověz jako první do veřejného chatu.",
-                        "§7Nové kolo se spouští automaticky",
-                        "§7každých 20 minut.",
-                        " ",
-                        "§aBěžný hráč: §f3 smaragdy + 12 XP",
-                        "§6VIP bonus: §f2 smaragdy + 2 zlaté ingoty",
-                        "§6VIP navíc: §fVánoční hvězdná aura",
-                        " ",
-                        status,
-                        "§eSleduj veřejný chat pro další kolo."
+                        "§eKliknutím zahájíš hledání."
                 ));
     }
 
@@ -127,7 +110,7 @@ public final class GrinchMenuManager implements Listener {
 
         switch (event.getRawSlot()) {
             case 11 -> startGiftHunt(player);
-            case 15 -> startChatGame(player);
+            case 15 -> startOrnamentHunt(player);
             case 29 -> dispatchConfiguredPage(player, "grinch.menu.tags-command",
                     "§eVánoční tagy zatím nejsou nakonfigurované.");
             case 31 -> openTrailMenu(player);
@@ -163,32 +146,29 @@ public final class GrinchMenuManager implements Listener {
                     + TimeFormat.mmss(remaining) + "§e.");
             return;
         }
-        if (plugin.events().start("gifts", player.getLocation())) {
+        if (plugin.events().startAt("gifts", player.getLocation(), null)) {
             nextGiftStartAtMillis = now + cooldown;
             player.closeInventory();
-            RewardCommands.send(plugin, player, "§aGrinch zahájil hledání dárků! Vydej se hledat všech 10 balíčků.");
+            RewardCommands.send(plugin, player, "§aHledání dárků začalo. Balíčky najdeš v okolí své aktuální polohy.");
             player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
         } else {
             RewardCommands.send(plugin, player, "§cHledání se nepodařilo spustit. Zkontroluj svět a dostatek bezpečných míst v okolí hráče.");
         }
     }
 
-    private void startChatGame(Player player) {
-        if (plugin.chatGames().isActive()) {
-            RewardCommands.send(plugin, player, "§eVánoční ChatGames už právě probíhají. Odpověz na otázku ve veřejném chatu!");
+    private void startOrnamentHunt(Player player) {
+        if (plugin.events().isActive()) {
+            RewardCommands.send(plugin, player, "§cPrávě probíhá jiná vánoční soutěž. Zkus to později.");
+            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.8f);
             return;
         }
-        if (!player.hasPermission("christmas.admin")) {
+        if (plugin.events().startAt("ornaments", player.getLocation(), null)) {
             player.closeInventory();
-            RewardCommands.send(plugin, player, "§c§lVánoční ChatGames §7se automaticky vyhlašují každých 20 minut. "
-                    + "Další otázku sleduj ve veřejném chatu.");
-            return;
-        }
-        if (plugin.chatGames().start()) {
-            player.closeInventory();
-            RewardCommands.send(plugin, player, "§aSprávcovský test vánočních ChatGames byl spuštěn.");
+            RewardCommands.send(plugin, player, "§aHledání ozdob začalo. Ozdoby jsou rozmístěné v okolí.");
+            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
         } else {
-            RewardCommands.send(plugin, player, "§cChatGame nelze spustit. Ověř seznam vánočních otázek.");
+            RewardCommands.send(plugin, player,
+                    "§cHledání ozdob se nepodařilo spustit. V okolí není dost bezpečných míst.");
         }
     }
 
