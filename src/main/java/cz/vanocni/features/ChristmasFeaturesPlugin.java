@@ -7,11 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.nio.file.Files;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public final class ChristmasFeaturesPlugin extends JavaPlugin {
@@ -30,13 +26,13 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     private NamespacedKey eventItemToken;
     private NamespacedKey eventItemUniqueToken;
+    private NamespacedKey eventItemTypeToken;
     private NamespacedKey winterAppliedToken;
     private NamespacedKey grinchNpcToken;
 
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
-    private ChatGameManager chatGameManager;
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
@@ -56,14 +52,14 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         eventItemToken = new NamespacedKey(this, "christmas_event_item");
         eventItemUniqueToken = new NamespacedKey(this, "christmas_event_item_id");
+        eventItemTypeToken = new NamespacedKey(this, "christmas_event_item_type");
         winterAppliedToken = new NamespacedKey(this, "winter_biome_applied");
         grinchNpcToken = new NamespacedKey(this, "grinch_npc");
 
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
         eventManager = new HolidayEventManager(this);
-        chatGameManager = new ChatGameManager(this);
-        activityHud = new ActivityHud(this, eventManager, chatGameManager);
+        activityHud = new ActivityHud(this, eventManager);
         trailStudioBridge = new TrailStudioBridge(this);
         betterHudBridge = new BetterHudBridge(this);
         grinchMenuManager = new GrinchMenuManager(this);
@@ -72,7 +68,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(winterManager, this);
         getServer().getPluginManager().registerEvents(eventManager, this);
-        getServer().getPluginManager().registerEvents(chatGameManager, this);
         getServer().getPluginManager().registerEvents(activityHud, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
         getServer().getPluginManager().registerEvents(grinchMenuManager, this);
@@ -89,7 +84,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         winterManager.start();
         snowfallManager.start();
         eventManager.startScheduler();
-        chatGameManager.startScheduler();
         cosmeticsManager.start();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
@@ -229,22 +223,9 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 List.of("give %player% diamond 10")
         );
         changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "cosmetics.chatgames.winner-commands",
-                List.of("give %player% emerald 3", "experience add %player% 12 points")
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "cosmetics.chatgames.vip-winner-commands",
-                List.of("give %player% emerald 2", "give %player% gold_ingot 2")
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star"
-        );
 
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "grinch.menu.gift-start-cooldown-seconds", 1800
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.chatgame-start-cooldown-seconds", 1200
         );
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "grinch.menu.trails-command", "dm open christmas_trails %player%"
@@ -265,17 +246,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                     + ". Hodnoty byly ponechány beze změny; odstraň je pouze po ruční kontrole a záloze.");
         }
 
-        InputStream defaultsStream = getResource("config.yml");
-        if (defaultsStream != null) {
-            try (Reader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
-                YamlConfiguration defaults = YamlConfiguration.loadConfiguration(reader);
-                changed |= ConfigMigration.mergeMissingChatGameTasks(getConfig(), defaults);
-            } catch (Exception exception) {
-                getLogger().warning("Nové ChatGames úkoly se nepodařilo bezpečně sloučit do konfigurace: "
-                        + exception.getMessage());
-            }
-        }
-
         if (changed) {
             try {
                 AtomicYamlFile.save(getConfig(), new File(getDataFolder(), "config.yml"));
@@ -290,7 +260,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (eventManager != null) eventManager.shutdown();
-        if (chatGameManager != null) chatGameManager.stop("Plugin vypnut.", false);
         if (activityHud != null) activityHud.shutdown();
         if (betterHudBridge != null) betterHudBridge.shutdown();
         if (winterManager != null) winterManager.shutdown();
@@ -306,6 +275,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public NamespacedKey eventItemUniqueToken() {
         return eventItemUniqueToken;
+    }
+
+    public NamespacedKey eventItemTypeToken() {
+        return eventItemTypeToken;
     }
 
     public NamespacedKey winterAppliedToken() {
@@ -330,10 +303,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public HolidayEventManager events() {
         return eventManager;
-    }
-
-    public ChatGameManager chatGames() {
-        return chatGameManager;
     }
 
     public TrailStudioBridge trailStudio() {
