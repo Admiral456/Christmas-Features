@@ -6,6 +6,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.HeightMap;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
@@ -21,6 +22,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
+import org.bukkit.util.RayTraceResult;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -231,6 +233,10 @@ public final class HolidayEventManager implements Listener {
         for (Location location : spawnLocations) {
             ItemStack stack = createEventItem(type, eventId);
             Item item = world.dropItem(location, stack);
+            // The spawn position is already aligned to the real collision surface.
+            // Disable gravity so the collectible stays on the ground instead of
+            // bobbing, drifting or falling after the event starts.
+            item.setGravity(false);
             item.setVelocity(new Vector(0, 0, 0));
             item.setPickupDelay(0);
             item.setGlowing(true);
@@ -342,7 +348,25 @@ public final class HolidayEventManager implements Listener {
                                 || !head.isPassable() || head.isLiquid()
                                 || UNSAFE_SURFACES.contains(head.getType())) continue;
 
-                        candidates.add(new Location(world, x + 0.5, y + 1.15, z + 0.5));
+                        // Height maps only identify a candidate column. They do
+                        // not give the exact top face of stairs, slabs and other
+                        // partial blocks. Trace straight down through the two
+                        // clear blocks and use the actual collision hit position.
+                        RayTraceResult surfaceHit = world.rayTraceBlocks(
+                                new Location(world, x + 0.5, y + 2.9, z + 0.5),
+                                new Vector(0, -1, 0),
+                                3.0,
+                                FluidCollisionMode.NEVER,
+                                true
+                        );
+                        if (surfaceHit == null || !ground.equals(surfaceHit.getHitBlock())) continue;
+
+                        double surfaceY = surfaceHit.getHitPosition().getY();
+                        if (!Double.isFinite(surfaceY) || surfaceY < y || surfaceY > y + 1.0001) continue;
+
+                        // Entity Y is its feet position. A tiny clearance avoids
+                        // starting the item inside the support block's collision box.
+                        candidates.add(new Location(world, x + 0.5, surfaceY + 0.01, z + 0.5));
                     }
                 }
             }
