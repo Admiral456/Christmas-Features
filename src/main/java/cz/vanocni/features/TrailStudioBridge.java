@@ -126,7 +126,7 @@ public final class TrailStudioBridge implements Listener {
                         + " §aje uložen. Efekt bude dostupný po instalaci TrailStudio a restartu serveru.");
             }
         } else {
-            plugin.getLogger().info("TrailStudio unlock '" + effectId + "' byl uložen pro odpojeného hráče " + playerId + ".");
+            plugin.getLogger().info("Odemčený efekt TrailStudio '" + effectId + "' byl uložen pro odpojeného hráče " + playerId + ".");
         }
         return true;
     }
