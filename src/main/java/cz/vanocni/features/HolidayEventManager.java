@@ -93,7 +93,7 @@ public final class HolidayEventManager implements Listener {
                 }
                 if (removed[0] > 0) {
                     plugin.getLogger().info("Bylo odstraněno " + removed[0]
-                            + " osiřelých vánočních eventových předmětů z načtených chunků.");
+                            + " nepřiřazených vánočních předmětů z načtených chunků.");
                 }
             }
         }, 1L, 1L);
@@ -194,10 +194,10 @@ public final class HolidayEventManager implements Listener {
             world = winterWorlds.stream().map(Bukkit::getWorld).filter(candidate -> candidate != null)
                     .findFirst().orElseGet(() -> Bukkit.getWorlds().stream().findFirst().orElse(null));
             if (world == null) {
-                plugin.getLogger().warning("Vánoční event nelze spustit: server nemá načtený žádný svět.");
+                plugin.getLogger().warning("Vánoční soutěž nelze spustit: server nemá načtený žádný svět.");
                 return false;
             }
-            plugin.getLogger().warning("Nastavený svět '" + worldName + "' není načten. Event použije svět '"
+            plugin.getLogger().warning("Nastavený svět '" + worldName + "' není načten. Soutěž použije svět '"
                     + world.getName() + "'. Oprav events." + type + ".world v config.yml.");
         }
 
@@ -242,7 +242,7 @@ public final class HolidayEventManager implements Listener {
 
         if (spawned == 0) {
             active = null;
-            plugin.getLogger().warning("Vánoční event nebyl spuštěn: nepodařilo se najít bezpečné místo pro žádný předmět.");
+            plugin.getLogger().warning("Vánoční soutěž nebyla zahájena: nepodařilo se najít bezpečné místo pro žádný předmět.");
             return false;
         }
         if (type.equals("gifts") && spawned < count) {
@@ -252,12 +252,12 @@ public final class HolidayEventManager implements Listener {
             }
             eventItems.clear();
             active = null;
-            plugin.getLogger().warning("Hledání dárků nebylo spuštěno: podařilo se bezpečně rozmístit pouze "
+            plugin.getLogger().warning("Hledání dárků nebylo zahájeno: podařilo se bezpečně rozmístit pouze "
                     + spawned + " z požadovaných " + count + " dárků. Event vyžaduje všech 10.");
             return false;
         }
         if (spawned < target) {
-            plugin.getLogger().warning("Event rozmístil pouze " + spawned + " z " + count
+            plugin.getLogger().warning("Soutěž rozmístila pouze " + spawned + " z " + count
                     + " předmětů. Výherní limit byl upraven z " + target + " na " + spawned + ".");
             target = spawned;
             active = new EventState(type, eventId, endsAtMillis, target, world);
@@ -266,11 +266,11 @@ public final class HolidayEventManager implements Listener {
         visualTask = Bukkit.getScheduler().runTaskTimer(plugin, this::animateEventItems, 5L, 10L);
 
         String label = displayName(type);
-        RewardCommands.broadcast(plugin, "§b§l✦ VÁNOČNÍ EVENT ✦ §f" + label + " právě začíná!");
-        RewardCommands.broadcast(plugin, "§7Najdi a seber co nejvíce předmětů. První hráč s §e" + target
-                + "§7 kusy vyhrává. Zbývá §b" + TimeFormat.mmss(duration) + "§7.");
+        RewardCommands.broadcast(plugin, "§b§l✦ VÁNOČNÍ SOUTĚŽ ✦ §f" + label + " právě začíná!");
+        RewardCommands.broadcast(plugin, "§7Najdi a posbírej co nejvíce předmětů. Vyhrává první hráč, který získá §e" + target
+                + "§7 kusů. Zbývá §b" + TimeFormat.mmss(duration) + "§7.");
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.sendTitle("§b❄ " + label, "§fHledej předměty po okolí!", 10, 50, 10);
+            player.sendTitle("§b❄ " + label, "§fHledej dárky po okolí!", 10, 50, 10);
         }
 
         endTask = Bukkit.getScheduler().runTaskLater(plugin, this::finishByScore, duration * 20L);
@@ -386,11 +386,11 @@ public final class HolidayEventManager implements Listener {
         ItemMeta meta = stack.getItemMeta();
         if (type.equals("gifts")) {
             meta.displayName(RewardCommands.component("§c✦ §fVánoční dárek §c✦"));
-            meta.lore(List.of(RewardCommands.component("§7Seber ho a přidej body do eventu.")));
+            meta.lore(List.of(RewardCommands.component("§7Seber ho a přidej bod do soutěže.")));
             meta.setCustomModelData(12022);
         } else {
             meta.displayName(RewardCommands.component("§b✧ §fVánoční ozdoba §b✧"));
-            meta.lore(List.of(RewardCommands.component("§7Seber ji a přidej body do eventu.")));
+            meta.lore(List.of(RewardCommands.component("§7Seber ji a přidej bod do soutěže.")));
             meta.setCustomModelData(12023);
         }
         meta.getPersistentDataContainer().set(plugin.eventItemToken(), PersistentDataType.STRING, eventId);
@@ -446,8 +446,8 @@ public final class HolidayEventManager implements Listener {
         playerNames.put(playerId, player.getName());
         player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.65f, 1.5f);
         player.sendActionBar(RewardCommands.component("§b✦ " + displayName(active.type()) + " §8| §f"
-                + score + "/" + active.targetScore() + " §8| §7Zbývá předmětů: §f" + eventItems.size()));
-        RewardCommands.broadcast(plugin, "§b[ Vánoční event ] §f" + player.getName() + " §7našel předmět! (§e" + score
+                + score + "/" + active.targetScore() + " §8| §7Zbývá dárků: §f" + eventItems.size()));
+        RewardCommands.broadcast(plugin, "§b[ Vánoční soutěž ] §f" + player.getName() + " §7našel předmět! (§e" + score
                 + "§7/" + active.targetScore() + "§7) • Zbývá: §b" + eventItems.size());
 
         if (score >= active.targetScore()) {
@@ -461,7 +461,7 @@ public final class HolidayEventManager implements Listener {
         if (active == null) return;
         List<UUID> ranking = EventRanking.rank(scores, firstScoreOrder);
         if (ranking.isEmpty()) {
-            finish("§7Event skončil, ale nikdo nic nenašel.", null, false);
+            finish("§7Soutěž skončila, ale nikdo nenašel žádný předmět.", null, false);
             return;
         }
         UUID first = ranking.get(0);
@@ -478,7 +478,7 @@ public final class HolidayEventManager implements Listener {
                 "event", type,
                 "score", Integer.toString(score),
                 "rank", "1"));
-        finish("§a§l" + name + " vyhrál vánoční event! §7Získal " + score + " bodů.", uuid, true);
+        finish("§a§l" + name + " vyhrál vánoční soutěž! §7Získal " + score + " bodů.", uuid, true);
     }
 
     public void stop(String reason, boolean announce) {
