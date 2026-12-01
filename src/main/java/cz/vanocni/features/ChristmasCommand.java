@@ -88,7 +88,11 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             return;
         }
         if (args[1].equalsIgnoreCase("stop")) {
-            plugin.events().stop("Event byl ukončen správcem.", true);
+            if (!plugin.events().isActive()) {
+                RewardCommands.send(plugin, sender, "§7V tuto chvíli žádná vánoční soutěž neběží.");
+                return;
+            }
+            plugin.events().stop("Soutěž byla ukončena správcem.", true);
             RewardCommands.send(plugin, sender, "§aVánoční soutěž byla ukončena.");
             return;
         }
@@ -151,7 +155,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 }
             }
             default -> RewardCommands.send(plugin, sender,
-                    "§ePoužití: /vanoce darky spawn [počet] nebo /vanoce darky schovat");
+                    "§ePoužití: /vanoce dárky spawn [počet] nebo /vanoce dárky schovat");
         }
     }
 
@@ -209,7 +213,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                     plugin.cosmetics().openCategory(player, "trail");
                 }
             }
-            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|nahled|vypnout|otevrit nebo /vanoce traily odemknout <hráč> <effect-id>");
+            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|náhled|vypnout|otevřít nebo /vanoce stopa odemknout <hráč> <effect-id>");
         }
     }
 
@@ -397,9 +401,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String[] normalized = normalizeArguments(args);
         List<String> suggestions = new ArrayList<>();
         if (args.length == 1) {
-            return filter(List.of("pomoc", "stav", "udalost", "darky", "dárky", "traily", "kosmetika", "stopa",
+            return filter(List.of("pomoc", "stav", "událost", "dárky", "traily", "kosmetika", "stopa",
                     "grinch", "npc", "zima", "obnovit", "help", "status", "event",
-                    "gifts", "trail", "traily", "cosmetics", "winter", "reload"), args[0]);
+                    "gifts", "trail", "cosmetics", "winter", "reload"), args[0]);
         }
         if (args.length == 2) {
             return switch (normalized[0]) {
