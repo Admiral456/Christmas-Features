@@ -2,7 +2,7 @@ christmas_features_event:
   texts:
     1:
       name: christmas_font
-      pattern: "<#65DFFF><b>❄ VÁNOČNÍ EVENT</b>"
+      pattern: "<#65DFFF><b>❄ VÁNOČNÍ SOUTĚŽ</b>"
       x: 0
       y: 0
       align: right
@@ -16,7 +16,7 @@ christmas_features_event:
       outline: true
     3:
       name: christmas_font
-      pattern: "<#A8E8FF>Body: <white>[christmas_event_score]"
+      pattern: "<#A8E8FF>Nasbíráno: <white>[christmas_event_score]"
       x: 0
       y: 26
       align: right
