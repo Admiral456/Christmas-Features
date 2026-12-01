@@ -252,8 +252,8 @@ public final class HolidayEventManager implements Listener {
             }
             eventItems.clear();
             active = null;
-            plugin.getLogger().warning("Hledání dárků nebylo zahájeno: podařilo se bezpečně rozmístit pouze "
-                    + spawned + " z požadovaných " + count + " dárků. Event vyžaduje všech 10.");
+            plugin.getLogger().warning("Hledání dárků nebylo zahájeno: v okolí se nepodařilo najít dost bezpečných míst ("
+                    + spawned + " z " + count + "). Zkus otevřenější místo nebo zvětši poloměr hledání.");
             return false;
         }
         if (spawned < target) {
@@ -541,7 +541,7 @@ public final class HolidayEventManager implements Listener {
         firstScoreOrder.clear();
         nextScoreOrder = 0L;
         active = null;
-        if (announce && message != null) RewardCommands.broadcast(plugin, "§b§l✦ VÁNOČNÍ EVENT ✦ §f" + message);
+        if (announce && message != null) RewardCommands.broadcast(plugin, "§b§l✦ VÁNOČNÍ SOUTĚŽ ✦ §f" + message);
         else if (message != null && !message.isBlank()) RewardCommands.broadcast(plugin, "§7" + message);
     }
 
