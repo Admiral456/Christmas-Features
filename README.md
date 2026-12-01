@@ -1,26 +1,25 @@
-# Christmas Features 1.5.10 — Paper/Purpur 1.21.10
+# Christmas Features 1.5.11 — Paper/Purpur 1.21.10
 
-Vánoční eventy, dárky, ozdoby, ChatGames, kosmetické efekty a zimní atmosféra pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
+Vánoční soutěže, hledání dárků, ozdoby, Grinchovo NPC, kosmetické efekty a sněžení pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
 ## Co plugin nabízí
 
-- **Hledání dárků:** 10 vánočních dárků na 10 minut. Při ručním spuštění se hledá v okolí hráče; při automatickém spuštění v okolí hráče v nastaveném světě. V konfiguraci lze určit pevné souřadnice. Výběr prochází bezpečné povrchy pouze v již načtených chunkech, vynechá nebezpečná místa a při nedostatku prostoru postupně zmenší rozestupy. Nevynucuje načítání ani generování chunků.
-- **Hledání ozdob:** samostatný soutěžní event s vlastní konfigurací a odměnou.
-- **Grinch NPC:** `/vanoce npc spawn` vytvoří nebo přesune Grinche na aktuální pozici hráče. S MythicMobs může použít definici `ChristmasGrinch`; pokud není dostupná, vytvoří vlastní chráněné NPC. Pravým kliknutím se otevře vánoční menu.
-- **Grinchovo menu:** hledání dárků, ChatGames, kosmetické štítky a vánoční traily.
-- **Vánoční ChatGames:** 29 otázek pouze o Vánocích, adventu a tradicích. Nové kolo se automaticky spouští každých 20 minut.
-- **Vánoční traily:** 7 běžných a 10 VIP efektů v červené, zelené, bílé a zlaté barvě, včetně VIP pláště z padajících vloček. Efekty se vykreslují serverovými částicemi, takže nevyžadují OptiFine ani klientský mod.
-- **DeluxeMenus:** samostatný výběr trailů; bez něj zůstává funkční vestavěné menu. MythicMobs NPC může nabídku otevřít příkazem.
-- **TrailStudio:** vítězové eventů a ChatGames mohou získávat externí kosmetické odměny.
-- **Trvalé sněžení:** samostatné vločky pro online hráče ve všech světech, dimenzích a biomech. Funguje i při aktivním ChristmasSeason a nepřepisuje terén.
-- **Zimní svět:** volitelná správa zimních biomů a přirozeného počasí ve vybraných světech. Pokud biomy a počasí spravuje ChristmasSeason, vlastní zimní správa se vypne.
-- **BetterHud a PlaceholderAPI:** volitelné napojení eventového panelu a placeholderů.
+- **Hledání dárků:** po světě se rozmístí vánoční balíčky, které hráči hledají a sbírají. Soutěž má nastavitelný počet dárků, délku i velikost oblasti.
+- **Hledání ozdob:** samostatná soutěž s vlastními předměty, časovým limitem a odměnou.
+- **Ruční rozmístění dárků:** příkaz správce vždy použije jeho aktuální polohu. Nastavené pevné souřadnice pro automatické soutěže ho nepřesměrují jinam.
+- **Bezpečné umístění předmětů:** plugin vybírá pevný povrch s volným prostorem nad ním, vynechává nebezpečné bloky a dává přednost místům poblíž středu hledání. Nezátěžuje server vynuceným načítáním vzdálených chunků.
+- **Grinch NPC a menu:** Grinch otevře vánoční nabídku, ze které lze zahájit hledání dárků nebo ozdob, vybrat kosmetické štítky a otevřít nabídku trailů.
+- **Vánoční traily:** 7 běžných a 10 VIP efektů v červené, zelené, bílé a zlaté barvě. Vykreslují se přímo na serveru, takže k nim není potřeba OptiFine ani klientský mod.
+- **TrailStudio:** vítězové vánočních soutěží mohou získat nastavené externí kosmetické efekty.
+- **Trvalé sněžení:** vločky se zobrazují online hráčům ve všech světech, dimenzích a biomech. Samotný efekt nemění terén.
+- **Zimní svět:** volitelně upravuje biomy a počasí ve vybraných světech. Pokud zimní biomy spravuje ChristmasSeason, vlastní úpravy se automaticky nepoužijí.
+- **BetterHud a PlaceholderAPI:** volitelné napojení informačního panelu a placeholderů.
 
 ## Požadavky
 
 - Paper nebo kompatibilní Purpur **1.21.10**
 - **Java 21**
-- DeluxeMenus + PlaceholderAPI pouze pro externí nabídku trailů
+- DeluxeMenus a PlaceholderAPI pouze pro externí nabídku trailů
 - LuckPerms nebo jiný plugin oprávnění pro správu VIP přístupu (volitelné)
 
 ## Sestavení
@@ -29,69 +28,80 @@ Vánoční eventy, dárky, ozdoby, ChatGames, kosmetické efekty a zimní atmosf
 mvn clean verify
 ```
 
-Výsledkem je `target/ChristmasFeatures-1.21.10.jar`. GitHub Actions používá Java 21, kontroluje resource pack a modely, spouští Java/Python testy a ověřuje zapnutí pluginu na čistém Paper 1.21.10.
+Výsledkem je `target/ChristmasFeatures-1.21.10.jar`. GitHub Actions kontroluje resource pack, spouští testy a ověřuje zapnutí pluginu na čistém Paper 1.21.10.
 
 ## Instalace
 
-1. Vytvoř zálohu serveru a konfigurace.
+1. Vytvoř zálohu serveru i složky pluginu.
 2. Vlož `ChristmasFeatures-1.21.10.jar` do složky `plugins/`.
-3. Spusť server. Starší konfigurace se bezpečně doplní o nové výchozí hodnoty; existující vlastní nastavení se nepřepisuje.
-4. Zkontroluj `winter.worlds` a `events.gifts.world` v `plugins/ChristmasFeatures/config.yml`.
-5. Resource pack nepoužívej jako náhradu hlavního serverového packu. Bezpečně jej sluč s kopií finálního packu podle [návodu na kompatibilitu assetů](docs/ASSET_COMPATIBILITY.md).
+3. Spusť server.
+4. Zkontroluj nastavení v `plugins/ChristmasFeatures/config.yml`, zejména `winter.worlds` a `events.gifts.world`.
+5. Resource pack je pouze doplněk. Před nasazením ho bezpečně sluč se zálohou hlavního serverového packu podle [návodu na kompatibilitu assetů](docs/ASSET_COMPATIBILITY.md).
 
 ## Příkazy
 
-Základní alias je `/vanoce`. Původní `/christmas` a `/vanocni` zůstávají dostupné kvůli kompatibilitě.
+Základní příkaz je `/vanoce`. Dostupné jsou také aliasy `/christmas` a `/vanocni`.
 
-| Příkaz | Funkce |
+| Příkaz | Co provede |
 |---|---|
-| `/vanoce pomoc` | Zobrazí českou nápovědu |
-| `/vanoce stav` | Zobrazí stav eventů, ChatGames, zimy a integrací |
-| `/vanoce udalost spustit darky` | Spustí hledání dárků v okolí hráče |
-| `/vanoce udalost spustit ozdoby` | Spustí hledání ozdob |
-| `/vanoce udalost ukoncit` | Ukončí běžící event |
-| `/vanoce chat spustit` | Ručně spustí vánoční otázku (správce) |
-| `/vanoce chat zastavit` | Zastaví ChatGames (správce) |
+| `/vanoce pomoc` | Zobrazí přehled příkazů |
+| `/vanoce stav` | Ukáže stav soutěží, sněžení, zimního světa a integrací |
+| `/vanoce darky spawn` | Rozmístí nastavený počet dárků kolem tvé aktuální pozice |
+| `/vanoce darky spawn 5` | Rozmístí pět dárků kolem tvé aktuální pozice |
+| `/vanoce darky schovat` | Odstraní právě rozmístěné vánoční dárky |
+| `/vanoce udalost spustit darky` | Spustí hledání dárků podle běžného nastavení |
+| `/vanoce udalost spustit ozdoby` | Spustí hledání ozdob podle běžného nastavení |
+| `/vanoce udalost ukoncit` | Ukončí právě probíhající soutěž |
+| `/traily` | Otevře nabídku vánočních trailů |
+| `/vanoce traily` | Otevře stejnou nabídku trailů |
+| `/vanoce stopa vybavit <effect-id>` | Nasadí vybraný trail |
+| `/vanoce stopa nahled <effect-id>` | Na chvíli zobrazí náhled trailu |
+| `/vanoce stopa vypnout` | Vypne právě používaný trail |
 | `/vanoce kosmetika` | Otevře nabídku kosmetiky |
-| `/vanoce stopa otevrit` | Otevře výběr vánočních trailů |
-| `/vanoce stopa vybavit <effect-id>` | Vybaví trail |
-| `/vanoce stopa nahled <effect-id>` | Zobrazí dočasný náhled |
-| `/vanoce stopa vypnout` | Vypne aktuální trail |
-| `/vanoce stopa odemknout <hráč> <effect-id>` | Odemkne externí TrailStudio efekt (správce) |
-| `/vanoce grinch otevrit [hráč]` | Otevře Grinchovo menu |
-| `/vanoce npc spawn` | Vytvoří nebo přesune Grinche (správce) |
-| `/vanoce npc odstranit` | Odstraní označené Grinch NPC v načtených chunkech (správce) |
-| `/vanoce zima aplikovat` | Znovu zpracuje právě načtené chunky (správce) |
-| `/vanoce obnovit` | Bezpečně znovu načte konfiguraci (správce) |
+| `/vanoce grinch otevrit` | Otevře Grinchovo menu |
+| `/vanoce npc spawn` | Vytvoří nebo přesune Grinche na tvou pozici |
+| `/vanoce npc odstranit` | Odstraní Grinch NPC z načtených částí světa |
+| `/vanoce zima aplikovat` | Znovu zpracuje právě načtené chunky |
+| `/vanoce obnovit` | Bezpečně znovu načte nastavení pluginu |
 
-Anglické podoby příkazů zůstávají zachované, například `/christmas event start gifts` nebo `/christmas trail open`. Našeptávání příkazů nabízí české varianty.
+Správcovské příkazy vyžadují oprávnění `christmas.admin`.
 
-## Trvalé sněžení
+### Ruční práce s dárky
 
-Efekt vloček je ve výchozím stavu zapnutý v `snowfall.enabled`. Zobrazuje se všem online hráčům ve všech světech a biomech, včetně Netheru a Endu. Standardně se vykresluje pouze venku; hustotu, interval, výšku a poloměr lze upravit v `plugins/ChristmasFeatures/config.yml`. Efekt nemění biomy ani bloky. Vznik skutečných sněhových vrstev a zamrzání vody dál závisí na zimní správě biomů nebo na ChristmasSeason.
+Příkaz `/vanoce darky spawn` spusť přímo ve hře. Střed hledání se nastaví přesně podle místa, kde stojíš. Dárky se pak rozmístí na nejbližších bezpečných místech v nastaveném poloměru.
 
-## Prefix a vánoční barvy
+Příkaz `/vanoce darky schovat` odstraní aktivní dárky. Pokud aktivní hledání dárků neběží, odstraní také zbylé dárkové předměty v načtených chunkech. Ozdob ani jinou právě probíhající soutěž tím neukončí.
 
-Výchozí prefix zpráv je přesně:
+Když se v okolí nenajde dost bezpečných míst, plugin soutěž nespustí a vypíše upozornění. V takovém případě se přesuň na otevřenější místo nebo uprav `events.gifts.radius` v konfiguraci.
+
+## Trvalé sněžení a zimní svět
+
+Vizuální sněžení je ve výchozím stavu zapnuté v `snowfall.enabled`. Vločky se zobrazují hráčům ve všech světech a biomech, včetně Netheru a Endu. Standardně se vykreslují pouze venku. Hustotu, interval, výšku a poloměr lze upravit v `plugins/ChristmasFeatures/config.yml`.
+
+Vizuální efekt nemění bloky ani biomy. Skutečné sněhové vrstvy a zamrzání vody závisí na zimní správě biomů nebo na pluginu ChristmasSeason.
+
+## Prefix a barvy
+
+Výchozí prefix zpráv je:
 
 ```text
 <#FFFFFF>Vánoce &8•
 ```
 
-Plugin podporuje hex zápis MiniMessage `<#RRGGBB>` i Birdflop/RGBirdflop `&#RRGGBB`. Výchozí název i prefix používají sněhově bílou barvu. Barvy a prefix lze upravit v sekci `messages` v `config.yml`.
+Název i prefix používají sněhově bílou barvu. Oba lze upravit v sekci `messages` v `config.yml`. Plugin podporuje hex zápis MiniMessage `<#RRGGBB>` i Birdflop/RGBirdflop `&#RRGGBB`.
 
 ## Oprávnění
 
-- `christmas.admin` – správa eventů, reload, NPC a zimní systém; výchozí OP.
-- `christmas.cosmetics.vip` – VIP vestavěné traily; výchozí false.
-- `deluxemenus.guimenu.christmas_trails` – přístup do externího menu DeluxeMenus, pokud se používá.
+- `christmas.admin` – správa soutěží, rozmísťování a schovávání dárků, reload, NPC a zimní systém; ve výchozím stavu OP.
+- `christmas.cosmetics.vip` – přístup k VIP vestavěným trailům; ve výchozím stavu vypnuto.
+- `deluxemenus.guimenu.christmas_trails` – přístup do externí nabídky DeluxeMenus, pokud se používá.
 
 ## Další dokumentace
 
-- [Vánoční ChatGames](docs/CHRISTMAS_CHATGAMES.md)
 - [Kosmetika a traily](docs/COSMETICS.md)
 - [DeluxeMenus a MythicMobs](integrations/DeluxeMenus/README.md)
 - [Kompatibilita resource packu](docs/ASSET_COMPATIBILITY.md)
+- [Nastavení ChristmasSeason](docs/CHRISTMASSEASON_SETUP.md)
 - [Diagnostika provozu](docs/SERVER_RUNTIME_DIAGNOSTICS.md)
 
-Vždy nejprve ověř nové sestavení na kopii serveru a před upgradem vytvoř zálohu světa i složky pluginu.
+Před každou aktualizací nejprve vytvoř zálohu světa a složky pluginu.
