@@ -37,10 +37,10 @@ public final class GrinchMenuManager implements Listener {
                         "§eKliknutím zahájíš hledání.")));
         inventory.setItem(22, item(Material.NETHER_STAR, "§6§lGrinchův stánek",
                 List.of("§7Vítej ve vánočním koutku!", "§7Vydej se hledat dárky a ozdoby", "§7nebo si vyber vánoční kosmetiku.")));
-        inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční chat tagy",
+        inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční štítky do chatu",
                 List.of("§7Vyber si vlastní vánoční označení.", "§eKlikni pro otevření nabídky.")));
         inventory.setItem(31, item(Material.BELL, "§c§lVánoční traily",
-                List.of("§7Sněhové vločky, rolničky, dárkové", "§7stuhy a vánoční světelné efekty.", "§eOtevře DeluxeMenus nabídku.")));
+                List.of("§7Sněhové vločky, rolničky, dárkové", "§7stuhy a vánoční světelné efekty.", "§eOtevře výběr vánočních trailů.")));
         inventory.setItem(33, questItem());
         inventory.setItem(40, item(Material.BARRIER, "§cZavřít", List.of("§7Zavře vánoční menu.")));
 
@@ -69,11 +69,11 @@ public final class GrinchMenuManager implements Listener {
 
         String eventStatus;
         if (!plugin.events().isActive()) {
-            eventStatus = "§aEvent je připravený ke spuštění";
+            eventStatus = "§aSoutěž je připravená ke spuštění";
         } else if (plugin.events().hudType().equalsIgnoreCase("Hledání dárků")) {
             eventStatus = "§eHledání právě probíhá • " + TimeFormat.mmss(plugin.events().remainingSeconds());
         } else {
-            eventStatus = "§cPrávě probíhá jiný vánoční event";
+            eventStatus = "§cPrávě probíhá jiná vánoční soutěž";
         }
 
         return item(Material.CHEST, "§c§lHledání vánočních dárků",
@@ -82,8 +82,8 @@ public final class GrinchMenuManager implements Listener {
                         "§7Časový limit: §f" + TimeFormat.mmss(duration),
                         "§7Oblast hledání: §f" + radius + " bloků",
                         " ",
-                        "§6Výhra: §f10 diamantů",
-                        "§bOdemčení: §fPolární stuha",
+                        "§6Odměna: §f10 diamantů",
+                        "§bBonus: §fPolární stuha",
                         unlocked ? "§a✓ Kosmetika už je odemčená" : "§c○ Kosmetika zatím není odemčená",
                         " ",
                         eventStatus,
@@ -95,7 +95,7 @@ public final class GrinchMenuManager implements Listener {
         String command = plugin.getConfig().getString("grinch.menu.quests-command", "").trim();
         if (command.isEmpty()) {
             return item(Material.WRITABLE_BOOK, "§a§lGrinchovy úkoly",
-                    List.of("§7Tato stránka čeká na napojení", "§7externího quest pluginu.", "§8Zatím není nakonfigurovaná."));
+                    List.of("§7Tato nabídka zatím není propojená", "§7systémem vánočních úkolů.", "§8Nabídka zatím není dostupná."));
         }
         return item(Material.WRITABLE_BOOK, "§a§lGrinchovy úkoly",
                 List.of("§7Otevře nabídku vánočních úkolů.", "§eKlikni pro otevření."));
@@ -112,10 +112,10 @@ public final class GrinchMenuManager implements Listener {
             case 11 -> startGiftHunt(player);
             case 15 -> startOrnamentHunt(player);
             case 29 -> dispatchConfiguredPage(player, "grinch.menu.tags-command",
-                    "§eVánoční tagy zatím nejsou nakonfigurované.");
+                    "§eVánoční štítky do chatu zatím nejsou nastavené.");
             case 31 -> openTrailMenu(player);
             case 33 -> dispatchConfiguredPage(player, "grinch.menu.quests-command",
-                    "§eGrinchovy úkoly zatím nejsou napojené na quest plugin.");
+                    "§eGrinchovy úkoly zatím nejsou dostupné.");
             case 40 -> {
                 player.closeInventory();
                 player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 0.6f, 1.0f);
@@ -133,7 +133,7 @@ public final class GrinchMenuManager implements Listener {
 
     private void startGiftHunt(Player player) {
         if (plugin.events().isActive()) {
-            RewardCommands.send(plugin, player, "§cTeď už probíhá jiný vánoční event. Zkus to později.");
+            RewardCommands.send(plugin, player, "§cPrávě probíhá jiná vánoční soutěž. Zkus to později.");
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.8f);
             return;
         }
@@ -142,7 +142,7 @@ public final class GrinchMenuManager implements Listener {
                 "grinch.menu.gift-start-cooldown-seconds", 1800L));
         if (!player.hasPermission("christmas.admin") && now < nextGiftStartAtMillis) {
             long remaining = (nextGiftStartAtMillis - now + 999L) / 1000L;
-            RewardCommands.send(plugin, player, "§eGrinch si musí připravit další hledání. Zkus to za §f"
+            RewardCommands.send(plugin, player, "§eDalší hledání můžeš zahájit za §f"
                     + TimeFormat.mmss(remaining) + "§e.");
             return;
         }
@@ -152,7 +152,7 @@ public final class GrinchMenuManager implements Listener {
             RewardCommands.send(plugin, player, "§aHledání dárků začalo. Balíčky najdeš v okolí své aktuální polohy.");
             player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
         } else {
-            RewardCommands.send(plugin, player, "§cHledání se nepodařilo spustit. Zkontroluj svět a dostatek bezpečných míst v okolí hráče.");
+            RewardCommands.send(plugin, player, "§cHledání se nepodařilo zahájit. V okolí není dost bezpečných míst.");
         }
     }
 
@@ -181,7 +181,7 @@ public final class GrinchMenuManager implements Listener {
             if (resolved.startsWith("/")) resolved = resolved.substring(1);
             player.closeInventory();
             if (Bukkit.dispatchCommand(Bukkit.getConsoleSender(), resolved)) return;
-            RewardCommands.send(plugin, player, "§eDeluxeMenus příkaz se nepodařilo spustit. Otevírám vestavěný výběr.");
+            RewardCommands.send(plugin, player, "§eNabídku DeluxeMenus se nepodařilo otevřít. Zobrazím vestavěný výběr.");
         }
         player.closeInventory();
         plugin.cosmetics().openCategory(player, "trail");
