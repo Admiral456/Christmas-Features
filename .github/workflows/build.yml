@@ -59,7 +59,7 @@ jobs:
           cp integrations/DeluxeMenus/README.md "$BUNDLE/DeluxeMenus/"
           cp README.md "$BUNDLE/README.md"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          CHRISTMAS FEATURES 1.5.9 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.5.10 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
@@ -83,8 +83,8 @@ jobs:
           - Podrobnosti jsou v README.md a dokumentaci repozitáře.
 
           PREFIX A BARVY
-          - Prefix: <#F2142B>Void &8•
-          - Vánoční přechod je nastaven v messages.brand-gradient v config.yml.
+          - Prefix: <#FFFFFF>Vánoce &8•
+          - Prefix i název používají sněhově bílou barvu nastavenou v config.yml.
           - Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
 
           KONTROLNÍ SOUČTY
