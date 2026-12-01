@@ -25,6 +25,34 @@ class ConfigMigrationTest {
     }
 
     @Test
+    void migratesOnlyTheOldDefaultPrefixAndPreservesCustomPrefix() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("messages.prefix", "<#F2142B>Void &8•");
+        config.set("messages.brand-gradient",
+                "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be");
+
+        assertTrue(ConfigMigration.replaceIfEquals(
+                config, "messages.prefix",
+                "<#F2142B>Void &8•", "<#FFFFFF>Vánoce &8•"
+        ));
+        assertTrue(ConfigMigration.replaceIfEquals(
+                config, "messages.brand-gradient",
+                "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be",
+                "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe"
+        ));
+        assertEquals("<#FFFFFF>Vánoce &8•", config.getString("messages.prefix"));
+        assertEquals("&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe",
+                config.getString("messages.brand-gradient"));
+
+        config.set("messages.prefix", "<#00AAFF>My Custom Prefix");
+        assertFalse(ConfigMigration.replaceIfEquals(
+                config, "messages.prefix",
+                "<#F2142B>Void &8•", "<#FFFFFF>Vánoce &8•"
+        ));
+        assertEquals("<#00AAFF>My Custom Prefix", config.getString("messages.prefix"));
+    }
+
+    @Test
     void preservesExplicitOldDefaultsAndCustomValues() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("events.gifts.spawn-count", 18);
