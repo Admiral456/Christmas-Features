@@ -30,7 +30,7 @@ public final class ActivityHud implements Listener {
     private final HolidayEventManager events;
     private final Map<UUID, ScoreboardSession> sessions = new HashMap<>();
     private final Set<UUID> scoreboardConflicts = new HashSet<>();
-    private final BossBar bossBar = Bukkit.createBossBar("❄ Vánoční event", BarColor.BLUE, BarStyle.SEGMENTED_10);
+    private final BossBar bossBar = Bukkit.createBossBar("❄ Vánoční soutěž", BarColor.BLUE, BarStyle.SEGMENTED_10);
     private BukkitTask updateTask;
     private boolean wasActive;
     private String displayMode = "SIDEBAR";
@@ -62,7 +62,7 @@ public final class ActivityHud implements Listener {
         if ("BETTERHUD".equals(requestedMode)) {
             if (plugin.betterHud() != null && plugin.betterHud().isAvailable()) {
                 displayMode = "BETTERHUD";
-                plugin.getLogger().info("Vánoční event HUD vykresluje BetterHud.");
+                plugin.getLogger().info("HUD vánoční soutěže zobrazuje BetterHud.");
                 return;
             }
             displayMode = normalizedFallbackMode();
@@ -146,7 +146,7 @@ public final class ActivityHud implements Listener {
                 Scoreboard previous = player.getScoreboard();
                 Scoreboard board = manager.getNewScoreboard();
                 Objective objective = board.registerNewObjective("christmas_event", Criteria.DUMMY,
-                        RewardCommands.component("§b§l❄ VÁNOČNÍ UDÁLOSTI ❄"));
+                        RewardCommands.component("§b§l❄ VÁNOČNÍ SOUTĚŽE ❄"));
                 objective.setDisplaySlot(DisplaySlot.SIDEBAR);
                 session = new ScoreboardSession(previous, board, objective, new ArrayList<>());
                 sessions.put(playerId, session);
