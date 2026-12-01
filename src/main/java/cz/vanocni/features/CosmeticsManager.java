@@ -234,7 +234,7 @@ public final class CosmeticsManager implements Listener {
             if (category.equals("trail")) {
                 lore.add( "§bPravým kliknutím zobrazíš ukázku na "
                         + Math.max(2, Math.min(30, plugin.getConfig().getLong("cosmetics.trails.preview-seconds", 8L)))
-                        + " s");
+                        + " sekund");
                 lore.add("§eLevým kliknutím efekt nasadíš");
             }
             inventory.setItem(slots[i - start], menuItem(cosmetic.icon(), cosmetic.label(), lore, category, cosmetic.id()));
