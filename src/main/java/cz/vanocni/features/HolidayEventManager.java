@@ -208,7 +208,8 @@ public final class HolidayEventManager implements Listener {
         int duration = TaskTiming.eventDurationSeconds(
                 plugin.getConfig().getInt(path + ".duration-seconds", 300)
         );
-        int target = Math.max(1, plugin.getConfig().getInt(path + ".target-score", 5));
+        int target = Math.min(count,
+                Math.max(1, plugin.getConfig().getInt(path + ".target-score", 5)));
         double minDistance = Math.max(0.0, Math.min(32.0,
                 plugin.getConfig().getDouble(path + ".min-distance-between-items",
                         type.equals("gifts") ? 9.0 : 7.0)));
