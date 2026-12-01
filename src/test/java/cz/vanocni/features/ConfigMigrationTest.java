@@ -52,6 +52,23 @@ class ConfigMigrationTest {
     }
 
     @Test
+    void removesOnlyRetiredChatGamesSettings() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("chatgames.auto-start.enabled", true);
+        config.set("cosmetics.chatgames.winner-commands", List.of("give %player% emerald 3"));
+        config.set("grinch.menu.chatgame-start-cooldown-seconds", 1200);
+        config.set("grinch.menu.tags-command", "christmas cosmetics %player% tag");
+
+        assertTrue(ConfigMigration.removeIfPresent(config, "chatgames"));
+        assertTrue(ConfigMigration.removeIfPresent(config, "cosmetics.chatgames"));
+        assertTrue(ConfigMigration.removeIfPresent(
+                config, "grinch.menu.chatgame-start-cooldown-seconds"));
+        assertFalse(ConfigMigration.removeIfPresent(config, "chatgames"));
+        assertEquals("christmas cosmetics %player% tag",
+                config.getString("grinch.menu.tags-command"));
+    }
+
+    @Test
     void preservesExplicitOldDefaultsAndCustomValues() {
         YamlConfiguration config = new YamlConfiguration();
         config.set("events.gifts.spawn-count", 18);
