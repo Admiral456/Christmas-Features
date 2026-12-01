@@ -38,9 +38,9 @@ public final class GrinchMenuManager implements Listener {
         inventory.setItem(22, item(Material.NETHER_STAR, "§6§lGrinchův stánek",
                 List.of("§7Vítej ve vánočním koutku!", "§7Vydej se hledat dárky a ozdoby", "§7nebo si vyber vánoční kosmetiku.")));
         inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční štítky do chatu",
-                List.of("§7Vyber si vlastní vánoční označení.", "§eKlikni pro otevření nabídky.")));
+                List.of("§7Vyber si vánoční štítek, který uvidí ostatní.", "§eKliknutím otevřeš nabídku.")));
         inventory.setItem(31, item(Material.BELL, "§c§lVánoční traily",
-                List.of("§7Sněhové vločky, rolničky, dárkové", "§7stuhy a vánoční světelné efekty.", "§eOtevře výběr vánočních trailů.")));
+                List.of("§7Sněhové vločky, rolničky a dárkové stuhy.", "§7Vyber si efekt, který tě bude doprovázet.", "§eKliknutím otevřeš nabídku trailů.")));
         inventory.setItem(33, questItem());
         inventory.setItem(40, item(Material.BARRIER, "§cZavřít", List.of("§7Zavře vánoční menu.")));
 
