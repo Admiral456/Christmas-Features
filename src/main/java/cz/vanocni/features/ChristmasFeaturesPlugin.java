@@ -173,7 +173,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     }
 
     /**
-     * Upgrade old server configs without discarding custom questions or unrelated settings.
+     * Upgrade the server configuration without changing unrelated administrator settings.
      */
     private void migrateConfig() {
         boolean changed = false;
@@ -193,6 +193,11 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "messages.brand-gradient",
                 "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe"
+        );
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "chatgames");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.chatgames");
+        changed |= ConfigMigration.removeIfPresent(
+                getConfig(), "grinch.menu.chatgame-start-cooldown-seconds"
         );
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "cosmetics.trails.interval-ticks", 4
