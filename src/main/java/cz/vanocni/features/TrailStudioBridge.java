@@ -39,7 +39,7 @@ public final class TrailStudioBridge implements Listener {
         this.plugin = plugin;
         this.dataFile = new File(plugin.getDataFolder(), "trail-unlocks.yml");
         if (!plugin.getDataFolder().exists() && !plugin.getDataFolder().mkdirs()) {
-            plugin.getLogger().warning("Nelze vytvořit složku pluginu pro TrailStudio unlock data.");
+            plugin.getLogger().warning("Nelze vytvořit složku pro data o odemčených efektech TrailStudio.");
         }
         this.data = loadDataSafely();
     }
@@ -76,14 +76,14 @@ public final class TrailStudioBridge implements Listener {
         if (playerId == null || requestedEffectId == null || requestedEffectId.isBlank()) return false;
         String effectId = requestedEffectId.trim().toLowerCase(Locale.ROOT);
         if (!EFFECT_ID.matcher(effectId).matches()) {
-            plugin.getLogger().warning("Neplatné TrailStudio effect ID v konfiguraci: " + requestedEffectId);
+            plugin.getLogger().warning("Neplatné ID efektu TrailStudio v konfiguraci: " + requestedEffectId);
             return false;
         }
 
         Player onlinePlayer = Bukkit.getPlayer(playerId);
         if (dataLoadFailed) {
             if (onlinePlayer != null) {
-                RewardCommands.send(plugin, onlinePlayer, "§cTrailStudio odemknutí nelze bezpečně uložit. trail-unlocks.yml je poškozený a musí být opraven ze zálohy.");
+                RewardCommands.send(plugin, onlinePlayer, "§cOdemčené efekty TrailStudio nelze bezpečně uložit. Soubor trail-unlocks.yml je poškozený; obnov ho ze zálohy.");
             }
             return false;
         }
@@ -100,7 +100,7 @@ public final class TrailStudioBridge implements Listener {
         List<String> unlocked = new ArrayList<>(data.getStringList(path));
         if (unlocked.contains(effectId)) {
             if (onlinePlayer != null) {
-                RewardCommands.send(plugin, onlinePlayer, "§7Tento TrailStudio efekt už máš odemčený: §b" + effectId);
+                RewardCommands.send(plugin, onlinePlayer, "§7Tento efekt už máš odemčený: §b" + effectId);
             }
             return true;
         }
@@ -111,7 +111,7 @@ public final class TrailStudioBridge implements Listener {
             unlocked.remove(effectId);
             data.set(path, unlocked.isEmpty() ? null : unlocked);
             if (onlinePlayer != null) {
-                RewardCommands.send(plugin, onlinePlayer, "§cOdemknutí se nepodařilo bezpečně uložit. Zkus to znovu nebo kontaktuj správce.");
+                RewardCommands.send(plugin, onlinePlayer, "§cEfekt se nepodařilo bezpečně uložit. Zkus to znovu nebo kontaktuj správce.");
             }
             return false;
         }
@@ -119,14 +119,14 @@ public final class TrailStudioBridge implements Listener {
         if (onlinePlayer != null) {
             if (isAvailable()) {
                 apply(onlinePlayer);
-                RewardCommands.send(plugin, onlinePlayer, "§aOdemkl sis vánoční kosmetiku: §b" + effectId
+                RewardCommands.send(plugin, onlinePlayer, "§aZískal jsi vánoční kosmetický efekt: §b" + effectId
                         + "§a. Vybavíš ji přes §f/trails§a.");
             } else {
                 RewardCommands.send(plugin, onlinePlayer, "§aOdemknutí kosmetiky §b" + effectId
-                        + " §aje uloženo. Efekt bude dostupný po instalaci TrailStudio a restartu serveru.");
+                        + " §aje uložen. Efekt bude dostupný po instalaci TrailStudio a restartu serveru.");
             }
         } else {
-            plugin.getLogger().info("TrailStudio unlock '" + effectId + "' uložen pro offline hráče " + playerId + ".");
+            plugin.getLogger().info("TrailStudio unlock '" + effectId + "' byl uložen pro odpojeného hráče " + playerId + ".");
         }
         return true;
     }
@@ -195,7 +195,7 @@ public final class TrailStudioBridge implements Listener {
             AtomicYamlFile.save(data, dataFile);
             return true;
         } catch (IOException | RuntimeException exception) {
-            plugin.getLogger().severe("Nepodařilo se bezpečně uložit TrailStudio unlock data: " + exception.getMessage());
+            plugin.getLogger().severe("Nepodařilo se bezpečně uložit data o odemčených efektech TrailStudio: " + exception.getMessage());
             return false;
         }
     }
