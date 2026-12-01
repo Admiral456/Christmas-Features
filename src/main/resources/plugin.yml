@@ -1,5 +1,5 @@
 name: ChristmasFeatures
-version: 1.5.9
+version: 1.5.10
 main: cz.vanocni.features.ChristmasFeaturesPlugin
 api-version: '1.21.10'
 description: Vánoční eventy, dárky, ChatGames, kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.
