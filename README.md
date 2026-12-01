@@ -1,4 +1,4 @@
-# Christmas Features 1.5.9 — Paper/Purpur 1.21.10
+# Christmas Features 1.5.10 — Paper/Purpur 1.21.10
 
 Vánoční eventy, dárky, ozdoby, ChatGames, kosmetické efekty a zimní atmosféra pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
@@ -75,10 +75,10 @@ Efekt vloček je ve výchozím stavu zapnutý v `snowfall.enabled`. Zobrazuje se
 Výchozí prefix zpráv je přesně:
 
 ```text
-<#F2142B>Void &8•
+<#FFFFFF>Vánoce &8•
 ```
 
-Plugin podporuje hex zápis MiniMessage `<#RRGGBB>` i Birdflop/RGBirdflop `&#RRGGBB`. Výchozí název používá přechod červená → zlatá → zelená. Barvy a prefix lze upravit v sekci `messages` v `config.yml`.
+Plugin podporuje hex zápis MiniMessage `<#RRGGBB>` i Birdflop/RGBirdflop `&#RRGGBB`. Výchozí název i prefix používají sněhově bílou barvu. Barvy a prefix lze upravit v sekci `messages` v `config.yml`.
 
 ## Oprávnění
 
