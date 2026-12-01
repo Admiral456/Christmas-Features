@@ -227,8 +227,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 List.of("give %player% diamond 10")
         );
         changed |= ConfigMigration.setDefaultIfMissing(
-
-        changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "grinch.menu.gift-start-cooldown-seconds", 1800
         );
         changed |= ConfigMigration.setDefaultIfMissing(
