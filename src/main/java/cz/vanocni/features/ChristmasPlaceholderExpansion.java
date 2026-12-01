@@ -47,11 +47,6 @@ public final class ChristmasPlaceholderExpansion extends PlaceholderExpansion {
                     ? plugin.events().hudScore(player.getPlayer()) : "";
             case "event_time" -> plugin.events().isActive()
                     ? TimeFormat.mmss(plugin.events().remainingSeconds()) : "";
-            case "chatgame_active" -> Boolean.toString(plugin.chatGames().isActive());
-            case "chatgame_question" -> plugin.chatGames().isActive()
-                    ? plugin.chatGames().hudQuestionText() : "";
-            case "chatgame_time" -> plugin.chatGames().isActive()
-                    ? TimeFormat.mmss(plugin.chatGames().remainingSeconds()) : "";
             default -> null;
         };
     }
