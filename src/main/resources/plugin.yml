@@ -1,14 +1,18 @@
 name: ChristmasFeatures
-version: 1.5.10
+version: 1.5.11
 main: cz.vanocni.features.ChristmasFeaturesPlugin
 api-version: '1.21.10'
-description: Vánoční eventy, dárky, ChatGames, kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.
+description: Vánoční soutěže, dárky, ozdoby, kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.
 softdepend: [LuckPerms, ModelEngine, MythicMobs, BetterHud, PlaceholderAPI, DeluxeMenus, christmas-season, ChristmasGift, TrailStudio]
 commands:
   christmas:
     description: Hlavní příkaz pluginu Christmas Features.
     usage: /vanoce pomoc
     aliases: [vanoce, vanocni, xfeatures]
+  traily:
+    description: Otevře nabídku vánočních trailů.
+    usage: /traily
+    aliases: [vanocni-traily]
 permissions:
   christmas.admin:
     description: Umožňuje spravovat vánoční eventy, NPC a zimní nastavení.
