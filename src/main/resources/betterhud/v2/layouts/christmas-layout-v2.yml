@@ -50,32 +50,3 @@ christmas_features_event_v2:
       first: christmas_event_active
       second: "'true'"
       operation: '=='
-
-christmas_features_chatgame_v2:
-  texts:
-    1:
-      name: christmas_font_v2
-      pattern: "<#E9A3FF><b>✦ VÁNOČNÍ CHATGAME</b>"
-      x: 0
-      y: 0
-      align: right
-      outline: true
-    2:
-      name: christmas_font_v2
-      pattern: "<white>[christmas_chatgame_question]"
-      x: 0
-      y: 13
-      align: right
-      outline: true
-    3:
-      name: christmas_font_v2
-      pattern: "<#E9A3FF>Zbývá: <white>[christmas_chatgame_time]"
-      x: 0
-      y: 26
-      align: right
-      outline: true
-  conditions:
-    1:
-      first: christmas_chatgame_active
-      second: "'true'"
-      operation: '=='
