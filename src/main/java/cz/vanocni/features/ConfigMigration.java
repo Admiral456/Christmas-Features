@@ -35,6 +35,23 @@ final class ConfigMigration {
     }
 
     /**
+     * Replaces a known legacy default without overwriting administrator-customized values.
+     */
+    static boolean replaceIfEquals(
+            ConfigurationSection config,
+            String path,
+            Object expectedValue,
+            Object replacementValue
+    ) {
+        if (!config.isSet(path)
+                || !java.util.Objects.equals(config.get(path), expectedValue)) {
+            return false;
+        }
+        config.set(path, replacementValue);
+        return true;
+    }
+
+    /**
      * Appends new default ChatGames tasks to an existing non-empty custom list.
      *
      * A missing list is initialized from defaults. An intentionally empty list,
