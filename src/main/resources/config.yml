@@ -2,10 +2,10 @@
 # Před hromadnými změnami biomů vždy vytvoř zálohu světa.
 
 messages:
-  # Formát prefixu: červený Void a tmavě šedá odrážka.
-  prefix: '<#F2142B>Void &8•'
-  # Vánoční RGB přechod vytvořený ve formátu RGBirdflop (červená → zlatá → zelená).
-  brand-gradient: '&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be'
+  # Formát prefixu: sněhově bílý nápis Vánoce a decentní tmavá odrážka.
+  prefix: '<#FFFFFF>Vánoce &8•'
+  # Sněhově bílý název pro stav systému a další informační zprávy.
+  brand-gradient: '&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe'
 
 winter:
   enabled: true
