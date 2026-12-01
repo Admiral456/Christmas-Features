@@ -180,13 +180,15 @@ public final class ActivityHud implements Listener {
     }
 
     private void updateBossBar() {
-        String title;
-        double progress;
-        if (events.isActive()) {
-            title = "❄ " + events.hudType() + "  |  " + TimeFormat.mmss(events.remainingSeconds());
-            progress = Math.min(1.0, events.remainingSeconds() / (double) Math.max(1,
-                    plugin.getConfig().getInt("events." + (events.hudType().contains("dárků") ? "gifts" : "ornaments") + ".duration-seconds", 300)));
+        if (!events.isActive()) {
+            bossBar.setVisible(false);
+            return;
         }
+        String title = "❄ " + events.hudType() + "  |  " + TimeFormat.mmss(events.remainingSeconds());
+        String eventType = events.hudType().contains("dárků") ? "gifts" : "ornaments";
+        double duration = Math.max(1, plugin.getConfig().getInt(
+                "events." + eventType + ".duration-seconds", 300));
+        double progress = Math.min(1.0, events.remainingSeconds() / duration);
         bossBar.setTitle(title);
         bossBar.setProgress(Math.max(0.0, progress));
         for (Player player : Bukkit.getOnlinePlayers()) bossBar.addPlayer(player);
