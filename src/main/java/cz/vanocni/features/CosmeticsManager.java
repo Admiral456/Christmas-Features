@@ -245,7 +245,7 @@ public final class CosmeticsManager implements Listener {
                     List.of("§7Zobrazí předchozí kosmetiku."), "prev", category));
         }
         inventory.setItem(48, menuItem(Material.BARRIER, "§cSundat / vypnout",
-                List.of("§7Vypne vybraný štítek nebo vánoční stopu.", "§7U čepice vrátí původní přilbu."), "clear", category));
+                List.of("§7Vypne vybraný štítek nebo vánoční efekt.", "§7U čepice vrátí původní přilbu."), "clear", category));
         inventory.setItem(49, menuItem(Material.ARROW, "§eZpět",
                 List.of("§7Návrat do kosmetického menu."), "back", "main"));
         inventory.setItem(50, menuItem(Material.BARRIER, "§cZavřít", List.of(), "close", "close"));
