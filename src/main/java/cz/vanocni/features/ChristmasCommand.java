@@ -161,7 +161,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
 
     private void handleTrail(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|náhled|vypnout|otevřít nebo /vanoce stopa odemknout <hráč> <effect-id>");
+            RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|náhled|vypnout|otevřít nebo /vanoce stopa odemknout <hráč> <id-efektu>");
             return;
         }
 
@@ -407,9 +407,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2) {
             return switch (normalized[0]) {
-                case "event" -> filter(List.of("spustit", "ukoncit", "start", "stop"), args[1]);
+                case "event" -> filter(List.of("spustit", "ukončit", "zahájit", "start", "stop"), args[1]);
                 case "gifts" -> filter(List.of("spawn", "schovat"), args[1]);
-                case "trail" -> filter(List.of("otevrit", "vybavit", "nahled", "vypnout",
+                case "trail" -> filter(List.of("otevřít", "vybavit", "náhled", "vypnout",
                         "odemknout", "open", "equip", "preview", "clear", "give"), args[1]);
                 case "cosmetics" -> Bukkit.getOnlinePlayers().stream().map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
@@ -420,7 +420,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             };
         }
         if (args.length == 3 && normalized[0].equals("cosmetics")) {
-            return filter(List.of("stitek", "stopa", "cepice", "tag", "trail", "hat"), args[2]);
+            return filter(List.of("štítek", "stopa", "čepice", "tag", "trail", "hat"), args[2]);
         }
         if (args.length == 3 && normalized[0].equals("event") && normalized[1].equals("start")) {
             return filter(List.of("darky", "ozdoby", "gifts", "ornaments"), args[2]);
