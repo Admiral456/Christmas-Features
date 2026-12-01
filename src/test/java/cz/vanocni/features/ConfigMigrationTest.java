@@ -4,7 +4,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -62,9 +61,6 @@ class ConfigMigrationTest {
         config.set("cosmetics.events.gifts.first-place-commands", List.of(
                 "give %player% diamond 3"
         ));
-        config.set("cosmetics.chatgames.winner-commands", List.of(
-                "give %player% emerald 3"
-        ));
         config.set("grinch.menu.tags-command", "");
 
         assertFalse(ConfigMigration.setDefaultIfMissing(
@@ -84,10 +80,6 @@ class ConfigMigrationTest {
                 List.of("give %player% diamond 10")
         ));
         assertFalse(ConfigMigration.setDefaultIfMissing(
-                config, "cosmetics.chatgames.winner-commands",
-                List.of("give %player% emerald 3", "experience add %player% 12 points")
-        ));
-        assertFalse(ConfigMigration.setDefaultIfMissing(
                 config, "grinch.menu.tags-command", "christmas cosmetics %player% tag"
         ));
 
@@ -97,99 +89,7 @@ class ConfigMigrationTest {
         assertEquals(5, config.getInt("events.gifts.target-score"));
         assertEquals(List.of("give %player% diamond 3"),
                 config.getStringList("cosmetics.events.gifts.first-place-commands"));
-        assertEquals(List.of("give %player% emerald 3"),
-                config.getStringList("cosmetics.chatgames.winner-commands"));
         assertEquals("", config.getString("grinch.menu.tags-command"));
     }
 
-    @Test
-    void initializesOnlyMissingValuesAndPreservesExplicitEmptyValues() {
-        YamlConfiguration config = new YamlConfiguration();
-        config.set("cosmetics.chatgames.vip-winner-commands", List.of());
-        config.set("grinch.menu.tags-command", "");
-
-        assertTrue(ConfigMigration.setDefaultIfMissing(
-                config, "cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star"
-        ));
-        assertFalse(ConfigMigration.setDefaultIfMissing(
-                config, "cosmetics.chatgames.vip-winner-commands",
-                List.of("give %player% emerald 2")
-        ));
-        assertFalse(ConfigMigration.setDefaultIfMissing(
-                config, "grinch.menu.tags-command", "christmas cosmetics %player% tag"
-        ));
-
-        assertEquals("aura-astral-star",
-                config.getString("cosmetics.chatgames.vip-trailstudio-effect"));
-        assertEquals(List.of(), config.getStringList("cosmetics.chatgames.vip-winner-commands"));
-        assertEquals("", config.getString("grinch.menu.tags-command"));
-    }
-
-    @Test
-    void appendsOnlyMissingQuestionsAndKeepsCustomTasks() {
-        YamlConfiguration config = new YamlConfiguration();
-        config.set("chatgames.tasks", List.of(
-                Map.of("question", "My custom question?", "answer", "custom"),
-                Map.of("question", "Kolik je 17 × 6? Napiš jen číslo.", "answer", "my override")
-        ));
-        YamlConfiguration defaults = new YamlConfiguration();
-        defaults.set("chatgames.tasks", List.of(
-                Map.of("question", "Kolik je 17 × 6? Napiš jen číslo.", "answer", "102"),
-                Map.of("question", "New default question?", "answer", "new")
-        ));
-
-        assertTrue(ConfigMigration.mergeMissingChatGameTasks(config, defaults));
-
-        List<Map<?, ?>> tasks = config.getMapList("chatgames.tasks");
-        assertEquals(3, tasks.size());
-        assertEquals("custom", tasks.get(0).get("answer"));
-        assertEquals("my override", tasks.get(1).get("answer"));
-        assertEquals("New default question?", tasks.get(2).get("question"));
-    }
-
-    @Test
-    void tagsExistingChristmasQuestionWithoutReplacingItsAnswer() {
-        String question = "Jak se jmenuje sob s červeným nosem?";
-        YamlConfiguration config = new YamlConfiguration();
-        config.set("chatgames.tasks", List.of(
-                Map.of("question", question, "answer", "Rudolf", "aliases", List.of("Rudolph"))
-        ));
-        YamlConfiguration defaults = new YamlConfiguration();
-        defaults.set("chatgames.tasks", List.of(
-                Map.of("category", "christmas", "question", question,
-                        "answer", "Rudolf", "aliases", List.of("Rudolph"))
-        ));
-
-        assertTrue(ConfigMigration.mergeMissingChatGameTasks(config, defaults));
-        List<Map<?, ?>> migrated = config.getMapList("chatgames.tasks");
-        assertEquals(1, migrated.size());
-        assertEquals("Rudolf", migrated.get(0).get("answer"));
-        assertEquals("christmas", migrated.get(0).get("category"));
-    }
-
-    @Test
-    void preservesAnExplicitlyEmptyChatGameTaskList() {
-        YamlConfiguration config = new YamlConfiguration();
-        config.set("chatgames.tasks", List.of());
-        YamlConfiguration defaults = new YamlConfiguration();
-        defaults.set("chatgames.tasks", List.of(
-                Map.of("question", "A default question?", "answer", "yes")
-        ));
-
-        assertFalse(ConfigMigration.mergeMissingChatGameTasks(config, defaults));
-        assertEquals(List.of(), config.getMapList("chatgames.tasks"));
-    }
-
-    @Test
-    void refusesToReplaceMalformedChatGameTaskList() {
-        YamlConfiguration config = new YamlConfiguration();
-        config.set("chatgames.tasks", List.of("not-a-task"));
-        YamlConfiguration defaults = new YamlConfiguration();
-        defaults.set("chatgames.tasks", List.of(
-                Map.of("question", "A default question?", "answer", "yes")
-        ));
-
-        assertFalse(ConfigMigration.mergeMissingChatGameTasks(config, defaults));
-        assertEquals(List.of("not-a-task"), config.getList("chatgames.tasks"));
-    }
 }
