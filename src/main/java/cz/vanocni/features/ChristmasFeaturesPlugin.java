@@ -80,6 +80,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
             getCommand("christmas").setExecutor(command);
             getCommand("christmas").setTabCompleter(command);
         }
+        if (getCommand("traily") != null) {
+            getCommand("traily").setExecutor(command);
+            getCommand("traily").setTabCompleter(command);
+        }
 
         winterManager.start();
         snowfallManager.start();
