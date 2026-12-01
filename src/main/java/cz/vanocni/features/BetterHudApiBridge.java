@@ -32,10 +32,7 @@ public final class BetterHudApiBridge {
         addString(strings, "christmas_event_name", HudSnapshot::eventName);
         addString(strings, "christmas_event_score", HudSnapshot::eventScore);
         addString(strings, "christmas_event_time", HudSnapshot::eventTime);
-        addString(strings, "christmas_chatgame_active", HudSnapshot::chatGameActive);
-        addString(strings, "christmas_chatgame_question", HudSnapshot::chatGameQuestion);
-        addString(strings, "christmas_chatgame_time", HudSnapshot::chatGameTime);
-
+remove chat placeholders
         registered = true;
         refresh(plugin);
     }
@@ -58,23 +55,16 @@ public final class BetterHudApiBridge {
     public static void refresh(ChristmasFeaturesPlugin plugin) {
         Map<UUID, HudSnapshot> next = new HashMap<>();
         boolean eventActive = plugin.events().isActive();
-        boolean chatGameActive = plugin.chatGames().isActive();
-
+remove chat active
         BukkitAccess.onlinePlayers().forEach(player -> {
             String eventName = eventActive ? plugin.events().hudType() : "";
             String eventScore = eventActive ? plugin.events().hudScore(player) : "";
             String eventTime = eventActive ? TimeFormat.mmss(plugin.events().remainingSeconds()) : "";
-            String chatQuestion = chatGameActive ? plugin.chatGames().hudQuestionText() : "";
-            String chatTime = chatGameActive ? TimeFormat.mmss(plugin.chatGames().remainingSeconds()) : "";
-
-            next.put(player.getUniqueId(), new HudSnapshot(
+remove chat question            next.put(player.getUniqueId(), new HudSnapshot(
                     Boolean.toString(eventActive),
                     eventName,
                     eventScore,
-                    eventTime,
-                    Boolean.toString(chatGameActive),
-                    chatQuestion,
-                    chatTime
+                    eventTime
             ));
         });
         snapshots = Map.copyOf(next);
@@ -97,10 +87,7 @@ public final class BetterHudApiBridge {
             String eventActive,
             String eventName,
             String eventScore,
-            String eventTime,
-            String chatGameActive,
-            String chatGameQuestion,
-            String chatGameTime
+            String eventTime
     ) {
     }
 }
