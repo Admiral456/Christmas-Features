@@ -366,7 +366,7 @@ public final class HolidayEventManager implements Listener {
 
                         // Entity Y is its feet position. A tiny clearance avoids
                         // starting the item inside the support block's collision box.
-                        candidates.add(new Location(world, x + 0.5, surfaceY + 0.01, z + 0.5));
+                        candidates.add(new Location(world, x + 0.5, surfaceY, z + 0.5));
                     }
                 }
             }
