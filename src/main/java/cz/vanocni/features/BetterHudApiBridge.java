@@ -32,7 +32,6 @@ public final class BetterHudApiBridge {
         addString(strings, "christmas_event_name", HudSnapshot::eventName);
         addString(strings, "christmas_event_score", HudSnapshot::eventScore);
         addString(strings, "christmas_event_time", HudSnapshot::eventTime);
-remove chat placeholders
         registered = true;
         refresh(plugin);
     }
@@ -55,12 +54,11 @@ remove chat placeholders
     public static void refresh(ChristmasFeaturesPlugin plugin) {
         Map<UUID, HudSnapshot> next = new HashMap<>();
         boolean eventActive = plugin.events().isActive();
-remove chat active
         BukkitAccess.onlinePlayers().forEach(player -> {
             String eventName = eventActive ? plugin.events().hudType() : "";
             String eventScore = eventActive ? plugin.events().hudScore(player) : "";
             String eventTime = eventActive ? TimeFormat.mmss(plugin.events().remainingSeconds()) : "";
-remove chat question            next.put(player.getUniqueId(), new HudSnapshot(
+            next.put(player.getUniqueId(), new HudSnapshot(
                     Boolean.toString(eventActive),
                     eventName,
                     eventScore,
