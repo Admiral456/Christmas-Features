@@ -1,4 +1,4 @@
-# Christmas Features 1.5.11 — Paper/Purpur 1.21.10
+# Christmas Features 1.5.13 — Paper/Purpur 1.21.10
 
 Vánoční soutěže, hledání dárků, ozdoby, Grinchovo NPC, kosmetické efekty a sněžení pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
