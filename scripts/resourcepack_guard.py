@@ -21,8 +21,7 @@ from typing import Any
 TARGET_FORMAT = (69, 0)  # Java Edition 1.21.10
 OWN_NAMESPACE = "christmasfeatures"
 ALLOWED_VANILLA_OVERRIDES = {
-    "assets/minecraft/items/paper.json",
-    "assets/minecraft/items/amethyst_shard.json",
+    "assets/minecraft/items/chest.json",
 }
 MAX_ARCHIVE_FILE = 128 * 1024 * 1024
 MAX_ARCHIVE_TOTAL = 1024 * 1024 * 1024
@@ -271,8 +270,7 @@ def validate_pack(
 
     if strict_layout:
         expected = {
-            "assets/minecraft/items/paper.json",
-            "assets/minecraft/items/amethyst_shard.json",
+            "assets/minecraft/items/chest.json",
         }
         missing = expected.difference(vanilla_overrides)
         if missing:
@@ -300,8 +298,7 @@ def validate_pack(
                 )
 
     if strict_layout:
-        _extract_dispatch(files, "assets/minecraft/items/paper.json", 12022)
-        _extract_dispatch(files, "assets/minecraft/items/amethyst_shard.json", 12023)
+        _extract_dispatch(files, "assets/minecraft/items/chest.json", 912022)
 
     return {
         "files": len(files),
