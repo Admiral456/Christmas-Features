@@ -673,14 +673,14 @@ public final class CosmeticsManager implements Listener {
 
     private Cosmetic find(String category, String id) {
         if (id == null || id.isBlank()) return null;
-        if (category.equalsIgnoreCase("trail")) id = canonicalTrailId(id);
+        String normalizedId = category.equalsIgnoreCase("trail") ? canonicalTrailId(id) : id;
         List<Cosmetic> options = switch (category) {
             case "tag" -> TAGS;
             case "trail" -> TRAILS;
             case "hat" -> HATS;
             default -> List.of();
         };
-        return options.stream().filter(option -> option.id().equalsIgnoreCase(id)).findFirst().orElse(null);
+        return options.stream().filter(option -> option.id().equalsIgnoreCase(normalizedId)).findFirst().orElse(null);
     }
 
     private ItemStack menuItem(Material material, String name, List<String> lore, String category, String id) {
