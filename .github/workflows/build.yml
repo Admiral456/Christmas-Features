@@ -52,10 +52,10 @@ jobs:
       - name: Package ItemsAdder content
         run: |
           IA="target/ChristmasFeatures-ItemsAdder"
-          mkdir -p "$IA/contents/christmasfeatures/configs" "$IA/contents/christmasfeatures/models/item" "$IA/contents/christmasfeatures/textures/item"
+          mkdir -p "$IA/contents/christmasfeatures/configs" "$IA/contents/christmasfeatures/resourcepack/assets/christmasfeatures/models/item" "$IA/contents/christmasfeatures/resourcepack/assets/christmasfeatures/textures/item"
           cp integrations/ItemsAdder/contents/christmasfeatures/configs/items.yml "$IA/contents/christmasfeatures/configs/"
-          cp resourcepack/assets/christmasfeatures/models/item/christmas_gift.json "$IA/contents/christmasfeatures/models/item/"
-          cp resourcepack/assets/christmasfeatures/textures/item/christmas_gift.png "$IA/contents/christmasfeatures/textures/item/"
+          cp resourcepack/assets/christmasfeatures/models/item/christmas_gift.json "$IA/contents/christmasfeatures/resourcepack/assets/christmasfeatures/models/item/"
+          cp resourcepack/assets/christmasfeatures/textures/item/christmas_gift.png "$IA/contents/christmasfeatures/resourcepack/assets/christmasfeatures/textures/item/"
           (
             cd "$IA"
             zip -qr ../ChristmasFeatures-ItemsAdder-1.21.10.zip contents
