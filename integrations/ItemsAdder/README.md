@@ -1,0 +1,33 @@
+# ItemsAdder – Vánoční dárek
+
+Tento doplněk přidává vlastní model dárkové truhly pro Christmas Features. Je určen pro ItemsAdder 4.0.13+ a Minecraft 1.21.4+, tedy i pro server s ItemsAdder 4.0.16 a Purpurem 1.21.10.
+
+## Struktura obsahu
+
+Z instalačního ZIPu zkopíruj složku `contents/christmasfeatures` do:
+
+```
+plugins/ItemsAdder/contents/christmasfeatures/
+```
+
+V této složce musí zůstat:
+
+- `configs/items.yml` – registrace itemu `christmasfeatures:world_gift`
+- `models/item/christmas_gift.json` – vlastní model
+- `textures/item/christmas_gift.png` – textura dárku
+
+Poté na serveru spusť:
+
+```
+/iacleancache items
+/iazip
+```
+
+Hráčům se dárková truhla vykreslí přes moderní namespaced `item_model` `christmasfeatures:world_gift`. Není potřeba přepisovat `assets/minecraft/items/chest.json`, používat globální CustomModelData ani nahrazovat stávající ItemsAdder resource pack.
+
+## Důležité
+
+- Neodstraňuj ani nepřepisuj ostatní složky v `plugins/ItemsAdder/contents`.
+- Nemaž ani nenahrazuj hlavní resource pack vygenerovaný ItemsAdderem.
+- Pokud jiný plugin nebo obsah už používá přesně namespace `christmasfeatures` a item ID `world_gift`, zastav instalaci a nejprve ověř kolizi. Tento identifikátor je vyhrazený pro tento doplněk.
+- Po vygenerování packu zkontroluj log ItemsAdderu a otestuj vzhled na klientovi 1.21.10.
