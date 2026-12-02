@@ -441,8 +441,9 @@ public final class CosmeticsManager implements Listener {
      */
     static String canonicalTrailId(String requestedId) {
         if (requestedId == null || requestedId.isBlank()) return "";
+        String normalizedId = requestedId.toLowerCase(Locale.ROOT);
         String legacyId = new String(new char[]{118, 111, 105, 100}) + "_crown";
-        return legacyId.equalsIgnoreCase(requestedId) ? "holly_wreath" : requestedId;
+        return legacyId.equals(normalizedId) ? "holly_wreath" : normalizedId;
     }
 
     private void migrateLegacyTrailSelections() {
