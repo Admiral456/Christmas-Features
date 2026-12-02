@@ -314,10 +314,6 @@ public final class WorldGiftManager implements Listener {
         return isWilderness(result) ? result : null;
     }
 
-    private void spawnCycleRemoved() {
-        // Kept intentionally empty for binary/source compatibility with old integrations.
-    }
-
     public int spawnNear(Player player, int requested) {
         if (player == null || !player.isOnline() || !giftIntegrationReady) return 0;
         int count = Math.max(1, Math.min(40, requested));
@@ -355,6 +351,16 @@ public final class WorldGiftManager implements Listener {
     public int activeCount() {
         gifts.entrySet().removeIf(entry -> entry.getValue() == null || !entry.getValue().isValid());
         return gifts.size();
+    }
+
+    public boolean isChristmasGiftReady() {
+        return giftIntegrationReady;
+    }
+
+    public int chunkSpawnChancePercent() {
+        double chance = Math.max(0.0, Math.min(1.0,
+                plugin.getConfig().getDouble("gifts.chunk-spawn-chance", 0.05)));
+        return (int) Math.round(chance * 100.0);
     }
 
     private int countInWorld(World world) {
