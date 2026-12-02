@@ -35,7 +35,7 @@ public final class GrinchMenuManager implements Listener {
                         "§7pod zemí, v jeskyních a dutinách.",
                         "§eVydej se je hledat.")));
         inventory.setItem(22, item(Material.NETHER_STAR, "§6§lGrinchův stánek",
-                List.of("§7Vítej ve vánočním koutku!", "§7Vydej se hledat dárky a vyber si kosmetiku", "§7nebo si vyber vánoční kosmetiku.")));
+                List.of("§7Vítej ve vánočním koutku!", "§7Vydej se hledat dárky nebo si vyber", "§7vánoční kosmetiku a efekty.")));
         inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční štítky do chatu",
                 List.of("§7Vyber si vánoční štítek, který uvidí ostatní.", "§eKliknutím otevřeš nabídku.")));
         inventory.setItem(31, item(Material.BELL, "§c§lVánoční traily",
@@ -61,11 +61,11 @@ public final class GrinchMenuManager implements Listener {
 
     private ItemStack giftItem(Player player) {
         boolean enabled = plugin.getConfig().getBoolean("gifts.enabled", true);
-        int interval = plugin.getConfig().getInt("gifts.spawn-interval-minutes", 8);
         return item(Material.CHEST, "§c§lVánoční dárky",
                 List.of(
                         enabled ? "§7Balíčky se náhodně objevují po světě." : "§cNáhodné objevování je vypnuté.",
-                        "§7Nové dárky přibližně každých §f" + interval + "§7 minut.",
+                        "§7V každém nově načteném chunku je",
+                        "§7§f5% §7šance na nalezení dárku.",
                         "§7Aktuálně načtené: §f" + plugin.gifts().activeCount(),
                         "§7Hledej je na zemi i v jeskyních.",
                         "§ePřibliž se k dárku a automaticky ho sebereš."
@@ -115,13 +115,13 @@ public final class GrinchMenuManager implements Listener {
     private void showGiftInfo(Player player) {
         player.closeInventory();
         RewardCommands.send(plugin, player,
-                "§cVánoční balíčky se objevují náhodně v načtených oblastech světa. Přibliž se k nim a získáš dárek do inventáře.");
+                "§cNajdi balíček a seber ho. Do inventáře dostaneš dárkovou truhlu; pravým tlačítkem spustíš losování odměn.");
     }
 
     private void showCaveInfo(Player player) {
         player.closeInventory();
         RewardCommands.send(plugin, player,
-                "§bProzkoumej i jeskyně. Některé dárky se objeví pod zemí, vždy na bezpečném povrchu.");
+                "§bProzkoumej také jeskyně. Dárky se mohou objevit pod zemí, vždy na pevné a bezpečné podlaze.");
     }
 
     private void openTrailMenu(Player player) {
