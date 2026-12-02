@@ -4,11 +4,12 @@ Christmas Features 1.6.1 nepoužívá časově omezenou soutěž ani pravidelný
 
 ## Šance a opakování
 
-- Při prvním načtení chunku proběhne jeden náhodný hod s výchozí pravděpodobností **5 %**.
+- Při první návštěvě chunku hráčem proběhne jeden náhodný hod s výchozí pravděpodobností **5 %**.
 - Výsledek (úspěch i neúspěch) se uloží do Chunk#getPersistentDataContainer().
 - Již zkontrolovaný chunk nedostane další hod po restartu ani po opětovném načtení.
 - Pokud je dosažen limit aktivních dárků, chunk zůstane nezpracovaný a může dostat pokus později.
-- Plugin zpracovává již načítané chunky. Nepoužívá plugin tickets, nevynucuje načítání vzdálených chunků a negeneruje novou krajinu.
+- Hod se spouští až při skutečné návštěvě chunku hráčem (připojení, přesun do dalšího chunku nebo respawn). Samotný ChunkLoadEvent pouze obnoví existující dárky.
+- Předgenerování mapy přes Chunky ani jiný nástroj tak nezpůsobí hromadný spawn. Plugin nepoužívá plugin tickets, nevynucuje načítání vzdálených chunků a negeneruje novou krajinu.
 
 Tato pravděpodobnost je nezávislá pro každý chunk; 5 % tedy znamená přibližně jeden dárek na dvacet zkontrolovaných chunků v dlouhodobém průměru, nikoli garantovaný dárek přesně v každém dvacátém chunku.
 
