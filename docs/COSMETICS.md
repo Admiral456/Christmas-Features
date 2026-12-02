@@ -1,6 +1,6 @@
 # Vánoční kosmetika
 
-Christmas Features 1.5.9 pro Paper/Purpur 1.21.10 a Javu 21. Vestavěné traily se vykreslují serverovými částicemi, takže nevyžadují OptiFine, EMF ani klientský mod.
+Christmas Features 1.5.13 pro Paper/Purpur 1.21.10 a Javu 21. Vestavěné traily se vykreslují serverovými částicemi, takže nevyžadují OptiFine, EMF ani klientský mod.
 
 ## Vánoční traily
 
@@ -10,30 +10,30 @@ Všechny efekty používají tradiční vánoční paletu: sněhově bílou, če
 
 | Efekt | Vzhled |
 |---|---|
-| Sněhový vánoční věnec | Vločky a červené, zelené a zlaté ozdoby kolem pasu |
-| Cukrová stuha | Dvě červeno-zelené stuhy za rameny |
-| Rolničkový třpyt | Jemný zlatý prach a sněhové jiskry |
-| Santova kometa | Krátká červeno-zeleno-zlatá stopa |
-| Sob Rudolf | Zlaté stopy a červený nos |
-| Dárková mašle | Červená a zlatá mašle na horní části zad |
-| Vánoční sněžítko | Dva jemné prstence s vločkami a ozdobami |
+| Sněhový prstenec | Bílé vločky a vánoční barevné body obíhají kolem pasu |
+| Dvojitá cukrová stuha | Dvě červeno-zelené stuhy se vlní za rameny |
+| Zlatý prach | Jemný zlatý prach za hráčem s občasnou červenou jiskrou a vločkami |
+| Barevná světelná stopa | Krátká červeno-bílo-zeleno-zlatá stopa za hráčem |
+| Rudolfova stopa | Zlatobílé jiskry za hráčem a červená tečka u hlavy |
+| Dárková mašle | Dvě červené smyčky se zlatým středem na horní části zad |
+| Dvojitý sněhový prstenec | Dva obíhající prstence kolem spodní části těla |
 
 ### VIP efekty
 
 | Efekt | Vzhled |
 |---|---|
-| Vánoční andělská křídla | Zlatá křídla s červenými a zelenými odlesky |
-| Cesmínový věnec | Zelený věnec s červenými bobulemi a zlatou mašlí |
-| Vánoční stromeček | Malý zelený stromek za zády, ozdoby a hvězda |
+| Zlatá vánoční křídla | Obrys dvou zlatých křídel za rameny s červeným a zeleným akcentem |
+| Cesmínový věnec | Zelený věnec za hlavou s červenými bobulemi a zlatým třpytem |
+| Vánoční stromeček | Zelená silueta stromku za zády, barevné ozdoby a zlatá hvězda |
 | Cukrová spirála | Propletené červené a zelené stuhy |
-| Rolničková bouře | Úzké orbitální proudy v červené, zelené a zlaté |
+| Vánoční orbitální prstence | Dva úzké obíhající barevné prstence se sněhovými vločkami |
 | Betlémská hvězda | Zlatá hvězda za rameny s jemným sněžením |
-| Polární seraf | Zelená vánoční křídla s červeným a zlatým leskem |
+| Zelená křídla s aureolou | Zelený obrys křídel a červeno-zlatá aureola za hlavou |
 | Vánoční světelný řetěz | Jemné červené, zlaté a zelené světýlka kolem těla |
-| Vánoční girlanda | Zelená girlanda s červenými bobulemi a rolničkami |
-| **Plášť z padajících vloček** | Pět pravidelných řad vloček padá za rameny a vytváří široký, lehce zúžený plášť |
+| Omotaná vánoční girlanda | Zelená girlanda ve spirále s červenými bobulemi a zlatými jiskrami |
+| **Sněhový plášť** | Pět pravidelných řad vloček padá za rameny a vytváří široký, lehce zúžený plášť |
 
-Nabídka obsahuje **7 běžných a 10 VIP trailů**. Plášť z padajících vloček používá pět řad po pěti vločkách. Pořadí se střídá po jednotlivých krocích animace, takže vločky padají postupně a pravidelně místo náhodného oblaku. Ramenní spony v červené a zelené barvě drží motiv pláště pohromadě.
+Nabídka obsahuje **7 běžných a 10 VIP trailů**. Sněhový plášť používá pět řad po pěti vločkách. Pořadí se střídá po jednotlivých krocích animace, takže vločky padají postupně a pravidelně místo náhodného oblaku. Ramenní spony v červené a zelené barvě drží motiv pláště pohromadě.
 
 ## Výběr přes DeluxeMenus
 
@@ -60,7 +60,7 @@ Stejné API používá vestavěné menu i DeluxeMenus:
 ```
 
 Dostupné ID jsou:
-`snow_orbit`, `aurora_ribbon`, `stardust`, `comet_wake`, `winter_fox`, `crystal_heart`, `snow_globe`, `celestial_wings`, `void_crown`, `frost_phoenix`, `prismatic_dragon`, `celestial_tempest`, `eclipse_dragon`, `aurora_seraph`, `astral_guardian`, `frost_leviathan`, `snowfall_cloak`.
+`snow_orbit`, `aurora_ribbon`, `stardust`, `comet_wake`, `winter_fox`, `crystal_heart`, `snow_globe`, `celestial_wings`, `holly_wreath`, `frost_phoenix`, `prismatic_dragon`, `celestial_tempest`, `eclipse_dragon`, `aurora_seraph`, `astral_guardian`, `frost_leviathan`, `snowfall_cloak`.
 
 Příkaz `/vanoce stopa odemknout <hráč> <effect-id>` zůstává určený pro předání externího TrailStudio efektu; neslouží k vybavení vestavěného částicového trailu.
 
