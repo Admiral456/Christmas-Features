@@ -23,7 +23,7 @@ def repository_text_files():
 
 class RetiredBrandGuardTests(unittest.TestCase):
     def test_retired_brand_is_absent_from_repository_text(self):
-        pattern = re.compile(r"\\b" + re.escape(RETIRED_BRAND) + r"\\b")
+        pattern = re.compile(r"\b" + re.escape(RETIRED_BRAND) + r"\b")
         matches = []
         for path, content in repository_text_files():
             if pattern.search(content):
