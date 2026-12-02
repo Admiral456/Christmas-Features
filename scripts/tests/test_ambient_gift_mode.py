@@ -34,9 +34,24 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn("ItemDisplay.class", source)
         self.assertIn("HeightMap.MOTION_BLOCKING_NO_LEAVES", source)
         self.assertIn("rayTraceBlocks", source)
-        self.assertIn("Material.PAPER", source)
-        self.assertIn("meta.setCustomModelData(12022)", source)
+        self.assertIn("Material.CHEST", source)
+        self.assertIn("meta.setCustomModelData(912022)", source)
+        self.assertIn("christmasgift give 1", source)
+        self.assertIn("Christmas Gift", source)
         self.assertNotIn("world.dropItem(", source)
+
+    def test_gifts_are_rolled_once_per_chunk_at_five_percent(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn('getDouble("gifts.chunk-spawn-chance", 0.05)', source)
+        self.assertIn('NamespacedKey(plugin, "world_gift_spawn_attempted")', source)
+        self.assertIn("chunk.getPersistentDataContainer().set(chunkAttempted", source)
+        self.assertIn("attemptChunkSpawn(event.getChunk())", source)
+
+    def test_collected_gift_is_given_by_christmasgift_not_a_fake_item(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn('"christmasgift give 1 " + player.getName()', source)
+        self.assertIn('new ItemStack(Material.CHEST)', source)
+        self.assertNotIn("player.getInventory().addItem(giftStack())", source)
 
     def test_gift_spawner_respects_claim_protection_plugins(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
@@ -52,6 +67,8 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn("gifts:", source)
         self.assertIn("enabled: true", source)
         self.assertIn("cave-chance: 0.25", source)
+        self.assertIn("chunk-spawn-chance: 0.05", source)
+        self.assertNotIn("spawn-interval-minutes", source)
         self.assertNotIn("\nevents:\n", source)
         self.assertNotIn("\nhud:\n", source)
         self.assertNotIn("cosmetics.events", source)
