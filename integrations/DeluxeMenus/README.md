@@ -1,11 +1,11 @@
 # DeluxeMenus – Vánoční traily
 
-Tato integrace přidává samostatnou nabídku `christmas_trails` pro 17 vestavěných trailů Christmas Features 1.5.9.
+Tato integrace přidává samostatnou nabídku `christmas_trails` pro 17 vestavěných trailů Christmas Features 1.5.13.
 
 ## Požadavky
 
 - Paper/Purpur 1.21.10 a Java 21.
-- Vánoční plugin Void 1.5.8.
+- Christmas Features 1.5.13.
 - DeluxeMenus – volitelný doplněk; bez něj zůstává vestavěné kosmetické menu funkční.
 - PlaceholderAPI – DeluxeMenus jej vyžaduje.
 
