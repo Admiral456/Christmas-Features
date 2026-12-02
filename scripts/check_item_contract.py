@@ -1,163 +1,67 @@
 #!/usr/bin/env python3
-"""Check that Java-created custom items match the shipped resource-pack models."""
+"""Verify the ChristmasGift legacy-item bridge and resource-pack isolation."""
 from __future__ import annotations
 
 import argparse
-import json
-import re
 import sys
 from pathlib import Path
-from typing import Any
-
-
-EXPECTED = {
-    "gifts": {
-        "material": "PAPER",
-        "custom_model_data": 12022,
-        "item_definition": "assets/minecraft/items/paper.json",
-        "model_id": "christmasfeatures:item/christmas_gift",
-    },
-    "ornaments": {
-        "material": "AMETHYST_SHARD",
-        "custom_model_data": 12023,
-        "item_definition": "assets/minecraft/items/amethyst_shard.json",
-        "model_id": "christmasfeatures:item/christmas_ornament",
-    },
-}
 
 
 class ContractError(Exception):
-    """Raised when Java item creation and the resource pack do not agree."""
-
-
-def _json_file(pack_root: Path, relative_path: str) -> dict[str, Any]:
-    path = pack_root / relative_path
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise ContractError(f"Chybí soubor resource packu: {relative_path}") from exc
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ContractError(f"Neplatný JSON v {relative_path}: {exc}") from exc
-    if not isinstance(value, dict):
-        raise ContractError(f"{relative_path} musí obsahovat JSON objekt.")
-    return value
+    """Raised when the world gift item cannot safely trigger ChristmasGift."""
 
 
 def verify_contract(java_source: str, pack_root: Path) -> list[str]:
-    material_match = re.search(
-        r'Material\s+base\s*=\s*type\.equals\("gifts"\)\s*'
-        r'\?\s*Material\.(\w+)\s*:\s*Material\.(\w+)\s*;',
-        java_source,
-    )
-    if not material_match:
-        raise ContractError(
-            "V HolidayEventManager.java nebylo nalezeno očekávané mapování "
-            "gifts/ornaments na základní Material."
-        )
-    materials = {
-        "gifts": material_match.group(1),
-        "ornaments": material_match.group(2),
+    required = {
+        "ChristmasGift plugin lookup": 'getPlugin("ChristmasGift")',
+        "legacy gift compatibility setting": 'gift.accept-legacy-items',
+        "native gift material": "Material.CHEST",
+        "configured ChristmasGift item name": 'gift.display-name',
+        "configured ChristmasGift item lore": 'gift.lore',
+        "grounded display": "ItemDisplay.ItemDisplayTransform.GROUND",
+        "exact ground contact": "hit.getHitPosition().getY()",
+        "one-time chunk marker": "christmas_gift_spawn_checked",
+        "5 percent default chance": '"gifts.chunk-spawn-chance", 0.05',
     }
+    missing = [label for label, token in required.items() if token not in java_source]
+    if missing:
+        raise ContractError("WorldGiftManager.java: chybí " + ", ".join(missing) + ".")
 
-    branch_match = re.search(
-        r'if\s*\(\s*type\.equals\("gifts"\)\s*\)\s*'
-        r'\{(?P<gifts>.*?)\}\s*else\s*\{(?P<ornaments>.*?)\}',
-        java_source,
-        re.DOTALL,
-    )
-    if not branch_match:
+    if "new ItemStack(Material.PAPER" in java_source or "setCustomModelData(" in java_source:
         raise ContractError(
-            "V HolidayEventManager.java nebyly nalezeny samostatné větve "
-            "pro vytvoření dárku a ozdoby."
+            "Christmas Features nesmí vytvářet vlastní papírový dárek ani CustomModelData; "
+            "musí použít předmět ChristmasGift."
         )
 
-    summaries: list[str] = []
-    for item_type, specification in EXPECTED.items():
-        actual_material = materials[item_type]
-        if actual_material != specification["material"]:
-            raise ContractError(
-                f"{item_type}: Java používá Material.{actual_material}, ale resource "
-                f"pack očekává Material.{specification['material']}."
-            )
+    if "gift.accept-legacy-items", "false" in java_source:
+        raise ContractError("Neplatná kontrola nastavení gift.accept-legacy-items.")
 
-        branch = branch_match.group(item_type)
-        values = re.findall(r"setCustomModelData\s*\(\s*(\d+)\s*\)", branch)
-        if len(values) != 1:
-            raise ContractError(
-                f"{item_type}: očekávána právě jedna hodnota setCustomModelData, "
-                f"nalezeno {len(values)}."
-            )
-        java_value = int(values[0])
-        expected_value = specification["custom_model_data"]
-        if java_value != expected_value:
-            raise ContractError(
-                f"{item_type}: Java používá CustomModelData {java_value}, "
-                f"resource pack očekává {expected_value}."
-            )
-
-        definition = _json_file(pack_root, specification["item_definition"])
-        model = definition.get("model")
-        if not isinstance(model, dict):
-            raise ContractError(
-                f"{item_type}: {specification['item_definition']} nemá objekt model."
-            )
-        if (
-            model.get("type") != "minecraft:range_dispatch"
-            or model.get("property") != "minecraft:custom_model_data"
-            or model.get("index") != 0
-        ):
-            raise ContractError(
-                f"{item_type}: model musí používat range_dispatch nad "
-                "custom_model_data index 0."
-            )
-
-        entries = model.get("entries")
-        if not isinstance(entries, list):
-            raise ContractError(f"{item_type}: v item definition chybí entries.")
-        matching = [
-            entry for entry in entries
-            if isinstance(entry, dict)
-            and entry.get("threshold") == expected_value
-        ]
-        if len(matching) != 1:
-            raise ContractError(
-                f"{item_type}: pro CustomModelData {expected_value} musí existovat "
-                f"právě jeden modelový záznam, nalezeno {len(matching)}."
-            )
-
-        model_reference = matching[0].get("model")
-        if (
-            not isinstance(model_reference, dict)
-            or model_reference.get("type") != "minecraft:model"
-            or model_reference.get("model") != specification["model_id"]
-        ):
-            raise ContractError(
-                f"{item_type}: CustomModelData {expected_value} neukazuje na "
-                f"{specification['model_id']}."
-            )
-
-        model_namespace, model_path = specification["model_id"].split(":", 1)
-        model_file = pack_root / "assets" / model_namespace / "models" / f"{model_path}.json"
-        if not model_file.is_file():
-            raise ContractError(
-                f"{item_type}: chybí cílový model {model_file.relative_to(pack_root)}."
-            )
-
-        summaries.append(
-            f"{item_type}: Material.{actual_material}, CustomModelData {java_value} "
-            f"-> {specification['model_id']}"
+    vanilla_assets = []
+    if pack_root.exists():
+        for path in pack_root.rglob("*"):
+            if path.is_file() and path.relative_to(pack_root).as_posix().startswith("assets/minecraft/"):
+                vanilla_assets.append(path.relative_to(pack_root).as_posix())
+    if vanilla_assets:
+        raise ContractError(
+            "Resource pack Christmas Features přepisuje vanilla soubory: "
+            + ", ".join(sorted(vanilla_assets))
         )
-    return summaries
+
+    return [
+        "ChristmasGift: CHEST legacy item, konfigurace a sběr používají původní loot pluginu.",
+        "Spawn: 5% jednorázový hod na chunk; dárek se umisťuje na skutečný povrch.",
+        "Resource pack: žádné vanilla asset override; ItemsAdder a ostatní packy zůstávají nedotčené.",
+    ]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify Java event item IDs and the resource-pack item models."
+        description="Verify ChristmasGift world-item integration and resource-pack isolation."
     )
     parser.add_argument(
         "--java",
-        default="src/main/java/cz/vanocni/features/HolidayEventManager.java",
-        help="Path to HolidayEventManager.java",
+        default="src/main/java/cz/vanocni/features/WorldGiftManager.java",
+        help="Path to WorldGiftManager.java",
     )
     parser.add_argument("--pack", default="resourcepack", help="Resource-pack directory")
     args = parser.parse_args()
