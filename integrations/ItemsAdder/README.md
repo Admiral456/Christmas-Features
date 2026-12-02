@@ -25,6 +25,17 @@ Poté na serveru spusť:
 
 Hráčům se dárková truhla vykreslí přes moderní namespaced `item_model` `christmasfeatures:world_gift`. Není potřeba přepisovat `assets/minecraft/items/chest.json`, používat globální CustomModelData ani nahrazovat stávající ItemsAdder resource pack.
 
+## Aktualizace ze starší verze Christmas Features
+
+Pokud už máš nainstalovaný předchozí ItemsAdder balíček Christmas Features, před rozbalením nové verze odstraň pouze jeho zastaralé soubory:
+
+- `contents/christmasfeatures/resourcepack/assets/minecraft/items/paper.json`
+- `contents/christmasfeatures/resourcepack/assets/minecraft/items/amethyst_shard.json`
+- `contents/christmasfeatures/resourcepack/assets/christmasfeatures/models/item/christmas_ornament.json`
+- `contents/christmasfeatures/resourcepack/assets/christmasfeatures/textures/item/christmas_ornament.png`
+
+Jde o staré vánoční assety; nové dárky je už nepotřebují. Ostatní obsah a namespace jiných pluginů ponech beze změny. Potom rozbal nový ZIP a spusť znovu `/iacleancache items` a `/iazip`.
+
 ## Důležité
 
 - Neodstraňuj ani nepřepisuj ostatní složky v `plugins/ItemsAdder/contents`.
