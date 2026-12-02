@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that Java-created custom items match the shipped resource-pack models."""
+"""Verify the world-gift item contract against the Minecraft resource pack."""
 from __future__ import annotations
 
 import argparse
@@ -10,24 +10,14 @@ from pathlib import Path
 from typing import Any
 
 
-EXPECTED = {
-    "gifts": {
-        "material": "PAPER",
-        "custom_model_data": 12022,
-        "item_definition": "assets/minecraft/items/paper.json",
-        "model_id": "christmasfeatures:item/christmas_gift",
-    },
-    "ornaments": {
-        "material": "AMETHYST_SHARD",
-        "custom_model_data": 12023,
-        "item_definition": "assets/minecraft/items/amethyst_shard.json",
-        "model_id": "christmasfeatures:item/christmas_ornament",
-    },
-}
+MATERIAL = "CHEST"
+CUSTOM_MODEL_DATA = 912022
+ITEM_DEFINITION = "assets/minecraft/items/chest.json"
+MODEL_ID = "christmasfeatures:item/christmas_gift"
 
 
 class ContractError(Exception):
-    """Raised when Java item creation and the resource pack do not agree."""
+    """Raised when Java-created gifts and their resource-pack model disagree."""
 
 
 def _json_file(pack_root: Path, relative_path: str) -> dict[str, Any]:
@@ -44,127 +34,97 @@ def _json_file(pack_root: Path, relative_path: str) -> dict[str, Any]:
 
 
 def verify_contract(java_source: str, pack_root: Path) -> list[str]:
-    material_match = re.search(
-        r'Material\s+base\s*=\s*type\.equals\("gifts"\)\s*'
-        r'\?\s*Material\.(\w+)\s*:\s*Material\.(\w+)\s*;',
-        java_source,
-    )
-    if not material_match:
+    if not re.search(r"new\\s+ItemStack\\s*\\(\\s*Material\\.CHEST\\s*\\)", java_source):
+        raise ContractError("WorldGiftManager musí vytvářet dárkovou truhlu Material.CHEST.")
+
+    model_values = re.findall(r"setCustomModelData\\s*\\(\\s*(\\d+)\\s*\\)", java_source)
+    if len(model_values) != 1:
         raise ContractError(
-            "V HolidayEventManager.java nebylo nalezeno očekávané mapování "
-            "gifts/ornaments na základní Material."
+            "WorldGiftManager musí pro dárkovou truhlu nastavit právě jednu hodnotu CustomModelData."
         )
-    materials = {
-        "gifts": material_match.group(1),
-        "ornaments": material_match.group(2),
-    }
-
-    branch_match = re.search(
-        r'if\s*\(\s*type\.equals\("gifts"\)\s*\)\s*'
-        r'\{(?P<gifts>.*?)\}\s*else\s*\{(?P<ornaments>.*?)\}',
-        java_source,
-        re.DOTALL,
-    )
-    if not branch_match:
+    java_value = int(model_values[0])
+    if java_value != CUSTOM_MODEL_DATA:
         raise ContractError(
-            "V HolidayEventManager.java nebyly nalezeny samostatné větve "
-            "pro vytvoření dárku a ozdoby."
+            f"Java používá CustomModelData {java_value}, resource pack očekává {CUSTOM_MODEL_DATA}."
         )
 
-    summaries: list[str] = []
-    for item_type, specification in EXPECTED.items():
-        actual_material = materials[item_type]
-        if actual_material != specification["material"]:
-            raise ContractError(
-                f"{item_type}: Java používá Material.{actual_material}, ale resource "
-                f"pack očekává Material.{specification['material']}."
-            )
-
-        branch = branch_match.group(item_type)
-        values = re.findall(r"setCustomModelData\s*\(\s*(\d+)\s*\)", branch)
-        if len(values) != 1:
-            raise ContractError(
-                f"{item_type}: očekávána právě jedna hodnota setCustomModelData, "
-                f"nalezeno {len(values)}."
-            )
-        java_value = int(values[0])
-        expected_value = specification["custom_model_data"]
-        if java_value != expected_value:
-            raise ContractError(
-                f"{item_type}: Java používá CustomModelData {java_value}, "
-                f"resource pack očekává {expected_value}."
-            )
-
-        definition = _json_file(pack_root, specification["item_definition"])
-        model = definition.get("model")
-        if not isinstance(model, dict):
-            raise ContractError(
-                f"{item_type}: {specification['item_definition']} nemá objekt model."
-            )
-        if (
-            model.get("type") != "minecraft:range_dispatch"
-            or model.get("property") != "minecraft:custom_model_data"
-            or model.get("index") != 0
-        ):
-            raise ContractError(
-                f"{item_type}: model musí používat range_dispatch nad "
-                "custom_model_data index 0."
-            )
-
-        entries = model.get("entries")
-        if not isinstance(entries, list):
-            raise ContractError(f"{item_type}: v item definition chybí entries.")
-        matching = [
-            entry for entry in entries
-            if isinstance(entry, dict)
-            and entry.get("threshold") == expected_value
-        ]
-        if len(matching) != 1:
-            raise ContractError(
-                f"{item_type}: pro CustomModelData {expected_value} musí existovat "
-                f"právě jeden modelový záznam, nalezeno {len(matching)}."
-            )
-
-        model_reference = matching[0].get("model")
-        if (
-            not isinstance(model_reference, dict)
-            or model_reference.get("type") != "minecraft:model"
-            or model_reference.get("model") != specification["model_id"]
-        ):
-            raise ContractError(
-                f"{item_type}: CustomModelData {expected_value} neukazuje na "
-                f"{specification['model_id']}."
-            )
-
-        model_namespace, model_path = specification["model_id"].split(":", 1)
-        model_file = pack_root / "assets" / model_namespace / "models" / f"{model_path}.json"
-        if not model_file.is_file():
-            raise ContractError(
-                f"{item_type}: chybí cílový model {model_file.relative_to(pack_root)}."
-            )
-
-        summaries.append(
-            f"{item_type}: Material.{actual_material}, CustomModelData {java_value} "
-            f"-> {specification['model_id']}"
+    if "Christmas Gift" not in java_source or "christmasgift give 1" not in java_source:
+        raise ContractError(
+            "Sběr musí volat /christmasgift give 1 <hráč> a zachovat identifikátor Christmas Gift."
         )
-    return summaries
+
+    definition = _json_file(pack_root, ITEM_DEFINITION)
+    model = definition.get("model")
+    if not isinstance(model, dict):
+        raise ContractError(f"{ITEM_DEFINITION} nemá objekt model.")
+    if (
+        model.get("type") != "minecraft:range_dispatch"
+        or model.get("property") != "minecraft:custom_model_data"
+        or model.get("index") != 0
+    ):
+        raise ContractError(
+            f"{ITEM_DEFINITION} musí používat range_dispatch nad custom_model_data index 0."
+        )
+
+    entries = model.get("entries")
+    if not isinstance(entries, list):
+        raise ContractError(f"V {ITEM_DEFINITION} chybí entries.")
+    matching = [
+        entry for entry in entries
+        if isinstance(entry, dict) and entry.get("threshold") == CUSTOM_MODEL_DATA
+    ]
+    if len(matching) != 1:
+        raise ContractError(
+            f"Pro CustomModelData {CUSTOM_MODEL_DATA} musí existovat právě jeden modelový záznam, "
+            f"nalezeno {len(matching)}."
+        )
+
+    model_reference = matching[0].get("model")
+    if (
+        not isinstance(model_reference, dict)
+        or model_reference.get("type") != "minecraft:model"
+        or model_reference.get("model") != MODEL_ID
+    ):
+        raise ContractError(
+            f"CustomModelData {CUSTOM_MODEL_DATA} neukazuje na {MODEL_ID}."
+        )
+
+    model_namespace, model_path = MODEL_ID.split(":", 1)
+    model_file = pack_root / "assets" / model_namespace / "models" / f"{model_path}.json"
+    if not model_file.is_file():
+        raise ContractError(
+            f"Chybí cílový model {model_file.relative_to(pack_root)}."
+        )
+    document = _json_file(pack_root, model_file.relative_to(pack_root).as_posix())
+    textures = document.get("textures")
+    if not isinstance(textures, dict) or textures.get("layer0") != "christmasfeatures:item/christmas_gift":
+        raise ContractError("Model dárku musí používat texturu christmasfeatures:item/christmas_gift.")
+    texture_file = (
+        pack_root / "assets/christmasfeatures/textures/item/christmas_gift.png"
+    )
+    if not texture_file.is_file():
+        raise ContractError("Chybí textura assets/christmasfeatures/textures/item/christmas_gift.png.")
+
+    return [
+        f"gifts: Material.{MATERIAL}, CustomModelData {java_value} -> {MODEL_ID}",
+        "pickup: používá oficiální dárkový předmět ChristmasGift (CHEST) a jeho losování",
+    ]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify Java event item IDs and the resource-pack item models."
+        description="Verify Java world gifts, ChristmasGift handoff and resource-pack model."
     )
     parser.add_argument(
         "--java",
-        default="src/main/java/cz/vanocni/features/HolidayEventManager.java",
-        help="Path to HolidayEventManager.java",
+        default="src/main/java/cz/vanocni/features/WorldGiftManager.java",
+        help="Path to WorldGiftManager.java",
     )
     parser.add_argument("--pack", default="resourcepack", help="Resource-pack directory")
     args = parser.parse_args()
 
     try:
-        java_source = Path(args.java).read_text(encoding="utf-8")
-        for summary in verify_contract(java_source, Path(args.pack)):
+        for summary in verify_contract(Path(args.java).read_text(encoding="utf-8"), Path(args.pack)):
             print(f"OK: {summary}")
     except (OSError, ContractError) as exc:
         print(f"CHYBA: {exc}", file=sys.stderr)
