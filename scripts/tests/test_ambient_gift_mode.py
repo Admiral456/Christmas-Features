@@ -42,7 +42,7 @@ class AmbientGiftModeTests(unittest.TestCase):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
         self.assertIn('isPluginEnabled("WorldGuard")', source)
         self.assertIn('isPluginEnabled("Residence")', source)
-        self.assertIn('"BUILD"', source) if False else None
+        self.assertIn('getField("BUILD")', source)
         self.assertIn('"use"', source)
         self.assertIn('"build"', source)
 
