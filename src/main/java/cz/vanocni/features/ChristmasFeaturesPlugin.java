@@ -182,7 +182,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 getConfig(), "messages.prefix", "<#F2142B>Vánoce &8•"
         );
         changed |= ConfigMigration.replaceIfEquals(
-                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•", "<#F2142B>Vánoce &8•"
+                getConfig(), "messages.prefix", "<#F2142B>Vánoce &8•", "<#F2142B>Vánoce &8•"
         );
         changed |= ConfigMigration.replaceIfEquals(
                 getConfig(), "messages.brand-gradient",
