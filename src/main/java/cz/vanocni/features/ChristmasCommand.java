@@ -288,7 +288,6 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         args[0] = switch (args[0].toLowerCase(Locale.ROOT)) {
             case "pomoc", "napoveda", "nápověda" -> "help";
             case "stav" -> "status";
-            case "udalost", "událost" -> "event";
             case "darky", "dárky", "gift", "gifts" -> "gifts";
             case "kosmetika" -> "cosmetics";
             case "stopa", "stopy", "trail" -> "trail";
@@ -298,20 +297,6 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         };
         if (args.length > 1) {
             switch (args[0]) {
-                case "event" -> {
-                    args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
-                        case "spustit", "start", "zahajit", "zahájit" -> "start";
-                        case "ukoncit", "ukončit", "zastavit", "stop" -> "stop";
-                        default -> args[1].toLowerCase(Locale.ROOT);
-                    };
-                    if (args.length > 2) {
-                        args[2] = switch (args[2].toLowerCase(Locale.ROOT)) {
-                            case "darky", "dárky", "gift" -> "gifts";
-                            case "ozdoby", "ornamenty", "ornaments" -> "ornaments";
-                            default -> args[2].toLowerCase(Locale.ROOT);
-                        };
-                    }
-                }
                 case "gifts" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
                     case "vytvorit", "vytvořit", "rozmistit", "rozmístit", "spawn" -> "spawn";
                     case "schovat", "odstranit", "hide", "remove" -> "hide";
@@ -356,13 +341,12 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String[] normalized = normalizeArguments(args);
         List<String> suggestions = new ArrayList<>();
         if (args.length == 1) {
-            return filter(List.of("pomoc", "stav", "událost", "dárky", "traily", "kosmetika", "stopa",
-                    "grinch", "npc", "zima", "obnovit", "help", "status", "event",
+            return filter(List.of("pomoc", "stav", "dárky", "traily", "kosmetika", "stopa",
+                    "grinch", "npc", "zima", "obnovit", "help", "status",
                     "gifts", "trail", "cosmetics", "winter", "reload"), args[0]);
         }
         if (args.length == 2) {
             return switch (normalized[0]) {
-                case "event" -> filter(List.of("spustit", "ukončit", "zahájit", "start", "stop"), args[1]);
                 case "gifts" -> filter(List.of("spawn", "schovat"), args[1]);
                 case "trail" -> filter(List.of("otevřít", "vybavit", "náhled", "vypnout",
                         "odemknout", "open", "equip", "preview", "clear", "give"), args[1]);
@@ -376,9 +360,6 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 3 && normalized[0].equals("cosmetics")) {
             return filter(List.of("štítek", "stopa", "čepice", "tag", "trail", "hat"), args[2]);
-        }
-        if (args.length == 3 && normalized[0].equals("event") && normalized[1].equals("start")) {
-            return filter(List.of("darky", "ozdoby", "gifts", "ornaments"), args[2]);
         }
         if (args.length == 3 && normalized[0].equals("trail")) {
             if (normalized[1].equals("give")) {
