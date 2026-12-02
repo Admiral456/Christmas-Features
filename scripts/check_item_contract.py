@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the world-gift item contract against the Minecraft resource pack."""
+"""Verify the world-gift item model and ChristmasGift handoff."""
 from __future__ import annotations
 
 import argparse
@@ -10,10 +10,9 @@ from pathlib import Path
 from typing import Any
 
 
-MATERIAL = "CHEST"
-CUSTOM_MODEL_DATA = 912022
-ITEM_DEFINITION = "assets/minecraft/items/chest.json"
+MODEL_DEFINITION = "assets/christmasfeatures/items/world_gift.json"
 MODEL_ID = "christmasfeatures:item/christmas_gift"
+ITEM_MODEL_KEY = "christmasfeatures:world_gift"
 
 
 class ContractError(Exception):
@@ -37,15 +36,13 @@ def verify_contract(java_source: str, pack_root: Path) -> list[str]:
     if not re.search(r"new\\s+ItemStack\\s*\\(\\s*Material\\.CHEST\\s*\\)", java_source):
         raise ContractError("WorldGiftManager musí vytvářet dárkovou truhlu Material.CHEST.")
 
-    model_values = re.findall(r"setCustomModelData\\s*\\(\\s*(\\d+)\\s*\\)", java_source)
-    if len(model_values) != 1:
+    key_pattern = (
+        r"setItemModel\\s*\\(\\s*new\\s+org\\.bukkit\\.NamespacedKey"
+        r"\\s*\\(\\s*plugin\\s*,\\s*\"world_gift\"\\s*\\)\\s*\\)"
+    )
+    if not re.search(key_pattern, java_source):
         raise ContractError(
-            "WorldGiftManager musí pro dárkovou truhlu nastavit právě jednu hodnotu CustomModelData."
-        )
-    java_value = int(model_values[0])
-    if java_value != CUSTOM_MODEL_DATA:
-        raise ContractError(
-            f"Java používá CustomModelData {java_value}, resource pack očekává {CUSTOM_MODEL_DATA}."
+            f"WorldGiftManager musí nastavit namespaced item model {ITEM_MODEL_KEY}."
         )
 
     if "Christmas Gift" not in java_source or "christmasgift give 1" not in java_source:
@@ -53,40 +50,15 @@ def verify_contract(java_source: str, pack_root: Path) -> list[str]:
             "Sběr musí volat /christmasgift give 1 <hráč> a zachovat identifikátor Christmas Gift."
         )
 
-    definition = _json_file(pack_root, ITEM_DEFINITION)
+    definition = _json_file(pack_root, MODEL_DEFINITION)
     model = definition.get("model")
-    if not isinstance(model, dict):
-        raise ContractError(f"{ITEM_DEFINITION} nemá objekt model.")
     if (
-        model.get("type") != "minecraft:range_dispatch"
-        or model.get("property") != "minecraft:custom_model_data"
-        or model.get("index") != 0
+        not isinstance(model, dict)
+        or model.get("type") != "minecraft:model"
+        or model.get("model") != MODEL_ID
     ):
         raise ContractError(
-            f"{ITEM_DEFINITION} musí používat range_dispatch nad custom_model_data index 0."
-        )
-
-    entries = model.get("entries")
-    if not isinstance(entries, list):
-        raise ContractError(f"V {ITEM_DEFINITION} chybí entries.")
-    matching = [
-        entry for entry in entries
-        if isinstance(entry, dict) and entry.get("threshold") == CUSTOM_MODEL_DATA
-    ]
-    if len(matching) != 1:
-        raise ContractError(
-            f"Pro CustomModelData {CUSTOM_MODEL_DATA} musí existovat právě jeden modelový záznam, "
-            f"nalezeno {len(matching)}."
-        )
-
-    model_reference = matching[0].get("model")
-    if (
-        not isinstance(model_reference, dict)
-        or model_reference.get("type") != "minecraft:model"
-        or model_reference.get("model") != MODEL_ID
-    ):
-        raise ContractError(
-            f"CustomModelData {CUSTOM_MODEL_DATA} neukazuje na {MODEL_ID}."
+            f"{MODEL_DEFINITION} musí odkazovat na {MODEL_ID}."
         )
 
     model_namespace, model_path = MODEL_ID.split(":", 1)
@@ -106,14 +78,14 @@ def verify_contract(java_source: str, pack_root: Path) -> list[str]:
         raise ContractError("Chybí textura assets/christmasfeatures/textures/item/christmas_gift.png.")
 
     return [
-        f"gifts: Material.{MATERIAL}, CustomModelData {java_value} -> {MODEL_ID}",
+        f"item_model: {ITEM_MODEL_KEY} -> {MODEL_ID}",
         "pickup: používá oficiální dárkový předmět ChristmasGift (CHEST) a jeho losování",
     ]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify Java world gifts, ChristmasGift handoff and resource-pack model."
+        description="Verify Java world gifts, ChristmasGift handoff and namespaced item model."
     )
     parser.add_argument(
         "--java",
