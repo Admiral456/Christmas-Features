@@ -37,7 +37,7 @@ def dispatch(threshold, model_id):
         "entries": [{"threshold": threshold, "model": {
             "type": "minecraft:model", "model": model_id
         }}],
-        "fallback": {"type": "minecraft:model", "model": "minecraft:item/paper"},
+        "fallback": {"type": "minecraft:model", "model": "minecraft:item/chest"},
     }
 
 
@@ -51,8 +51,7 @@ class ResourcePackGuardTests(unittest.TestCase):
             validate_pngs=True,
         )
         self.assertEqual(report["vanilla_overrides"], [
-            "assets/minecraft/items/amethyst_shard.json",
-            "assets/minecraft/items/paper.json",
+            "assets/minecraft/items/chest.json",
         ])
         self.assertEqual(report["format_min"], (69, 0))
         self.assertEqual(report["format_max"], (69, 0))
@@ -60,17 +59,17 @@ class ResourcePackGuardTests(unittest.TestCase):
     def test_existing_vanilla_model_is_preserved_as_fallback(self):
         old_model = {
             "type": "minecraft:model",
-            "model": "minecraft:item/paper",
+            "model": "minecraft:item/chest",
         }
         base_meta = metadata("existing server pack")
         base = {
             "pack.mcmeta": base_meta,
-            "assets/minecraft/items/paper.json": encoded({"model": old_model}),
+            "assets/minecraft/items/chest.json": encoded({"model": old_model}),
         }
         addon = {
             "pack.mcmeta": metadata("ChristmasFeatures"),
-            "assets/minecraft/items/paper.json": encoded({
-                "model": dispatch(12022, "christmasfeatures:item/christmas_gift")
+            "assets/minecraft/items/chest.json": encoded({
+                "model": dispatch(912022, "christmasfeatures:item/christmas_gift")
             }),
             "assets/christmasfeatures/models/item/christmas_gift.json": encoded({
                 "parent": "minecraft:item/generated",
@@ -79,12 +78,12 @@ class ResourcePackGuardTests(unittest.TestCase):
         }
 
         merged, actions = guard.merge_pack_files(base, addon)
-        result = json.loads(merged["assets/minecraft/items/paper.json"])
-        self.assertEqual(result["model"]["entries"][0]["threshold"], 12022)
+        result = json.loads(merged["assets/minecraft/items/chest.json"])
+        self.assertEqual(result["model"]["entries"][0]["threshold"], 912022)
         self.assertEqual(result["model"]["fallback"], old_model)
         self.assertEqual(merged["pack.mcmeta"], base_meta)
-        self.assertEqual(base["assets/minecraft/items/paper.json"], encoded({"model": old_model}))
-        self.assertIn("merged item definition: assets/minecraft/items/paper.json", actions)
+        self.assertEqual(base["assets/minecraft/items/chest.json"], encoded({"model": old_model}))
+        self.assertIn("merged item definition: assets/minecraft/items/chest.json", actions)
         self.assertIn(
             "assets/christmasfeatures/models/item/christmas_gift.json", merged
         )
@@ -96,24 +95,24 @@ class ResourcePackGuardTests(unittest.TestCase):
             "model": {"type": "minecraft:model", "model": "serverpack:item/server_paper"},
         }]
         existing["fallback"] = {
-            "type": "minecraft:model", "model": "minecraft:item/paper"
+            "type": "minecraft:model", "model": "minecraft:item/chest"
         }
         base = {
             "pack.mcmeta": metadata("server"),
-            "assets/minecraft/items/paper.json": encoded({"model": existing}),
+            "assets/minecraft/items/chest.json": encoded({"model": existing}),
         }
         addon = {
             "pack.mcmeta": metadata("addon"),
-            "assets/minecraft/items/paper.json": encoded({
-                "model": dispatch(12022, "christmasfeatures:item/christmas_gift")
+            "assets/minecraft/items/chest.json": encoded({
+                "model": dispatch(912022, "christmasfeatures:item/christmas_gift")
             }),
         }
 
         merged, _ = guard.merge_pack_files(base, addon)
-        model = json.loads(merged["assets/minecraft/items/paper.json"])["model"]
+        model = json.loads(merged["assets/minecraft/items/chest.json"])["model"]
         self.assertEqual(
             [entry["threshold"] for entry in model["entries"]],
-            [1000, 12022],
+            [1000, 912022],
         )
         self.assertEqual(model["fallback"], existing["fallback"])
 
@@ -134,15 +133,15 @@ class ResourcePackGuardTests(unittest.TestCase):
         )
 
     def test_duplicate_custom_model_data_threshold_stops_merge(self):
-        existing = dispatch(12022, "serverpack:item/server_paper")
+        existing = dispatch(912022, "serverpack:item/server_paper")
         base = {
             "pack.mcmeta": metadata("server"),
-            "assets/minecraft/items/paper.json": encoded({"model": existing}),
+            "assets/minecraft/items/chest.json": encoded({"model": existing}),
         }
         addon = {
             "pack.mcmeta": metadata("addon"),
-            "assets/minecraft/items/paper.json": encoded({
-                "model": dispatch(12022, "christmasfeatures:item/christmas_gift")
+            "assets/minecraft/items/chest.json": encoded({
+                "model": dispatch(912022, "christmasfeatures:item/christmas_gift")
             }),
         }
         with self.assertRaisesRegex(guard.GuardError, "threshold collision"):
