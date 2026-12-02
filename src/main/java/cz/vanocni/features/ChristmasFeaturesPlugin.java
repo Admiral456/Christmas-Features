@@ -211,28 +211,24 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.height", 7.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.outdoor-only", true);
 
-        // Add defaults only when the server file has no explicit value.
-        // Old default-like values may be intentional administrator settings.
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.spawn-count", 10
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.duration-seconds", 600
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.radius", 45
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.target-score", 10
-        );
+        // Remove legacy timed-event settings; current releases use persistent ambient gifts.
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "events");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "hud");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.events");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch.menu.gift-start-cooldown-seconds");
 
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "cosmetics.events.gifts.first-place-commands",
-                List.of("give %player% diamond 10")
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.gift-start-cooldown-seconds", 1800
-        );
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.enabled", true);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-interval-minutes", 8);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-per-cycle", 2);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-active-per-world", 24);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-radius", 128);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.admin-spawn-radius", 40);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.min-distance-between-gifts", 24);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-min-depth", 8);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-max-depth", 48);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.pickup-radius", 2.0);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-age-hours", 48);
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "grinch.menu.trails-command", "dm open christmas_trails %player%"
         );
