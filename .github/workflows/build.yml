@@ -89,11 +89,12 @@ jobs:
           4. Nápovědu zobrazíš příkazem /vanoce pomoc.
 
           ITEMSADDER — DOPORUČENÝ RESOURCE PACK
-          1. Rozbal ItemsAdder/ChristmasFeatures-ItemsAdder-1.21.10.zip přímo do serveru/plugins/ItemsAdder/.
-          2. Výsledná cesta musí být plugins/ItemsAdder/contents/christmasfeatures/.
-          3. Spusť /iacleancache items a poté /iazip.
-          4. Vygenerovaný hlavní resource pack ItemsAdderu ponech jako výsledný serverový pack.
-          5. Zkontroluj konzoli a otestuj vzhled dárkové truhly na klientovi 1.21.10.
+          1. Pokud přecházíš ze starého Christmas Features packu, odstraň jeho paper.json, amethyst_shard.json a staré ornament soubory v contents/christmasfeatures/resourcepack/.
+          2. Rozbal ItemsAdder/ChristmasFeatures-ItemsAdder-1.21.10.zip přímo do serveru/plugins/ItemsAdder/.
+          3. Výsledná cesta musí být plugins/ItemsAdder/contents/christmasfeatures/.
+          4. Spusť /iacleancache items a poté /iazip.
+          5. Vygenerovaný hlavní resource pack ItemsAdderu ponech jako výsledný serverový pack.
+          6. Zkontroluj konzoli a otestuj vzhled dárkové truhly na klientovi 1.21.10.
 
           DÁRKY A ODMĚNY
           - Každý chunk dostane při prvním načtení jeden hod s 5% šancí na dárek.
