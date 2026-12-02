@@ -66,7 +66,7 @@ public final class GrinchMenuManager implements Listener {
         return item(Material.CHEST, "§c§lVánoční dárky",
                 List.of(
                         enabled ? "§7Dárky se náhodně objevují po světě." : "§cNáhodné objevování je vypnuté.",
-                        "§7Šance při prvním načtení chunku: §f" + chance + " %",
+                        "§7Šance při první návštěvě chunku: §f" + chance + " %",
                         "§7Aktuálně načtené: §f" + plugin.gifts().activeCount(),
                         "§7Některé dárky najdeš také v jeskyních.",
                         giftReady ? "§aOdměny zajišťuje ChristmasGift." : "§cChristmasGift není připravený.",
@@ -118,7 +118,7 @@ public final class GrinchMenuManager implements Listener {
         player.closeInventory();
         int chance = plugin.gifts().chunkSpawnChancePercent();
         RewardCommands.send(plugin, player,
-                "§cV každém nově načteném chunku je §f" + chance
+                "§cPři první návštěvě chunku je §f" + chance
                         + "% §cšance na vánoční dárek. Přibliž se k němu a seber ho.");
         if (plugin.gifts().isChristmasGiftReady()) {
             RewardCommands.send(plugin, player,
