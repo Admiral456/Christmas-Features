@@ -15,7 +15,7 @@ commands:
     aliases: [vanocni-traily]
 permissions:
   christmas.admin:
-    description: Umožňuje spravovat vánoční eventy, NPC a zimní nastavení.
+    description: Umožňuje spravovat vánoční dárky, NPC a zimní nastavení.
     default: op
   christmas.cosmetics.vip:
     description: Odemkne prémiové vánoční kosmetické efekty.
