@@ -182,9 +182,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private void migrateConfig() {
         boolean changed = false;
 
-        changed |= ConfigMigration.replaceIfEquals(
-                getConfig(), "messages.prefix",
-                "<#F2142B>Void &8•", "<#FFFFFF>Vánoce &8•"
+        changed |= ConfigMigration.replaceRetiredPrefixBrand(
+                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•"
         );
         changed |= ConfigMigration.replaceIfEquals(
                 getConfig(), "messages.brand-gradient",
