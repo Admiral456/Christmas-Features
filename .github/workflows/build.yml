@@ -46,20 +46,16 @@ jobs:
       - name: Build plugin
         run: mvn --batch-mode --no-transfer-progress clean verify
 
-      - name: Package standalone resource pack
-        run: python scripts/resourcepack_guard.py zip resourcepack target/ChristmasFeatures-ResourcePack-1.21.10.zip
-
       - name: Create complete Czech installation bundle
         run: |
           BUNDLE="target/Christmas-Features-1.21.10"
-          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack" "$BUNDLE/DeluxeMenus"
+          mkdir -p "$BUNDLE/plugins" "$BUNDLE/DeluxeMenus"
           cp target/ChristmasFeatures-1.21.10.jar "$BUNDLE/plugins/"
-          cp target/ChristmasFeatures-ResourcePack-1.21.10.zip "$BUNDLE/resourcepack/"
           cp integrations/DeluxeMenus/christmas_trails.yml "$BUNDLE/DeluxeMenus/"
           cp integrations/DeluxeMenus/README.md "$BUNDLE/DeluxeMenus/"
           cp README.md "$BUNDLE/README.md"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          CHRISTMAS FEATURES 1.6.0 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.6.1 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
@@ -78,13 +74,13 @@ jobs:
           - Otevření menu: /vanoce stopa otevrit.
 
           RESOURCE PACK
-          - Soubor v resourcepack/ je doplněk, nikoli náhrada stávajícího serverového packu.
-          - Nejprve jej bezpečně sluč se zálohou hlavního packu.
-          - Podrobnosti jsou v README.md a dokumentaci repozitáře.
+          - Christmas Features nepoužívá vlastní resource pack.
+          - Dárky jsou skutečné CHEST předměty z ChristmasGift.
+          - Stávající ItemsAdder a další serverový pack ponech beze změny.
 
           PREFIX A BARVY
-          - Prefix: <#FFFFFF>Vánoce &8•
-          - Prefix i název používají sněhově bílou barvu nastavenou v config.yml.
+          - Prefix: <#F2142B>Vánoce &8•
+          - Název používá jemný přechod červené, zlaté a zelené.
           - Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
 
           KONTROLNÍ SOUČTY
@@ -92,7 +88,7 @@ jobs:
           EOF
           (
             cd "$BUNDLE"
-            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip > CHECKSUMS-SHA256.txt
+            sha256sum plugins/ChristmasFeatures-1.21.10.jar > CHECKSUMS-SHA256.txt
             zip -qr ../Christmas-Features-1.21.10.zip .
           )
 
@@ -102,8 +98,6 @@ jobs:
           name: ChristmasFeatures-${{ github.sha }}
           path: |
             target/*.jar
-            target/*ResourcePack*.zip
-            target/*ResourcePack*.zip.sha256
             target/Christmas-Features-1.21.10.zip
           if-no-files-found: error
           retention-days: 14
