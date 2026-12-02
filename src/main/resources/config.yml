@@ -45,37 +45,26 @@ snowfall:
 
 # Automatické soutěže se spouštějí v nastaveném světě. Příkaz /vanoce darky spawn naopak vždy použije aktuální pozici správce.
 # Při ručním rozmístění se dárky vybírají z bezpečných míst v okolí hráče.
-events:
-  auto-start:
-    enabled: true
-    # Interval je omezen na 1 minutu až 7 dní.
-    interval-minutes: 90
-  gifts:
-    world: world
-    # Délka je omezena na 30 sekund až 24 hodin.
-    duration-seconds: 600
-    spawn-count: 10
-    radius: 45
-    min-distance-between-items: 9
-    target-score: 10
-  ornaments:
-    world: world
-    # Délka je omezena na 30 sekund až 24 hodin.
-    duration-seconds: 300
-    spawn-count: 18
-    radius: 32
-    min-distance-between-items: 7
-    target-score: 5
-
-hud:
-  mode: BETTERHUD
-  fallback-mode: BOSSBAR
+gifts:
+  enabled: true
+  # Automatické rozmístění probíhá poblíž hráčů, pouze v již načtených chunkech.
+  spawn-interval-minutes: 8
+  spawn-per-cycle: 2
+  max-active-per-world: 24
+  spawn-radius: 128
+  admin-spawn-radius: 40
+  min-distance-between-gifts: 24
+  # Část dárků může být pod zemí; vždy se hledá pevný povrch s volným prostorem nad ním.
+  cave-chance: 0.25
+  cave-min-depth: 8
+  cave-max-depth: 48
+  pickup-radius: 2.0
+  max-age-hours: 48
 
 grinch:
   menu:
     tags-command: "christmas cosmetics %player% tag"
     quests-command: ""
-    gift-start-cooldown-seconds: 1800
     trails-command: "dm open christmas_trails %player%"
 
 cosmetics:
@@ -83,12 +72,3 @@ cosmetics:
     # Obnova částic: 2 = plynulejší, ale náročnější; 10 = úspornější.
     interval-ticks: 4
     preview-seconds: 8
-  events:
-    gifts:
-      trailstudio-effect: trail-aurora-braid
-      first-place-commands:
-        - "give %player% diamond 10"
-    ornaments:
-      trailstudio-effect: burst-frost-flower
-      first-place-commands:
-        - "give %player% emerald 5"
