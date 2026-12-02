@@ -131,7 +131,7 @@ public final class WorldGiftManager implements Listener {
     }
 
     public int spawnNear(Player player, int requested) {
-        if (player == null || !player.isOnline()) return 0;
+        if (player == null || !player.isOnline() || !isChristmasGiftAvailable()) return 0;
         int count = Math.max(1, Math.min(40, requested));
         int maxPerWorld = Math.max(1, Math.min(128,
                 plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
@@ -216,24 +216,6 @@ public final class WorldGiftManager implements Listener {
 
     private boolean isChristmasGiftAvailable() {
         return Bukkit.getPluginManager().isPluginEnabled("ChristmasGift");
-    }
-
-    public int spawnNear(Player player, int requested) {
-        if (player == null || !player.isOnline() || !isChristmasGiftAvailable()) return 0;
-        int count = Math.max(1, Math.min(40, requested));
-        int maxPerWorld = Math.max(1, Math.min(128,
-                plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
-        int spawned = 0;
-        for (int i = 0; i < count && countInWorld(player.getWorld()) < maxPerWorld; i++) {
-            for (int attempt = 0; attempt < 64; attempt++) {
-                Location spot = randomLocation(player, true);
-                if (spot != null && !tooClose(spot) && spawnGift(spot)) {
-                    spawned++;
-                    break;
-                }
-            }
-        }
-        return spawned;
     }
 
     private Location randomLocation(Player anchor, boolean manual) {
