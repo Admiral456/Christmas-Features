@@ -89,7 +89,7 @@ public final class CosmeticsManager implements Listener {
                     "Zelená silueta stromku za zády, barevné ozdoby a zlatá hvězda"),
             new Cosmetic("prismatic_dragon", "Cukrová spirála", true, Material.RED_DYE,
                     "Dvě červeno-zelené stuhy se spirálovitě obtáčejí kolem postavy se zlatými a bílými body"),
-            new Cosmetic("celestial_tempest", "Vánoční orbitální prstence", true, Material.BELL,
+            new Cosmetic("celestial_tempest", "Vánoční orbitální prstence", true, Material.COMPASS,
                     "Dva úzké obíhající prstence v červené, zelené a zlaté barvě se sněhovými vločkami"),
             new Cosmetic("eclipse_dragon", "Betlémská hvězda", true, Material.NETHER_STAR,
                     "Zlatá hvězda za rameny doplněná jemnými sněhovými vločkami"),
