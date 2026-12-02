@@ -34,8 +34,9 @@ GitHub Actions ověřuje namespaced item model, PNG, testy, sestavení a start p
 2. Vlož ChristmasFeatures-1.21.10.jar do složky plugins/.
 3. Restartuj server.
 4. Zkontroluj plugins/ChristmasFeatures/config.yml.
-5. Do `plugins/ItemsAdder/contents/` přidej složku `contents/christmasfeatures` z instalačního balíčku ItemsAdder.
-6. Spusť `/iacleancache items` a `/iazip`. Ostatní obsah ItemsAdderu ponech beze změny.
+5. Rozbal `ItemsAdder/ChristmasFeatures-ItemsAdder-1.21.10.zip` přímo do `plugins/ItemsAdder/`.
+6. Ověř, že vznikla cesta `plugins/ItemsAdder/contents/christmasfeatures/`.
+7. Spusť `/iacleancache items` a `/iazip`. Ostatní obsah ItemsAdderu ponech beze změny.
 
 ## Příkazy
 
@@ -75,7 +76,7 @@ Chunk se vyhodnotí pouze jednou; výsledek se uloží do persistentních dat ch
 
 ## Resource pack
 
-Model dárku používá namespaced `item_model` `christmasfeatures:world_gift`. Všechny soubory jsou v namespace `christmasfeatures`; pack nepřepisuje `assets/minecraft/items/chest.json` ani jinou vanilla definici. Pro server s ItemsAdder použij přiložený obsah, který ItemsAdder přidá do svého výsledného packu.
+Model dárku používá namespaced `item_model` `christmasfeatures:world_gift`. Všechny soubory jsou v namespace `christmasfeatures`; pack neobsahuje žádné soubory v `assets/minecraft/` a nepřepisuje vanilla definice. Pro server s ItemsAdder použij přiložený obsah, který ItemsAdder přidá do svého výsledného packu.
 
 ## Prefix a barvy
 
