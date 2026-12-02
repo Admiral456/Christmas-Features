@@ -49,27 +49,58 @@ jobs:
       - name: Package standalone resource pack
         run: python scripts/resourcepack_guard.py zip resourcepack target/ChristmasFeatures-ResourcePack-1.21.10.zip
 
+      - name: Package ItemsAdder content
+        run: |
+          IA="target/ChristmasFeatures-ItemsAdder"
+          mkdir -p "$IA/contents/christmasfeatures/configs" "$IA/contents/christmasfeatures/models/item" "$IA/contents/christmasfeatures/textures/item"
+          cp integrations/ItemsAdder/contents/christmasfeatures/configs/items.yml "$IA/contents/christmasfeatures/configs/"
+          cp resourcepack/assets/christmasfeatures/models/item/christmas_gift.json "$IA/contents/christmasfeatures/models/item/"
+          cp resourcepack/assets/christmasfeatures/textures/item/christmas_gift.png "$IA/contents/christmasfeatures/textures/item/"
+          (
+            cd "$IA"
+            zip -qr ../ChristmasFeatures-ItemsAdder-1.21.10.zip contents
+          )
+          sha256sum target/ChristmasFeatures-ItemsAdder-1.21.10.zip > target/ChristmasFeatures-ItemsAdder-1.21.10.zip.sha256
+
       - name: Create complete Czech installation bundle
         run: |
           BUNDLE="target/Christmas-Features-1.21.10"
-          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack" "$BUNDLE/DeluxeMenus"
+          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack" "$BUNDLE/ItemsAdder" "$BUNDLE/DeluxeMenus"
           cp target/ChristmasFeatures-1.21.10.jar "$BUNDLE/plugins/"
           cp target/ChristmasFeatures-ResourcePack-1.21.10.zip "$BUNDLE/resourcepack/"
+          cp target/ChristmasFeatures-ItemsAdder-1.21.10.zip "$BUNDLE/ItemsAdder/"
+          cp integrations/ItemsAdder/README.md "$BUNDLE/ItemsAdder/README.md"
           cp integrations/DeluxeMenus/christmas_trails.yml "$BUNDLE/DeluxeMenus/"
           cp integrations/DeluxeMenus/README.md "$BUNDLE/DeluxeMenus/"
           cp README.md "$BUNDLE/README.md"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          CHRISTMAS FEATURES 1.6.0 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.6.1 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
-          - Java 21
+          - Java 21 nebo novější
+          - ChristmasGift 1.4.0 (skutečné dárkové truhly, ruleta a loot)
+          - ItemsAdder 4.0.13+ pro doporučené zobrazení dárků
 
-          INSTALACE
-          1. Zálohuj server.
-          2. Zkopíruj plugins/ChristmasFeatures-1.21.10.jar do serveru/plugins/.
+          INSTALACE PLUGINU
+          1. Zálohuj server a složku plugins/ChristmasFeatures.
+          2. Nahraď ChristmasFeatures-1.21.10.jar v serveru/plugins/.
           3. Restartuj server.
           4. Nápovědu zobrazíš příkazem /vanoce pomoc.
+
+          ITEMSADDER — DOPORUČENÝ RESOURCE PACK
+          1. Rozbal ItemsAdder/ChristmasFeatures-ItemsAdder-1.21.10.zip přímo do serveru/plugins/ItemsAdder/.
+          2. Výsledná cesta musí být plugins/ItemsAdder/contents/christmasfeatures/.
+          3. Spusť /iacleancache items a poté /iazip.
+          4. Vygenerovaný hlavní resource pack ItemsAdderu ponech jako výsledný serverový pack.
+          5. Zkontroluj konzoli a otestuj vzhled dárkové truhly na klientovi 1.21.10.
+
+          DÁRKY A ODMĚNY
+          - Každý chunk dostane při prvním načtení jeden hod s 5% šancí na dárek.
+          - Část úspěšných spawnů může být v jeskyni; balíček leží přímo na pevné podlaze.
+          - Sebrání předá skutečnou truhlu příkazu ChristmasGift.
+          - Pravé tlačítko spustí původní ruletu a loot ChristmasGift.
+          - Časované soutěže a hledání ozdob jsou odstraněné.
 
           DELUXEMENUS
           - Volitelné. Vyžaduje také PlaceholderAPI.
@@ -77,22 +108,22 @@ jobs:
           - Registraci menu a oprávnění najdeš v DeluxeMenus/README.md.
           - Otevření menu: /vanoce stopa otevrit.
 
-          RESOURCE PACK
-          - Soubor v resourcepack/ je doplněk, nikoli náhrada stávajícího serverového packu.
-          - Nejprve jej bezpečně sluč se zálohou hlavního packu.
-          - Podrobnosti jsou v README.md a dokumentaci repozitáře.
+          RESOURCE PACK BEZ ITEMSADDERU
+          - resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip je samostatný doplněk.
+          - Nepoužívej jej místo kompletního serverového packu.
+          - Má vlastní namespace christmasfeatures a nepřepisuje vanilla definice.
+          - Před přidáním do jiného packu jej sluč bezpečným skriptem podle dokumentace.
 
-          PREFIX A BARVY
-          - Prefix: <#FFFFFF>Vánoce &8•
-          - Prefix i název používají sněhově bílou barvu nastavenou v config.yml.
-          - Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
+          PREFIX
+          - <#F2142B>Vánoce &8•
+          - Název a červená barva jsou výchozí; vlastní nastavení prefixu zůstává zachováno.
 
           KONTROLNÍ SOUČTY
           - Viz CHECKSUMS-SHA256.txt.
           EOF
           (
             cd "$BUNDLE"
-            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip > CHECKSUMS-SHA256.txt
+            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip ItemsAdder/ChristmasFeatures-ItemsAdder-1.21.10.zip > CHECKSUMS-SHA256.txt
             zip -qr ../Christmas-Features-1.21.10.zip .
           )
 
@@ -104,6 +135,8 @@ jobs:
             target/*.jar
             target/*ResourcePack*.zip
             target/*ResourcePack*.zip.sha256
+            target/*ItemsAdder*.zip
+            target/*ItemsAdder*.zip.sha256
             target/Christmas-Features-1.21.10.zip
           if-no-files-found: error
           retention-days: 14
