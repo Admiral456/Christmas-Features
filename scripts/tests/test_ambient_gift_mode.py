@@ -51,6 +51,18 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertNotIn("spawnTask", source)
         self.assertNotIn("spawnCycle()", source)
 
+    def test_chunky_pregeneration_does_not_roll_gifts(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        start = source.index("public void onChunkLoad")
+        end = source.index("@EventHandler", start + 1)
+        chunk_handler = source[start:end]
+        self.assertIn("scanChunk(chunk)", chunk_handler)
+        self.assertNotIn("trySpawnInChunk", chunk_handler)
+        self.assertIn("public void onPlayerJoin", source)
+        self.assertIn("public void onPlayerMove", source)
+        self.assertIn("public void onPlayerRespawn", source)
+        self.assertIn("processPlayerChunk", source)
+
     def test_gift_spawner_respects_claim_protection_plugins(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
         self.assertIn('isPluginEnabled("WorldGuard")', source)
