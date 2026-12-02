@@ -1,4 +1,4 @@
-# DeluxeMenus external menu for Vánoční plugin Void 1.5.8
+# DeluxeMenus external menu for Christmas Features 1.5.13
 # Register this file under gui_menus in plugins/DeluxeMenus/config.yml.
 menu_title: '&c&lVÁNOČNÍ &a&lTRAILY &6✦'
 open_command: christmastrails
@@ -8,9 +8,9 @@ items:
   snow_orbit:
     material: SNOW_BLOCK
     slot: 10
-    display_name: '&fSněhový vánoční věnec'
+    display_name: '&fSněhový prstenec'
     lore:
-      - '&7Vločky a červené, zelené a zlaté ozdoby.'
+      - '&7Bílé vločky a drobné vánoční barevné body obíhají kolem pasu.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -22,9 +22,9 @@ items:
   aurora_ribbon:
     material: RED_DYE
     slot: 11
-    display_name: '&cCukrová stuha'
+    display_name: '&cDvojitá cukrová stuha'
     lore:
-      - '&7Červeno-zelené stuhy za rameny.'
+      - '&7Dvě červeno-zelené stuhy se vlní za rameny, doplněné zlatými a bílými vločkami.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -36,9 +36,9 @@ items:
   stardust:
     material: GOLD_NUGGET
     slot: 12
-    display_name: '&6Rolničkový třpyt'
+    display_name: '&6Zlatý prach'
     lore:
-      - '&7Zlatý prach a jemné vločky.'
+      - '&7Jemný zlatý prach za hráčem, občas doplněný červenou jiskrou a vločkami.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -50,9 +50,9 @@ items:
   comet_wake:
     material: FIREWORK_STAR
     slot: 13
-    display_name: '&cSantova kometa'
+    display_name: '&cBarevná světelná stopa'
     lore:
-      - '&7Krátká vánoční světelná stopa.'
+      - '&7Krátká stopa červených, bílých, zelených a zlatých částic za hráčem.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -64,9 +64,9 @@ items:
   winter_fox:
     material: SWEET_BERRIES
     slot: 14
-    display_name: '&cSob Rudolf'
+    display_name: '&cRudolfova stopa'
     lore:
-      - '&7Zlaté stopy a červený nos.'
+      - '&7Zlatobílé jiskry za hráčem a výrazná červená tečka u hlavy.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -80,7 +80,7 @@ items:
     slot: 15
     display_name: '&6Dárková mašle'
     lore:
-      - '&7Červená a zlatá mašle na zádech.'
+      - '&7Dvě červené smyčky se zlatým středem na horní části zad.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -92,9 +92,9 @@ items:
   snow_globe:
     material: SNOWBALL
     slot: 16
-    display_name: '&fVánoční sněžítko'
+    display_name: '&fDvojitý sněhový prstenec'
     lore:
-      - '&7Dva jemné prstence s vločkami.'
+      - '&7Dva obíhající prstence kolem spodní části těla, bílé a červeno-zelené s vločkami.'
       - '&aDostupné všem hráčům'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -106,9 +106,9 @@ items:
   celestial_wings:
     material: PHANTOM_MEMBRANE
     slot: 19
-    display_name: '&6Vánoční andělská křídla'
+    display_name: '&6Zlatá vánoční křídla'
     lore:
-      - '&7Zlatá křídla a vánoční odlesky.'
+      - '&7Obrys dvou zlatých křídel za rameny s červeným a zeleným akcentem.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -117,26 +117,26 @@ items:
       - '[close]'
     right_click_commands:
       - '[player] vanoce stopa nahled celestial_wings'
-  void_crown:
+  holly_wreath:
     material: FERN
     slot: 20
     display_name: '&aCesmínový věnec'
     lore:
-      - '&7Zelený věnec, červené bobule a mašle.'
+      - '&7Zelený věnec za hlavou s červenými bobulemi a občasným zlatým třpytem.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
     left_click_commands:
-      - '[player] vanoce stopa vybavit void_crown'
+      - '[player] vanoce stopa vybavit holly_wreath'
       - '[close]'
     right_click_commands:
-      - '[player] vanoce stopa nahled void_crown'
+      - '[player] vanoce stopa nahled holly_wreath'
   frost_phoenix:
     material: SPRUCE_SAPLING
     slot: 21
     display_name: '&aVánoční stromeček'
     lore:
-      - '&7Stromeček s ozdobami a hvězdou.'
+      - '&7Zelená silueta stromku za zády, barevné ozdoby a zlatá hvězda.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -150,7 +150,7 @@ items:
     slot: 22
     display_name: '&cCukrová spirála'
     lore:
-      - '&7Propletené červené a zelené stuhy.'
+      - '&7Dvě červeno-zelené stuhy se spirálovitě obtáčejí kolem postavy se zlatými a bílými body.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -162,9 +162,9 @@ items:
   celestial_tempest:
     material: BELL
     slot: 23
-    display_name: '&6Rolničková bouře'
+    display_name: '&6Vánoční orbitální prstence'
     lore:
-      - '&7Zlaté a červené orbitální rolničky.'
+      - '&7Dva úzké obíhající prstence v červené, zelené a zlaté barvě se sněhovými vločkami.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -178,7 +178,7 @@ items:
     slot: 24
     display_name: '&6Betlémská hvězda'
     lore:
-      - '&7Zlatá hvězda se sněžením.'
+      - '&7Zlatá hvězda za rameny doplněná jemnými sněhovými vločkami.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -190,9 +190,9 @@ items:
   aurora_seraph:
     material: ELYTRA
     slot: 25
-    display_name: '&aPolární seraf'
+    display_name: '&aZelená křídla s aureolou'
     lore:
-      - '&7Zelená křídla s červeným a zlatým leskem.'
+      - '&7Zelený obrys křídel a úzká červeno-zlatá aureola za hlavou.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -206,7 +206,7 @@ items:
     slot: 26
     display_name: '&cVánoční světelný řetěz'
     lore:
-      - '&7Řetěz drobných vánočních světýlek.'
+      - '&7Červené, zlaté, zelené a bílé světelné body spirálovitě obíhají spodní část těla.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -218,9 +218,9 @@ items:
   frost_leviathan:
     material: SPRUCE_LEAVES
     slot: 27
-    display_name: '&2Vánoční girlanda'
+    display_name: '&2Omotaná vánoční girlanda'
     lore:
-      - '&7Girlanda, červené bobule a rolničky.'
+      - '&7Zelená girlanda ve spirále kolem těla s červenými bobulemi, zlatými jiskrami a sněhem.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
@@ -232,9 +232,9 @@ items:
   snowfall_cloak:
     material: WHITE_BANNER
     slot: 28
-    display_name: '&f&lPlášť z padajících vloček'
+    display_name: '&f&lSněhový plášť'
     lore:
-      - '&7Pravidelné řady padajících vloček tvoří sněhový plášť.'
+      - '&7Pravidelné řady vloček tvoří široký zúžený plášť za rameny s červenou a zelenou sponou.'
       - '&6✦ VIP efekt'
       - '&eLevý klik: vybavit'
       - '&bPravý klik: náhled na 8 sekund'
