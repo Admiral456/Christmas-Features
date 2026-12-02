@@ -255,8 +255,8 @@ def validate_pack(
             vanilla_overrides.append(path)
             if strict_layout and path not in ALLOWED_VANILLA_OVERRIDES:
                 raise GuardError(
-                    f"{label}: unexpected vanilla namespace override {path}. "
-                    "Move plugin-owned files into assets/christmasfeatures/."
+                    f"{label}: Christmas Features must not override vanilla assets: {path}. "
+                    "Vanilla item and model paths are owned by Minecraft and other server plugins."
                 )
 
         if path.endswith(".json"):
