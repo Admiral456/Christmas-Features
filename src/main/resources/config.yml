@@ -42,7 +42,7 @@ snowfall:
 # Náhodné balíčky mají 5% šanci při prvním načtení chunku.
 gifts:
   enabled: true
-  # Každý chunk dostane při prvním načtení právě jeden nezávislý pokus.
+  # Každý chunk dostane při první návštěvě hráčem právě jeden nezávislý pokus.
   chunk-spawn-chance: 0.05
   max-active-per-world: 24
   admin-spawn-radius: 40
