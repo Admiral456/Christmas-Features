@@ -33,6 +33,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
+    private WorldGiftManager giftManager;
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
@@ -62,17 +63,14 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
-        eventManager = new HolidayEventManager(this);
-        activityHud = new ActivityHud(this, eventManager);
+        giftManager = new WorldGiftManager(this);
         trailStudioBridge = new TrailStudioBridge(this);
-        betterHudBridge = new BetterHudBridge(this);
         grinchMenuManager = new GrinchMenuManager(this);
         grinchNpcManager = new GrinchNpcManager(this);
         cosmeticsManager = new CosmeticsManager(this);
 
         getServer().getPluginManager().registerEvents(winterManager, this);
-        getServer().getPluginManager().registerEvents(eventManager, this);
-        getServer().getPluginManager().registerEvents(activityHud, this);
+        getServer().getPluginManager().registerEvents(giftManager, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
         getServer().getPluginManager().registerEvents(grinchMenuManager, this);
         getServer().getPluginManager().registerEvents(grinchNpcManager, this);
@@ -91,7 +89,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager.start();
         snowfallManager.start();
-        eventManager.startScheduler();
+        giftManager.start();
         cosmeticsManager.start();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
@@ -104,8 +102,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 getLogger().warning("Christmas PlaceholderAPI expansion se nepodařilo zaregistrovat.");
             }
         }
-        betterHudBridge.start();
-        activityHud.start();
         getLogger().info("Plugin Christmas Features byl úspěšně spuštěn pro Paper/Purpur 1.21.10.");
     }
 
@@ -271,14 +267,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     public void onDisable() {
         // Keep cleanup independent: one failing optional integration must not
         // prevent the remaining managers from releasing tasks and player state.
-        shutdownSafely("soutěžní systém", () -> {
-            if (eventManager != null) eventManager.shutdown();
-        });
-        shutdownSafely("vánoční HUD", () -> {
-            if (activityHud != null) activityHud.shutdown();
-        });
-        shutdownSafely("BetterHud integrace", () -> {
-            if (betterHudBridge != null) betterHudBridge.shutdown();
+        shutdownSafely("náhodné vánoční dárky", () -> {
+            if (giftManager != null) giftManager.shutdown();
         });
         shutdownSafely("zimní systém", () -> {
             if (winterManager != null) winterManager.shutdown();
@@ -329,6 +319,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public NamespacedKey grinchNpcToken() {
         return grinchNpcToken;
+    }
+
+    public WorldGiftManager gifts() {
+        return giftManager;
     }
 
     public ActivityHud hud() {
