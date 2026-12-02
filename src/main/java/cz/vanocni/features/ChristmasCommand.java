@@ -323,7 +323,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/vanoce grinch otevřít [hráč] &7— otevře Grinchovo menu");
         RewardCommands.send(plugin, sender, "&f/vanoce npc spawn|odstranit &7— vytvoří nebo odstraní Grinche");
         RewardCommands.send(plugin, sender, "&f/vanoce zima aplikovat &7— znovu zpracuje načtené části světa");
-        RewardCommands.send(plugin, sender, "&f/vanoce obnovit &7— znovu načte nastavení pluginu");
+        RewardCommands.send(plugin, sender, "&f/vanoce reload|obnovit &7— bezpečně znovu načte nastavení pluginu");
         RewardCommands.send(plugin, sender, "&8Příkazy pro správu vyžadují oprávnění christmas.admin.");
     }
 
