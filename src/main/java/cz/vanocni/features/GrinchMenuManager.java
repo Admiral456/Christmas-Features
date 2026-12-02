@@ -35,7 +35,7 @@ public final class GrinchMenuManager implements Listener {
                         "§7pod zemí, v jeskyních a dutinách.",
                         "§eVydej se je hledat.")));
         inventory.setItem(22, item(Material.NETHER_STAR, "§6§lGrinchův stánek",
-                List.of("§7Vítej ve vánočním koutku!", "§7Vydej se hledat dárky a vyber si kosmetiku", "§7nebo si vyber vánoční kosmetiku.")));
+                List.of("§7Vítej v Grinchově vánočním koutku.", "§7Najdi ukryté dárky a vyber si", "§7vánoční vzhled podle svého gusta.")));
         inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční štítky do chatu",
                 List.of("§7Vyber si vánoční štítek, který uvidí ostatní.", "§eKliknutím otevřeš nabídku.")));
         inventory.setItem(31, item(Material.BELL, "§c§lVánoční traily",
@@ -116,8 +116,17 @@ public final class GrinchMenuManager implements Listener {
 
     private void showGiftInfo(Player player) {
         player.closeInventory();
+        int chance = plugin.gifts().chunkSpawnChancePercent();
         RewardCommands.send(plugin, player,
-                "§cVánoční balíčky se objevují náhodně v načtených oblastech světa. Přibliž se k nim a získáš dárek do inventáře.");
+                "§cV každém nově načteném chunku je §f" + chance
+                        + "% §cšance na vánoční dárek. Přibliž se k němu a seber ho.");
+        if (plugin.gifts().isChristmasGiftReady()) {
+            RewardCommands.send(plugin, player,
+                    "§7V inventáři ho otevři pravým tlačítkem. O ruletu a odměny se postará ChristmasGift.");
+        } else {
+            RewardCommands.send(plugin, player,
+                    "§cChristmasGift není připravený, nové dárky se proto zatím neobjevují.");
+        }
     }
 
     private void showCaveInfo(Player player) {
