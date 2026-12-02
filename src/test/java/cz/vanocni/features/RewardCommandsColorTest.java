@@ -7,14 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class RewardCommandsColorTest {
     @Test
     void convertsBirdflopHexFormatToMinecraftLegacyHex() {
-        assertEquals("§x§F§2§1§4§2§BVoid §8•",
-                RewardCommands.color("&#F2142BVoid &8•"));
+        assertEquals("§x§F§2§1§4§2§BVánoce §8•",
+                RewardCommands.color("&#F2142BVánoce &8•"));
     }
 
     @Test
     void convertsMiniMessageHexFormatToMinecraftLegacyHex() {
-        assertEquals("§x§F§2§1§4§2§BVoid §8•",
-                RewardCommands.color("<#F2142B>Void &8•"));
+        assertEquals("§x§F§2§1§4§2§BVánoce §8•",
+                RewardCommands.color("<#F2142B>Vánoce &8•"));
     }
 
     @Test
