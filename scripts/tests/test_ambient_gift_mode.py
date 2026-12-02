@@ -35,7 +35,7 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn("HeightMap.MOTION_BLOCKING_NO_LEAVES", source)
         self.assertIn("rayTraceBlocks", source)
         self.assertIn("Material.CHEST", source)
-        self.assertIn("meta.setCustomModelData(912022)", source)
+        self.assertIn('meta.setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"))', source)
         self.assertIn("christmasgift give 1", source)
         self.assertIn("Christmas Gift", source)
         self.assertNotIn("world.dropItem(", source)
