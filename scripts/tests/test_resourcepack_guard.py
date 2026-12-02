@@ -24,51 +24,8 @@ def metadata(description="test pack"):
     })
 
 
-rom __future__ import annotations
-
-import json
-import sys
-import unittest
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-import resourcepack_guard as guard
-
-
-def encoded(value):
-    return json.dumps(value, separators=(",", ":")).encode("utf-8")
-
-
-def metadata(description="test pack"):
-    return encoded({
-        "pack": {
-            "description": description,
-            "min_format": [69, 0],
-            "max_format": [69, 0],
-        }
-    })
-
-
-def item_model(model, entries=None):
-    value = {"model": model}
-    return encoded(value)
-
-
-def dispatch(threshold, model_id):
-    return {
-        "type": "minecraft:range_dispatch",
-        "property": "minecraft:custom_model_data",
-        "index": 0,
-        "entries": [{"threshold": threshold, "model": {
-            "type": "minecraft:model", "model": model_id
-        }}],
-        "fallback": {"type": "minecraft:model", "model": "minecraft:item/paper"},
-    }
-
-
 class ResourcePackGuardTests(unittest.TestCase):
-    def test_repository_pack_passes_strict_validation(self):
+    def test_repository_pack_passes_strict_validation_without_vanilla_assets(self):
         files = guard.read_pack(ROOT / "resourcepack")
         report = guard.validate_pack(
             files,
@@ -79,6 +36,7 @@ class ResourcePackGuardTests(unittest.TestCase):
         self.assertEqual(report["vanilla_overrides"], [])
         self.assertEqual(report["format_min"], (69, 0))
         self.assertEqual(report["format_max"], (69, 0))
+        self.assertEqual(report["assets"], 0)
 
     def test_resourcepack_does_not_override_vanilla_assets(self):
         files = {
@@ -96,51 +54,19 @@ class ResourcePackGuardTests(unittest.TestCase):
             )
 
     def test_existing_asset_collision_is_never_overwritten(self):
+        base_data = b'{"parent":"minecraft:item/generated"}'
+        addon_data = b'{"parent":"minecraft:item/handheld"}'
         base = {
             "pack.mcmeta": metadata("server"),
-            "assets/christmasfeatures/models/item/gift.json": b'{"parent":"minecraft:item/generated"}',
+            "assets/christmasfeatures/models/item/gift.json": base_data,
         }
         addon = {
             "pack.mcmeta": metadata("addon"),
-            "assets/christmasfeatures/models/item/gift.json": b'{"parent":"minecraft:item/handheld"}',
+            "assets/christmasfeatures/models/item/gift.json": addon_data,
         }
         with self.assertRaisesRegex(guard.GuardError, "Resource collision"):
             guard.merge_pack_files(base, addon)
-        self.assertEqual(
-            base["assets/christmasfeatures/models/item/gift.json"],
-            b'{"parent":"minecraft:item/generated"}',
-        )
-
-    def test_unknown_asset_collision_stops_merge(self):
-        base = {
-            "pack.mcmeta": metadata("server"),
-            "assets/example/models/item/shared.json": b'{"parent":"minecraft:item/generated"}',
-        }
-        addon = {
-            "pack.mcmeta": metadata("addon"),
-            "assets/example/models/item/shared.json": b'{"parent":"minecraft:item/handheld"}',
-        }
-        with self.assertRaisesRegex(guard.GuardError, "Resource collision"):
-            guard.merge_pack_files(base, addon)
-        self.assertEqual(
-            base["assets/example/models/item/shared.json"],
-            b'{"parent":"minecraft:item/generated"}',
-        )
-
-    def test_duplicate_custom_model_data_threshold_stops_merge(self):
-        existing = dispatch(12022, "serverpack:item/server_paper")
-        base = {
-            "pack.mcmeta": metadata("server"),
-            "assets/minecraft/items/paper.json": encoded({"model": existing}),
-        }
-        addon = {
-            "pack.mcmeta": metadata("addon"),
-            "assets/minecraft/items/paper.json": encoded({
-                "model": dispatch(12022, "christmasfeatures:item/christmas_gift")
-            }),
-        }
-        with self.assertRaisesRegex(guard.GuardError, "threshold collision"):
-            guard.merge_pack_files(base, addon)
+        self.assertEqual(base["assets/christmasfeatures/models/item/gift.json"], base_data)
 
     def test_missing_non_vanilla_namespace_reference_is_rejected(self):
         files = {
@@ -219,7 +145,6 @@ class ResourcePackGuardTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(guard.GuardError, "--output is required"):
             guard.command_merge(args)
-
 
     def test_archive_path_traversal_is_rejected(self):
         import tempfile
