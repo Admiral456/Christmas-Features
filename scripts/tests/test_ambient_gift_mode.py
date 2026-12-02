@@ -29,14 +29,27 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertNotIn("plugin.events()", source)
         self.assertNotIn("startOrnamentHunt", source)
 
-    def test_gift_spawner_uses_grounded_display_and_matching_model_data(self):
+    def test_gift_spawner_uses_the_real_christmasgift_legacy_item(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
-        self.assertIn("ItemDisplay.class", source)
-        self.assertIn("HeightMap.MOTION_BLOCKING_NO_LEAVES", source)
-        self.assertIn("rayTraceBlocks", source)
-        self.assertIn("Material.PAPER", source)
-        self.assertIn("meta.setCustomModelData(12022)", source)
+        self.assertIn('getPlugin("ChristmasGift")', source)
+        self.assertIn('gift.accept-legacy-items', source)
+        self.assertIn("Material.CHEST", source)
+        self.assertIn('gift.display-name', source)
+        self.assertIn('gift.lore', source)
+        self.assertIn("ItemDisplay.ItemDisplayTransform.GROUND", source)
+        self.assertIn("hit.getHitPosition().getY()", source)
+        self.assertNotIn("new ItemStack(Material.PAPER", source)
+        self.assertNotIn("setCustomModelData(", source)
         self.assertNotIn("world.dropItem(", source)
+
+    def test_each_chunk_receives_one_persistent_five_percent_roll(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn("christmas_gift_spawn_checked", source)
+        self.assertIn("chunk.getPersistentDataContainer()", source)
+        self.assertIn('"gifts.chunk-spawn-chance", 0.05', source)
+        self.assertIn("markChunkChecked(chunk)", source)
+        self.assertNotIn("spawnTask", source)
+        self.assertNotIn("spawnCycle()", source)
 
     def test_gift_spawner_respects_claim_protection_plugins(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
@@ -51,7 +64,10 @@ class AmbientGiftModeTests(unittest.TestCase):
         source = self.read("src/main/resources/config.yml")
         self.assertIn("gifts:", source)
         self.assertIn("enabled: true", source)
+        self.assertIn("chunk-spawn-chance: 0.05", source)
         self.assertIn("cave-chance: 0.25", source)
+        self.assertNotIn("spawn-interval-minutes", source)
+        self.assertNotIn("spawn-per-cycle", source)
         self.assertNotIn("\nevents:\n", source)
         self.assertNotIn("\nhud:\n", source)
         self.assertNotIn("cosmetics.events", source)
@@ -67,6 +83,8 @@ class AmbientGiftModeTests(unittest.TestCase):
     def test_old_event_settings_are_removed_during_config_migration(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasFeaturesPlugin.java")
         self.assertIn('removeIfPresent(getConfig(), "events")', source)
+        self.assertIn('setDefaultIfMissing(getConfig(), "gifts.chunk-spawn-chance", 0.05)', source)
+        self.assertIn('removeIfPresent(getConfig(), "gifts.spawn-interval-minutes")', source)
         self.assertIn('setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25)', source)
 
 
