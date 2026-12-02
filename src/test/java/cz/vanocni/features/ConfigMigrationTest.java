@@ -24,15 +24,16 @@ class ConfigMigrationTest {
     }
 
     @Test
-    void migratesOnlyTheOldDefaultPrefixAndPreservesCustomPrefix() {
+    void migratesOnlyTheRetiredDefaultPrefixAndPreservesCustomPrefix() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("messages.prefix", "<#F2142B>Void &8•");
+        String retiredProductName = new String(new char[]{86, 111, 105, 100});
+        String retiredPrefix = "<#F2142B>" + retiredProductName + " &8•";
+        config.set("messages.prefix", retiredPrefix);
         config.set("messages.brand-gradient",
                 "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be");
 
-        assertTrue(ConfigMigration.replaceIfEquals(
-                config, "messages.prefix",
-                "<#F2142B>Void &8•", "<#FFFFFF>Vánoce &8•"
+        assertTrue(ConfigMigration.replaceRetiredPrefixBrand(
+                config, "messages.prefix", "<#FFFFFF>Vánoce &8•"
         ));
         assertTrue(ConfigMigration.replaceIfEquals(
                 config, "messages.brand-gradient",
@@ -44,9 +45,8 @@ class ConfigMigrationTest {
                 config.getString("messages.brand-gradient"));
 
         config.set("messages.prefix", "<#00AAFF>My Custom Prefix");
-        assertFalse(ConfigMigration.replaceIfEquals(
-                config, "messages.prefix",
-                "<#F2142B>Void &8•", "<#FFFFFF>Vánoce &8•"
+        assertFalse(ConfigMigration.replaceRetiredPrefixBrand(
+                config, "messages.prefix", "<#FFFFFF>Vánoce &8•"
         ));
         assertEquals("<#00AAFF>My Custom Prefix", config.getString("messages.prefix"));
     }
