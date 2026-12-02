@@ -348,9 +348,11 @@ public final class WorldGiftManager implements Listener {
     }
 
     private boolean canReceiveGift(Player player) {
+        // ChristmasGift creates its own default-named stack. A Czech-localized
+        // stack has different metadata and cannot safely accept another item.
+        // Require an empty storage slot so its give command cannot overflow.
         for (ItemStack item : player.getInventory().getStorageContents()) {
             if (item == null || item.getType().isAir()) return true;
-            if (isChristmasGift(item) && item.getAmount() < item.getMaxStackSize()) return true;
         }
         return false;
     }
