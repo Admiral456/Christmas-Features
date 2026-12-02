@@ -46,7 +46,7 @@ def verify_contract(java_source: str, pack_root: Path) -> list[str]:
 
     return [
         "ChristmasGift: CHEST legacy item, konfigurace a sběr používají původní loot pluginu.",
-        "Spawn: 5% jednorázový hod na chunk; dárek se umisťuje na skutečný povrch.",
+        "Spawn: 5% jednorázový hod při první návštěvě chunku hráčem; dárek leží přímo na povrchu.",
         "Resource pack: žádné vanilla asset override; ItemsAdder a ostatní packy zůstávají nedotčené.",
     ]
 
