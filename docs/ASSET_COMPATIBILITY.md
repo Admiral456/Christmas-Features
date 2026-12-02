@@ -33,7 +33,7 @@ Proto se nemají všechny chest packy skládat bez pravidel priority. Pokud bude
 ## Doporučená sestava
 
 1. **ChristmasSeason 2.5.0** pro zimní svět a atmosféru. Nastavit snapshoty, zálohování a okamžité zamrzání vody/sněžení; jeho vlastní náhodné dárky zapnout pouze tehdy, pokud je na serveru chceš používat.
-2. **ChristmasFeatures** pro soutěžní eventy, ChatGames a odměny s napojením na vánoční kosmetiku.
+2. **ChristmasFeatures 1.6.0** pro náhodné dárky po světě, kosmetiku a sněžení. Časované soutěže a soutěžní HUD byly z aktivního pluginu odstraněny.
 3. **SimpleChristmasChests** jako volitelná textura běžných truhel, až po testu na 1.21.10.
 4. **BetterHud** je vhodný další krok pro propracovaný animovaný event HUD. Podporuje Paper/Purpur, verzi pluginu 1.20.4–1.21.11, animace a automatické generování resource packu.
 5. **Christmas mobs** zatím nenasazovat hráčům bez EMF+ETF. Pro čistý vanilla klient by bylo potřeba moby předělat na serverové modely/entitní prezentace, například přes kompatibilní modelový plugin.
@@ -108,3 +108,8 @@ Příkaz lze spustit samostatně:
 ```bash
 python scripts/check_item_contract.py
 ```
+
+
+## Stav po změně na Christmas Features 1.6.0
+
+Aktivní plugin již nevytváří ozdobové soutěže ani časově omezené hledání. Dárky používají ItemDisplay a model PAPER / CustomModelData 12022. Před nasazením na produkční server je stále potřeba otestovat výsledný ZIP vygenerovaný ItemsAdderem, protože tato dokumentace neobsahuje skutečný export aktuálního serverového resource packu. Samotná kontrola našeho ZIPu nemůže prokázat absenci kolizí s assety, které jsou na serveru přidány jinými pluginy.
