@@ -1,6 +1,7 @@
 package cz.vanocni.features;
 
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -11,6 +12,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -22,6 +24,8 @@ import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
@@ -32,6 +36,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -47,56 +52,148 @@ public final class WorldGiftManager implements Listener {
     private final ChristmasFeaturesPlugin plugin;
     private final org.bukkit.NamespacedKey marker;
     private final org.bukkit.NamespacedKey created;
+    private final org.bukkit.NamespacedKey chunkChecked;
     private final Random random = new Random();
     private final Map<UUID, ItemDisplay> gifts = new HashMap<>();
     private final Set<String> warned = new HashSet<>();
-    private BukkitTask spawnTask;
     private BukkitTask collectTask;
     private BukkitTask cleanupTask;
+    private JavaPlugin christmasGift;
+    private boolean giftIntegrationReady;
 
     public WorldGiftManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
         marker = new org.bukkit.NamespacedKey(plugin, "world_gift");
         created = new org.bukkit.NamespacedKey(plugin, "world_gift_created_at");
+        chunkChecked = new org.bukkit.NamespacedKey(plugin, "christmas_gift_spawn_checked");
     }
 
     public void start() {
-        for (World world : Bukkit.getWorlds()) {
-            for (Chunk chunk : world.getLoadedChunks()) scanChunk(chunk);
-        }
         collectTask = Bukkit.getScheduler().runTaskTimer(plugin, this::collectNearby, 10L, 5L);
         cleanupTask = Bukkit.getScheduler().runTaskTimer(plugin, this::cleanupExpired, 1200L, 1200L);
         refresh();
     }
 
+    /**
+     * Re-checks the optional ChristmasGift integration and processes chunks
+     * that are already loaded. A chunk is given one persistent 5% roll.
+     */
     public void refresh() {
-        if (spawnTask != null) spawnTask.cancel();
-        spawnTask = null;
-        if (!plugin.getConfig().getBoolean("gifts.enabled", true)) return;
-        long minutes = Math.max(1L, Math.min(1440L,
-                plugin.getConfig().getLong("gifts.spawn-interval-minutes", 8L)));
-        spawnTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnCycle, 600L, minutes * 1200L);
-        plugin.getLogger().info("Náhodné vánoční dárky jsou aktivní.");
+        giftIntegrationReady = resolveChristmasGift();
+        if (!plugin.getConfig().getBoolean("gifts.enabled", true)) {
+            plugin.getLogger().info("Náhodné vánoční dárky jsou vypnuté v config.yml.");
+            return;
+        }
+        if (!giftIntegrationReady) {
+            plugin.getLogger().warning("Dárky se nespawnují: není dostupný kompatibilní plugin ChristmasGift. "
+                    + "Ostatní vánoční funkce zůstávají zapnuté.");
+            return;
+        }
+
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                scanChunk(chunk);
+                trySpawnInChunk(chunk);
+            }
+        }
+        plugin.getLogger().info("Náhodné dárky ChristmasGift jsou aktivní (5% šance při prvním načtení chunku).");
     }
 
     public void shutdown() {
-        if (spawnTask != null) spawnTask.cancel();
         if (collectTask != null) collectTask.cancel();
         if (cleanupTask != null) cleanupTask.cancel();
         gifts.clear();
+        giftIntegrationReady = false;
+        christmasGift = null;
     }
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent event) {
-        scanChunk(event.getChunk());
+        Chunk chunk = event.getChunk();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!chunk.isLoaded()) return;
+            scanChunk(chunk);
+            trySpawnInChunk(chunk);
+        });
+    }
+
+    private boolean resolveChristmasGift() {
+        Plugin candidate = Bukkit.getPluginManager().getPlugin("ChristmasGift");
+        if (!(candidate instanceof JavaPlugin javaPlugin) || !candidate.isEnabled()) {
+            christmasGift = null;
+            return false;
+        }
+
+        FileConfiguration config = javaPlugin.getConfig();
+        if (!config.getBoolean("gift.accept-legacy-items", true)) {
+            warnOnce("ChristmasGift", "ChristmasGift má vypnuté gift.accept-legacy-items. "
+                    + "World spawn je pozastaven, aby nevznikaly dárky, které plugin neotevře.");
+            christmasGift = null;
+            return false;
+        }
+
+        Material material = Material.matchMaterial(config.getString("gift.material", "CHEST"));
+        if (material != Material.CHEST) {
+            warnOnce("ChristmasGift", "ChristmasGift používá jiný materiál než CHEST. "
+                    + "Legacy dárky nejsou bezpečně kompatibilní; spawn je pozastaven.");
+            christmasGift = null;
+            return false;
+        }
+
+        String configuredName = config.getString("gift.display-name", "&c&lChristmas Gift");
+        String plainName = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', configuredName));
+        if (plainName == null || !plainName.toLowerCase(Locale.ROOT).contains("christmas gift")) {
+            warnOnce("ChristmasGift", "Název dárku v ChristmasGift neobsahuje text 'Christmas Gift'. "
+                    + "Legacy dárky by nemusel rozpoznat jeho listener; spawn je pozastaven.");
+            christmasGift = null;
+            return false;
+        }
+
+        christmasGift = javaPlugin;
+        return true;
+    }
+
+    private ItemStack christmasGiftStack() {
+        if (!giftIntegrationReady || christmasGift == null || !christmasGift.isEnabled()) return null;
+
+        FileConfiguration config = christmasGift.getConfig();
+        Material material = Material.matchMaterial(config.getString("gift.material", "CHEST"));
+        if (material != Material.CHEST) return null;
+
+        ItemStack stack = new ItemStack(material, 1);
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null) return null;
+
+        String displayName = config.getString("gift.display-name", "&c&lChristmas Gift");
+        meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', displayName));
+
+        List<String> lore = config.getStringList("gift.lore");
+        if (lore.isEmpty()) {
+            lore = List.of(
+                    "&7Right click to open!",
+                    "&7✦ Contains special rewards!",
+                    "&7✦ From Common to Mythic"
+            );
+        }
+        meta.setLore(lore.stream()
+                .map(line -> ChatColor.translateAlternateColorCodes('&', line))
+                .toList());
+        stack.setItemMeta(meta);
+        return stack;
     }
 
     private void scanChunk(Chunk chunk) {
         for (Entity entity : chunk.getEntities()) {
             if (entity instanceof ItemDisplay display && isGift(display)) {
-                if (isExpired(display)) display.remove();
-                else gifts.put(display.getUniqueId(), display);
-            } else if (entity instanceof Item item && isLegacyGift(item)) {
+                if (isExpired(display)) {
+                    display.remove();
+                    gifts.remove(display.getUniqueId());
+                } else {
+                    ItemStack currentGift = christmasGiftStack();
+                    if (currentGift != null) display.setItemStack(currentGift);
+                    gifts.put(display.getUniqueId(), display);
+                }
+            } else if (entity instanceof Item item && isLegacyChristmasFeaturesGift(item)) {
                 item.remove();
             }
         }
@@ -106,32 +203,125 @@ public final class WorldGiftManager implements Listener {
         return display.getPersistentDataContainer().has(marker, PersistentDataType.BYTE);
     }
 
-    private boolean isLegacyGift(Item item) {
+    private boolean isLegacyChristmasFeaturesGift(Item item) {
         ItemMeta meta = item.getItemStack().getItemMeta();
         return meta != null && meta.getPersistentDataContainer()
                 .has(plugin.eventItemToken(), PersistentDataType.STRING);
     }
 
-    private void spawnCycle() {
-        List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
-        if (online.isEmpty()) return;
-        int perCycle = Math.max(1, Math.min(12, plugin.getConfig().getInt("gifts.spawn-per-cycle", 2)));
-        int maxPerWorld = Math.max(1, Math.min(128,
-                plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
-        for (int i = 0; i < perCycle; i++) {
-            for (int attempt = 0; attempt < 48; attempt++) {
-                Player anchor = online.get(random.nextInt(online.size()));
-                if (countInWorld(anchor.getWorld()) >= maxPerWorld) break;
-                Location spot = randomLocation(anchor, false);
-                if (spot != null && !tooClose(spot) && spawnGift(spot)) break;
+    private void trySpawnInChunk(Chunk chunk) {
+        if (!plugin.getConfig().getBoolean("gifts.enabled", true) || !giftIntegrationReady) return;
+        if (!chunk.isLoaded()) return;
+
+        if (chunk.getPersistentDataContainer().has(chunkChecked, PersistentDataType.BYTE)) return;
+
+        // A gift from an earlier version in this chunk counts as its one gift.
+        for (Entity entity : chunk.getEntities()) {
+            if (entity instanceof ItemDisplay display && isGift(display) && display.isValid()) {
+                markChunkChecked(chunk);
+                return;
             }
         }
+
+        int maxPerWorld = Math.max(1, Math.min(256,
+                plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
+        if (countInWorld(chunk.getWorld()) >= maxPerWorld) {
+            // Do not consume the chunk roll while the world is at its active-gift cap.
+            return;
+        }
+
+        double chance = Math.max(0.0, Math.min(1.0,
+                plugin.getConfig().getDouble("gifts.chunk-spawn-chance", 0.05)));
+        markChunkChecked(chunk);
+        if (random.nextDouble() >= chance) return;
+
+        for (int attempt = 0; attempt < 64; attempt++) {
+            Location location = randomLocation(chunk);
+            if (location != null && !tooClose(location) && spawnGift(location)) {
+                return;
+            }
+        }
+        plugin.getLogger().fine("V chunku " + chunk.getX() + "," + chunk.getZ()
+                + " nebylo nalezeno bezpečné místo pro vánoční dárek.");
+    }
+
+    private void markChunkChecked(Chunk chunk) {
+        chunk.getPersistentDataContainer().set(chunkChecked, PersistentDataType.BYTE, (byte) 1);
+    }
+
+    private Location randomLocation(Chunk chunk) {
+        World world = chunk.getWorld();
+        int x = (chunk.getX() << 4) + random.nextInt(16);
+        int z = (chunk.getZ() << 4) + random.nextInt(16);
+
+        int surfaceY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+        boolean tryCave = random.nextDouble() < Math.max(0.0, Math.min(0.8,
+                plugin.getConfig().getDouble("gifts.cave-chance", 0.25)));
+
+        if (tryCave) {
+            int minDepth = Math.max(4, Math.min(64,
+                    plugin.getConfig().getInt("gifts.cave-min-depth", 8)));
+            int maxDepth = Math.max(minDepth, Math.min(96,
+                    plugin.getConfig().getInt("gifts.cave-max-depth", 48)));
+            int depth = minDepth + random.nextInt(maxDepth - minDepth + 1);
+            Location cave = safeGroundLocation(world, x, z, surfaceY - depth);
+            if (cave != null) return cave;
+        }
+
+        return safeGroundLocation(world, x, z, surfaceY);
+    }
+
+    private Location randomLocation(Player anchor, boolean manual) {
+        int radius = Math.max(16, Math.min(512, plugin.getConfig().getInt(
+                manual ? "gifts.admin-spawn-radius" : "gifts.spawn-radius", 40)));
+        World world = anchor.getWorld();
+        int x = anchor.getLocation().getBlockX() + random.nextInt(radius * 2 + 1) - radius;
+        int z = anchor.getLocation().getBlockZ() + random.nextInt(radius * 2 + 1) - radius;
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) return null;
+
+        int surfaceY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+        boolean tryCave = random.nextDouble() < Math.max(0.0, Math.min(0.8,
+                plugin.getConfig().getDouble("gifts.cave-chance", 0.25)));
+        if (tryCave) {
+            int minDepth = Math.max(4, Math.min(64, plugin.getConfig().getInt("gifts.cave-min-depth", 8)));
+            int maxDepth = Math.max(minDepth, Math.min(96,
+                    plugin.getConfig().getInt("gifts.cave-max-depth", 48)));
+            int depth = minDepth + random.nextInt(maxDepth - minDepth + 1);
+            Location cave = safeGroundLocation(world, x, z, surfaceY - depth);
+            if (cave != null) return cave;
+        }
+        return safeGroundLocation(world, x, z, surfaceY);
+    }
+
+    private Location safeGroundLocation(World world, int x, int z, int floorY) {
+        if (floorY < world.getMinHeight() || floorY + 3 >= world.getMaxHeight()) return null;
+
+        Block ground = world.getBlockAt(x, floorY, z);
+        Block feet = world.getBlockAt(x, floorY + 1, z);
+        Block head = world.getBlockAt(x, floorY + 2, z);
+        if (!ground.getType().isSolid() || ground.isLiquid() || UNSAFE.contains(ground.getType())) return null;
+        if (!feet.isPassable() || feet.isLiquid() || !head.isPassable() || head.isLiquid()) return null;
+        if (UNSAFE.contains(feet.getType()) || UNSAFE.contains(head.getType())) return null;
+
+        RayTraceResult hit = world.rayTraceBlocks(
+                new Location(world, x + 0.5, floorY + 2.9, z + 0.5),
+                new Vector(0, -1, 0), 3.0, FluidCollisionMode.NEVER, true);
+        if (hit == null || hit.getHitBlock() == null || !ground.equals(hit.getHitBlock())) return null;
+
+        double groundY = hit.getHitPosition().getY();
+        if (!Double.isFinite(groundY) || groundY < floorY || groundY > floorY + 1.0001) return null;
+        Location result = new Location(world, x + 0.5, groundY, z + 0.5);
+        return isWilderness(result) ? result : null;
+    }
+
+    private void spawnCycleRemoved() {
+        // Kept intentionally empty for binary/source compatibility with old integrations.
     }
 
     public int spawnNear(Player player, int requested) {
-        if (player == null || !player.isOnline()) return 0;
+        if (player == null || !player.isOnline() || !giftIntegrationReady) return 0;
         int count = Math.max(1, Math.min(40, requested));
-        int maxPerWorld = Math.max(1, Math.min(128,
+        int maxPerWorld = Math.max(1, Math.min(256,
                 plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
         int spawned = 0;
         for (int i = 0; i < count && countInWorld(player.getWorld()) < maxPerWorld; i++) {
@@ -175,42 +365,6 @@ public final class WorldGiftManager implements Listener {
         return count;
     }
 
-    private Location randomLocation(Player anchor, boolean manual) {
-        int radius = Math.max(16, Math.min(512, plugin.getConfig().getInt(
-                manual ? "gifts.admin-spawn-radius" : "gifts.spawn-radius", manual ? 40 : 128)));
-        int x = anchor.getLocation().getBlockX() + random.nextInt(radius * 2 + 1) - radius;
-        int z = anchor.getLocation().getBlockZ() + random.nextInt(radius * 2 + 1) - radius;
-        World world = anchor.getWorld();
-        if (!world.isChunkLoaded(x >> 4, z >> 4)) return null;
-
-        int surfaceY = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
-        int floorY = surfaceY;
-        if (random.nextDouble() < Math.max(0.0, Math.min(0.8,
-                plugin.getConfig().getDouble("gifts.cave-chance", 0.25)))) {
-            int minDepth = Math.max(4, Math.min(64, plugin.getConfig().getInt("gifts.cave-min-depth", 8)));
-            int maxDepth = Math.max(minDepth, Math.min(96,
-                    plugin.getConfig().getInt("gifts.cave-max-depth", 48)));
-            floorY -= minDepth + random.nextInt(maxDepth - minDepth + 1);
-        }
-
-        if (floorY < world.getMinHeight() || floorY + 3 >= world.getMaxHeight()) return null;
-        Block ground = world.getBlockAt(x, floorY, z);
-        Block feet = world.getBlockAt(x, floorY + 1, z);
-        Block head = world.getBlockAt(x, floorY + 2, z);
-        if (!ground.getType().isSolid() || ground.isLiquid() || UNSAFE.contains(ground.getType())) return null;
-        if (!feet.isPassable() || feet.isLiquid() || !head.isPassable() || head.isLiquid()) return null;
-        if (UNSAFE.contains(feet.getType()) || UNSAFE.contains(head.getType())) return null;
-
-        RayTraceResult hit = world.rayTraceBlocks(
-                new Location(world, x + 0.5, floorY + 2.9, z + 0.5),
-                new Vector(0, -1, 0), 3.0, FluidCollisionMode.NEVER, true);
-        if (hit == null || hit.getHitBlock() == null || !ground.equals(hit.getHitBlock())) return null;
-        double y = hit.getHitPosition().getY();
-        if (!Double.isFinite(y) || y < floorY || y > floorY + 1.0001) return null;
-        Location result = new Location(world, x + 0.5, y + 0.015, z + 0.5);
-        return isWilderness(result) ? result : null;
-    }
-
     private boolean tooClose(Location location) {
         double radius = Math.max(8.0, Math.min(128.0,
                 plugin.getConfig().getDouble("gifts.min-distance-between-gifts", 24.0)));
@@ -222,8 +376,11 @@ public final class WorldGiftManager implements Listener {
     }
 
     private boolean spawnGift(Location location) {
+        ItemStack gift = christmasGiftStack();
+        if (gift == null) return false;
+
         ItemDisplay display = location.getWorld().spawn(location, ItemDisplay.class, entity -> {
-            entity.setItemStack(giftStack());
+            entity.setItemStack(gift);
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GROUND);
             entity.setBillboard(Display.Billboard.FIXED);
             entity.setPersistent(true);
@@ -241,21 +398,8 @@ public final class WorldGiftManager implements Listener {
         return true;
     }
 
-    private ItemStack giftStack() {
-        ItemStack stack = new ItemStack(Material.PAPER);
-        ItemMeta meta = stack.getItemMeta();
-        meta.displayName(RewardCommands.component("§c✦ §fVánoční dárek §c✦"));
-        meta.lore(List.of(
-                RewardCommands.component("§7Náhodně nalezený vánoční balíček."),
-                RewardCommands.component("§ePřistup k němu a automaticky ho seber.")
-        ));
-        meta.setCustomModelData(12022);
-        stack.setItemMeta(meta);
-        return stack;
-    }
-
     private void collectNearby() {
-        if (gifts.isEmpty()) return;
+        if (gifts.isEmpty() || !giftIntegrationReady) return;
         double radius = Math.max(1.0, Math.min(5.0,
                 plugin.getConfig().getDouble("gifts.pickup-radius", 2.0)));
         for (ItemDisplay display : new ArrayList<>(gifts.values())) {
@@ -267,19 +411,25 @@ public final class WorldGiftManager implements Listener {
                 removeGift(display);
                 continue;
             }
+
             Location location = display.getLocation();
             for (Player player : display.getWorld().getPlayers()) {
                 if (player.getLocation().distanceSquared(location) > radius * radius) continue;
                 if (!canCollect(player, location)) continue;
-                if (!player.getInventory().addItem(giftStack()).isEmpty()) {
-                    player.sendActionBar(RewardCommands.component("§cMáš plný inventář. Uvolni si místo pro dárek."));
+
+                ItemStack gift = christmasGiftStack();
+                if (gift == null) continue;
+                if (!player.getInventory().addItem(gift).isEmpty()) {
+                    player.sendActionBar(RewardCommands.component("§cMáš plný inventář. Dárek zatím zůstává na místě."));
                     continue;
                 }
+
                 removeGift(display);
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.25f);
                 player.getWorld().spawnParticle(Particle.FIREWORK, location, 8, 0.18, 0.2, 0.18, 0.02);
                 player.getWorld().spawnParticle(Particle.SNOWFLAKE, location, 12, 0.25, 0.2, 0.25, 0.02);
-                RewardCommands.send(plugin, player, "§aNašel jsi vánoční dárek! §7Uložil jsem ho do inventáře.");
+                RewardCommands.send(plugin, player,
+                        "§aNašel jsi vánoční dárek! §7Otevřeš ho pravým tlačítkem.");
                 break;
             }
         }
@@ -289,13 +439,16 @@ public final class WorldGiftManager implements Listener {
         for (ItemDisplay display : new ArrayList<>(gifts.values())) {
             if (display == null || !display.isValid()) {
                 if (display != null) gifts.remove(display.getUniqueId());
-            } else if (isExpired(display)) removeGift(display);
+            } else if (isExpired(display)) {
+                removeGift(display);
+            }
         }
     }
 
     private boolean isExpired(ItemDisplay display) {
         long hours = Math.max(1L, Math.min(720L, plugin.getConfig().getLong("gifts.max-age-hours", 48L)));
-        long createdAt = display.getPersistentDataContainer().getOrDefault(created, PersistentDataType.LONG, 0L);
+        long createdAt = display.getPersistentDataContainer()
+                .getOrDefault(created, PersistentDataType.LONG, 0L);
         return createdAt > 0L && System.currentTimeMillis() - createdAt > hours * 3_600_000L;
     }
 
@@ -338,6 +491,7 @@ public final class WorldGiftManager implements Listener {
                 }
                 return true;
             }
+
             Class<?> wgPluginClass = Class.forName("com.sk89q.worldguard.bukkit.WorldGuardPlugin");
             Object wgPlugin = wgPluginClass.getMethod("inst").invoke(null);
             Object localPlayer = wgPluginClass.getMethod("wrapPlayer", Player.class).invoke(wgPlugin, player);
@@ -353,7 +507,8 @@ public final class WorldGiftManager implements Listener {
             }
             return false;
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-            warnOnce("WorldGuard", error);
+            warnOnce("WorldGuard", "API se nepodařilo bezpečně ověřit; spawn a sběr v chráněné oblasti je zablokovaný: "
+                    + error.getClass().getSimpleName() + ": " + error.getMessage());
             return false;
         }
     }
@@ -378,7 +533,8 @@ public final class WorldGiftManager implements Listener {
             }
             return false;
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-            warnOnce("Residence", error);
+            warnOnce("Residence", "API se nepodařilo bezpečně ověřit; spawn a sběr v rezidenci je zablokovaný: "
+                    + error.getClass().getSimpleName() + ": " + error.getMessage());
             return false;
         }
     }
@@ -393,10 +549,7 @@ public final class WorldGiftManager implements Listener {
         throw new NoSuchMethodException(target.getClass().getName() + "." + name);
     }
 
-    private void warnOnce(String integration, Throwable error) {
-        if (warned.add(integration)) {
-            plugin.getLogger().warning(integration + " API se nepodařilo bezpečně ověřit; sběr v chráněných oblastech a spawn v rezidencích je zablokovaný: "
-                    + error.getClass().getSimpleName() + ": " + error.getMessage());
-        }
+    private void warnOnce(String integration, String message) {
+        if (warned.add(integration)) plugin.getLogger().warning(message);
     }
 }
