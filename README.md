@@ -1,12 +1,12 @@
-# Christmas Features 1.6.0 — Paper/Purpur 1.21.10
+# Christmas Features 1.6.1 — Paper/Purpur 1.21.10
 
-Vánoční atmosféra, náhodně rozmístěné dárky, Grinchovo NPC, kosmetické efekty a trvalé sněžení pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
+Vánoční atmosféra, hledání dárků po světě, Grinchovo NPC, kosmetické efekty a trvalé sněžení pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
 ## Funkce
 
-- **Náhodné dárky po světě:** balíčky se automaticky objevují poblíž online hráčů napříč světy. Umísťují se na skutečný povrch bloků, nikoli do vzduchu.
-- **Dárky v jeskyních:** část balíčků se může vygenerovat pod zemí, pokud je nalezen pevný povrch a volné místo nad ním.
-- **Sběr bez běžného dropu:** dárek je vykreslen jako ItemDisplay, takže jej standardní čištění vyhozených předmětů, například ClearLag, nemaže jako obyčejný Item. Při přiblížení se přidá do inventáře.
+- **Dárky po světě:** při prvním načtení každého chunku se provede jeden náhodný hod s 5% šancí na dárek. Dárky se objevují napříč světy, vždy přímo na bezpečném povrchu bloku.
+- **Dárky v jeskyních:** 25 % úspěšných spawnů hledá vhodné místo pod povrchem. Dárek se objeví jen na pevné podlaze s volným prostorem nad sebou.
+- **Odměny z ChristmasGift:** nalezený balíček je pouze světový ukazatel. Při sebrání plugin zavolá ChristmasGift a hráč dostane jeho skutečnou dárkovou truhlu. Pravým tlačítkem spustí původní ruletu a loot.
 - **Ochrana oblastí:** volitelné integrace WorldGuard a Residence brání spawnu v chráněných oblastech a ověřují oprávnění při sběru.
 - **Grinch NPC a menu:** Grinch informuje hráče o náhodných dárcích, kosmetice a trailech.
 - **Vánoční traily:** 7 běžných a 10 VIP efektů; částice se vykreslují na serveru, bez OptiFine a klientských modů.
@@ -17,7 +17,8 @@ Vánoční atmosféra, náhodně rozmístěné dárky, Grinchovo NPC, kosmetick�
 ## Požadavky
 
 - Paper nebo kompatibilní Purpur **1.21.10**
-- **Java 21**
+- **Java 21 nebo novější**
+- **ChristmasGift 1.4.0** – zajišťuje skutečné dárkové truhly, ruletu a loot. Bez něj se automatické dárky nespustí.
 - WorldGuard a Residence jsou volitelné; pokud jsou přítomné, plugin je použije pro kontrolu chráněných oblastí.
 - DeluxeMenus a PlaceholderAPI jsou volitelné pro externí nabídku trailů a placeholdery.
 
@@ -25,7 +26,7 @@ Vánoční atmosféra, náhodně rozmístěné dárky, Grinchovo NPC, kosmetick�
 
     mvn clean verify
 
-GitHub Actions ověřuje resource pack, vazbu CustomModelData, testy a start pluginu na čistém Paper 1.21.10.
+GitHub Actions ověřuje namespaced item model, PNG, testy, sestavení a start pluginu na čistém Paper 1.21.10.
 
 ## Instalace
 
@@ -33,7 +34,8 @@ GitHub Actions ověřuje resource pack, vazbu CustomModelData, testy a start plu
 2. Vlož ChristmasFeatures-1.21.10.jar do složky plugins/.
 3. Restartuj server.
 4. Zkontroluj plugins/ChristmasFeatures/config.yml.
-5. Resource pack bezpečně sluč s hlavním serverovým packem nebo jej přidej do ItemsAdder obsahu podle dokumentace docs/ASSET_COMPATIBILITY.md.
+5. Do `plugins/ItemsAdder/contents/` přidej složku `contents/christmasfeatures` z instalačního balíčku ItemsAdder.
+6. Spusť `/iacleancache items` a `/iazip`. Ostatní obsah ItemsAdderu ponech beze změny.
 
 ## Příkazy
 
@@ -55,33 +57,31 @@ GitHub Actions ověřuje resource pack, vazbu CustomModelData, testy a start plu
 | /vanoce zima aplikovat | Znovu zpracuje právě načtené chunky |
 | /vanoce reload | Bezpečně znovu načte nastavení |
 
-Soutěžní systém s časovačem, ozdobami a event HUD byl z aktivní verze odstraněn. Dárky zůstávají a objevují se samostatně během běžného hraní.
+Časované soutěže, hledání ozdob a event HUD jsou odstraněné. Zůstává samostatné hledání dárků s jedním 5% hodem na každý nově načtený chunk.
 
 ## Nastavení dárků
 
 V plugins/ChristmasFeatures/config.yml:
 
 - gifts.enabled: zapne nebo vypne náhodný spawn.
-- gifts.spawn-interval-minutes: interval rozmísťování.
-- gifts.spawn-per-cycle: počet nových dárků v jednom cyklu.
+- gifts.chunk-spawn-chance: šance na dárek při prvním načtení chunku (výchozí 0.05 = 5 %).
 - gifts.max-active-per-world: limit dárků na svět.
-- gifts.spawn-radius: vzdálenost od online hráčů.
 - gifts.cave-chance: pravděpodobnost pokusu o spawn pod zemí.
 - gifts.cave-min-depth a gifts.cave-max-depth: hloubka hledání jeskynních míst.
 - gifts.pickup-radius: vzdálenost automatického sběru.
 - gifts.max-age-hours: životnost nevyzvednutého dárku.
 
-Plugin nevynucuje načítání ani generování vzdálených chunků. Dárky se proto objevují v již načtené oblasti v okolí hráčů. Pokud v oblasti není bezpečný terén nebo je místo chráněné, pokus o spawn se přeskočí.
+Chunk se vyhodnotí pouze jednou; výsledek se uloží do persistentních dat chunku, takže opětovné načtení nezvyšuje šanci. Pokud je světový limit 24 dárků dosažen, chunk se zatím nevyhodnotí a zkusí se později. Plugin nevynucuje načítání ani generování vzdálených chunků. Nevhodný terén nebo chráněná oblast spawn zablokuje.
 
 ## Resource pack
 
-Dárek používá PAPER a CustomModelData 12022. Model i textura jsou v namespace christmasfeatures. U vanilla definice papíru se zachovává fallback na původní model. Před nasazením je nutné resource pack sloučit s finálním packem ItemsAdder a ostatních pluginů; návod a kontrolní skript jsou v docs/ASSET_COMPATIBILITY.md.
+Model dárku používá namespaced `item_model` `christmasfeatures:world_gift`. Všechny soubory jsou v namespace `christmasfeatures`; pack nepřepisuje `assets/minecraft/items/chest.json` ani jinou vanilla definici. Pro server s ItemsAdder použij přiložený obsah, který ItemsAdder přidá do svého výsledného packu.
 
 ## Prefix a barvy
 
 Výchozí prefix zpráv:
 
-    <#FFFFFF>Vánoce &8•
+    <#F2142B>Vánoce &8•
 
 Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
 
