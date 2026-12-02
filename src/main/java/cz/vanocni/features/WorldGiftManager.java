@@ -112,8 +112,13 @@ public final class WorldGiftManager implements Listener {
     private void scanChunk(Chunk chunk) {
         for (Entity entity : chunk.getEntities()) {
             if (entity instanceof ItemDisplay display && isGift(display)) {
-                if (isExpired(display)) display.remove();
-                else gifts.put(display.getUniqueId(), display);
+                if (isExpired(display)) {
+                    display.remove();
+                } else {
+                    // Upgrade any gifts left by the previous Paper/CMD-based version.
+                    display.setItemStack(giftStack());
+                    gifts.put(display.getUniqueId(), display);
+                }
             } else if (entity instanceof Item item && isLegacyGift(item)) {
                 item.remove();
             }
