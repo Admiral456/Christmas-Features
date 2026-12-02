@@ -69,7 +69,7 @@ class ResourcePackGuardTests(unittest.TestCase):
         addon = {
             "pack.mcmeta": metadata("ChristmasFeatures"),
             "assets/minecraft/items/chest.json": encoded({
-                "model": dispatch(912022, "christmasfeatures:item/christmas_gift")
+                "model": dispatch(9912022, "christmasfeatures:item/christmas_gift")
             }),
             "assets/christmasfeatures/models/item/christmas_gift.json": encoded({
                 "parent": "minecraft:item/generated",
@@ -79,7 +79,7 @@ class ResourcePackGuardTests(unittest.TestCase):
 
         merged, actions = guard.merge_pack_files(base, addon)
         result = json.loads(merged["assets/minecraft/items/chest.json"])
-        self.assertEqual(result["model"]["entries"][0]["threshold"], 912022)
+        self.assertEqual(result["model"]["entries"][0]["threshold"], 9912022)
         self.assertEqual(result["model"]["fallback"], old_model)
         self.assertEqual(merged["pack.mcmeta"], base_meta)
         self.assertEqual(base["assets/minecraft/items/chest.json"], encoded({"model": old_model}))
@@ -104,7 +104,7 @@ class ResourcePackGuardTests(unittest.TestCase):
         addon = {
             "pack.mcmeta": metadata("addon"),
             "assets/minecraft/items/chest.json": encoded({
-                "model": dispatch(912022, "christmasfeatures:item/christmas_gift")
+                "model": dispatch(9912022, "christmasfeatures:item/christmas_gift")
             }),
         }
 
@@ -112,7 +112,7 @@ class ResourcePackGuardTests(unittest.TestCase):
         model = json.loads(merged["assets/minecraft/items/chest.json"])["model"]
         self.assertEqual(
             [entry["threshold"] for entry in model["entries"]],
-            [1000, 912022],
+            [1000, 9912022],
         )
         self.assertEqual(model["fallback"], existing["fallback"])
 
@@ -133,7 +133,7 @@ class ResourcePackGuardTests(unittest.TestCase):
         )
 
     def test_duplicate_custom_model_data_threshold_stops_merge(self):
-        existing = dispatch(912022, "serverpack:item/server_paper")
+        existing = dispatch(9912022, "serverpack:item/server_paper")
         base = {
             "pack.mcmeta": metadata("server"),
             "assets/minecraft/items/chest.json": encoded({"model": existing}),
@@ -141,7 +141,7 @@ class ResourcePackGuardTests(unittest.TestCase):
         addon = {
             "pack.mcmeta": metadata("addon"),
             "assets/minecraft/items/chest.json": encoded({
-                "model": dispatch(912022, "christmasfeatures:item/christmas_gift")
+                "model": dispatch(9912022, "christmasfeatures:item/christmas_gift")
             }),
         }
         with self.assertRaisesRegex(guard.GuardError, "threshold collision"):
