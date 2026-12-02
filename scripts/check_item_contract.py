@@ -33,9 +33,6 @@ def verify_contract(java_source: str, pack_root: Path) -> list[str]:
             "musí použít předmět ChristmasGift."
         )
 
-    if "gift.accept-legacy-items", "false" in java_source:
-        raise ContractError("Neplatná kontrola nastavení gift.accept-legacy-items.")
-
     vanilla_assets = []
     if pack_root.exists():
         for path in pack_root.rglob("*"):
