@@ -36,17 +36,13 @@ public final class ChristmasPlaceholderExpansion extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, String params) {
         if (params == null) return null;
         String key = params.toLowerCase(Locale.ROOT);
-
-        // Global event state must also be resolvable when PlaceholderAPI has no
-        // player context (for example during server-side parsing).
         return switch (key) {
             case "tag" -> player == null ? "" : plugin.cosmetics().tagPlaceholder(player.getUniqueId());
-            case "event_active" -> Boolean.toString(plugin.events().isActive());
-            case "event_name" -> plugin.events().isActive() ? plugin.events().hudType() : "";
-            case "event_score" -> player != null && player.isOnline() && plugin.events().isActive()
-                    ? plugin.events().hudScore(player.getPlayer()) : "";
-            case "event_time" -> plugin.events().isActive()
-                    ? TimeFormat.mmss(plugin.events().remainingSeconds()) : "";
+            case "gifts_count", "gift_count" -> Integer.toString(plugin.gifts().activeCount());
+            case "gifts_enabled" -> Boolean.toString(plugin.getConfig().getBoolean("gifts.enabled", true));
+            // Retain legacy placeholder names for external menus, but event hunts no longer exist.
+            case "event_active" -> "false";
+            case "event_name", "event_score", "event_time" -> "";
             default -> null;
         };
     }
