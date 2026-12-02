@@ -17,7 +17,6 @@ import java.util.Map;
 
 public final class GrinchMenuManager implements Listener {
     private final ChristmasFeaturesPlugin plugin;
-    private long nextGiftStartAtMillis;
 
     public GrinchMenuManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
@@ -31,10 +30,10 @@ public final class GrinchMenuManager implements Listener {
         decorate(inventory);
 
         inventory.setItem(11, giftItem(player));
-        inventory.setItem(15, item(Material.AMETHYST_SHARD, "§b§lHledání vánočních ozdob",
-                List.of("§7V okolí se rozmístí vánoční ozdoby.",
-                        "§7Sbírej je a zapoj se do soutěže.",
-                        "§eKliknutím zahájíš hledání.")));
+        inventory.setItem(15, item(Material.LANTERN, "§b§lDárky v jeskyních",
+                List.of("§7Některé balíčky se objeví také",
+                        "§7pod zemí, v jeskyních a dutinách.",
+                        "§eVydej se je hledat.")));
         inventory.setItem(22, item(Material.NETHER_STAR, "§6§lGrinchův stánek",
                 List.of("§7Vítej ve vánočním koutku!", "§7Vydej se hledat dárky a ozdoby", "§7nebo si vyber vánoční kosmetiku.")));
         inventory.setItem(29, item(Material.NAME_TAG, "§d§lVánoční štítky do chatu",
@@ -61,33 +60,15 @@ public final class GrinchMenuManager implements Listener {
     }
 
     private ItemStack giftItem(Player player) {
-        int count = Math.max(1, plugin.getConfig().getInt("events.gifts.spawn-count", 10));
-        int duration = Math.max(30, plugin.getConfig().getInt("events.gifts.duration-seconds", 600));
-        int radius = Math.max(5, plugin.getConfig().getInt("events.gifts.radius", 45));
-        String effect = plugin.getConfig().getString("cosmetics.events.gifts.trailstudio-effect", "trail-aurora-braid");
-        boolean unlocked = plugin.trailStudio().unlocked(player.getUniqueId()).contains(effect);
-
-        String eventStatus;
-        if (!plugin.events().isActive()) {
-            eventStatus = "§aSoutěž je připravená ke spuštění";
-        } else if (plugin.events().hudType().equalsIgnoreCase("Hledání dárků")) {
-            eventStatus = "§eHledání právě probíhá • " + TimeFormat.mmss(plugin.events().remainingSeconds());
-        } else {
-            eventStatus = "§cPrávě probíhá jiná vánoční soutěž";
-        }
-
-        return item(Material.CHEST, "§c§lHledání vánočních dárků",
+        boolean enabled = plugin.getConfig().getBoolean("gifts.enabled", true);
+        int interval = plugin.getConfig().getInt("gifts.spawn-interval-minutes", 8);
+        return item(Material.CHEST, "§c§lVánoční dárky",
                 List.of(
-                        "§7V okolí se rozmístí §f" + count + "§7 dárků.",
-                        "§7Časový limit: §f" + TimeFormat.mmss(duration),
-                        "§7Oblast hledání: §f" + radius + " bloků",
-                        " ",
-                        "§6Odměna: §f10 diamantů",
-                        "§bBonus: §fPolární stuha",
-                        unlocked ? "§a✓ Kosmetika už je odemčená" : "§c○ Kosmetika zatím není odemčená",
-                        " ",
-                        eventStatus,
-                        "§eKliknutím zahájíš hledání."
+                        enabled ? "§7Balíčky se náhodně objevují po světě." : "§cNáhodné objevování je vypnuté.",
+                        "§7Nové dárky přibližně každých §f" + interval + "§7 minut.",
+                        "§7Aktuálně načtené: §f" + plugin.gifts().activeCount(),
+                        "§7Hledej je na zemi i v jeskyních.",
+                        "§ePřibliž se k dárku a automaticky ho sebereš."
                 ));
     }
 
@@ -109,8 +90,8 @@ public final class GrinchMenuManager implements Listener {
         if (event.getClickedInventory() != event.getView().getTopInventory()) return;
 
         switch (event.getRawSlot()) {
-            case 11 -> startGiftHunt(player);
-            case 15 -> startOrnamentHunt(player);
+            case 11 -> showGiftInfo(player);
+            case 15 -> showCaveInfo(player);
             case 29 -> dispatchConfiguredPage(player, "grinch.menu.tags-command",
                     "§eVánoční štítky do chatu zatím nejsou nastavené.");
             case 31 -> openTrailMenu(player);
@@ -131,45 +112,16 @@ public final class GrinchMenuManager implements Listener {
         }
     }
 
-    private void startGiftHunt(Player player) {
-        if (plugin.events().isActive()) {
-            RewardCommands.send(plugin, player, "§cPrávě probíhá jiná vánoční soutěž. Zkus to později.");
-            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.8f);
-            return;
-        }
-        long now = System.currentTimeMillis();
-        long cooldown = TaskTiming.menuCooldownMillis(plugin.getConfig().getLong(
-                "grinch.menu.gift-start-cooldown-seconds", 1800L));
-        if (!player.hasPermission("christmas.admin") && now < nextGiftStartAtMillis) {
-            long remaining = (nextGiftStartAtMillis - now + 999L) / 1000L;
-            RewardCommands.send(plugin, player, "§eDalší hledání můžeš zahájit za §f"
-                    + TimeFormat.mmss(remaining) + "§e.");
-            return;
-        }
-        if (plugin.events().startAt("gifts", player.getLocation(), null)) {
-            nextGiftStartAtMillis = now + cooldown;
-            player.closeInventory();
-            RewardCommands.send(plugin, player, "§aHledání dárků začalo. Balíčky najdeš v okolí své aktuální polohy.");
-            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
-        } else {
-            RewardCommands.send(plugin, player, "§cHledání se nepodařilo zahájit. V okolí není dost bezpečných míst.");
-        }
+    private void showGiftInfo(Player player) {
+        player.closeInventory();
+        RewardCommands.send(plugin, player,
+                "§cVánoční balíčky se objevují náhodně v načtených oblastech světa. Přibliž se k nim a získáš dárek do inventáře.");
     }
 
-    private void startOrnamentHunt(Player player) {
-        if (plugin.events().isActive()) {
-            RewardCommands.send(plugin, player, "§cPrávě probíhá jiná vánoční soutěž. Zkus to později.");
-            player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.8f);
-            return;
-        }
-        if (plugin.events().startAt("ornaments", player.getLocation(), null)) {
-            player.closeInventory();
-            RewardCommands.send(plugin, player, "§aHledání ozdob začalo. Ozdoby jsou rozmístěné v okolí.");
-            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
-        } else {
-            RewardCommands.send(plugin, player,
-                    "§cHledání ozdob se nepodařilo spustit. V okolí není dost bezpečných míst.");
-        }
+    private void showCaveInfo(Player player) {
+        player.closeInventory();
+        RewardCommands.send(plugin, player,
+                "§bProzkoumej i jeskyně. Některé dárky se objeví pod zemí, vždy na bezpečném povrchu.");
     }
 
     private void openTrailMenu(Player player) {
