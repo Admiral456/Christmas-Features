@@ -29,7 +29,7 @@ final class TrailRenderer {
     private static final Set<String> SUPPORTED_TRAIL_IDS = Set.of(
             "snow_orbit", "aurora_ribbon", "stardust", "comet_wake",
             "winter_fox", "crystal_heart", "snow_globe",
-            "celestial_wings", "void_crown", "frost_phoenix", "prismatic_dragon",
+            "celestial_wings", "holly_wreath", "frost_phoenix", "prismatic_dragon",
             "celestial_tempest", "eclipse_dragon", "aurora_seraph",
             "astral_guardian", "frost_leviathan", "snowfall_cloak"
     );
@@ -66,7 +66,7 @@ final class TrailRenderer {
             case "snow_globe" -> renderSnowGlobe(world, base, animationTick, intervalTicks);
 
             case "celestial_wings" -> renderChristmasWings(world, base, right, back, animationTick, intervalTicks);
-            case "void_crown" -> renderChristmasWreath(world, base, right, back, animationTick, intervalTicks);
+            case "holly_wreath" -> renderChristmasWreath(world, base, right, back, animationTick, intervalTicks);
             case "frost_phoenix" -> renderChristmasTree(world, base, right, back, animationTick, intervalTicks);
             case "prismatic_dragon" -> renderCandyRibbon(world, base, right, back, animationTick);
             case "celestial_tempest" -> renderBellOrbit(world, base, right, back, animationTick, intervalTicks);
