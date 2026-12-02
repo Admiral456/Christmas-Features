@@ -327,31 +327,55 @@ public final class WorldGiftManager implements Listener {
         return stack;
     }
 
+    private boolean isChristmasGift(ItemStack item) {
+        if (item == null || item.getType() != Material.CHEST || !item.hasItemMeta()) return false;
+        ItemMeta meta = item.getItemMeta();
+        return meta != null && meta.hasDisplayName()
+                && meta.getDisplayName().contains("Christmas Gift");
+    }
+
+    private int countChristmasGifts(ItemStack[] contents) {
+        int count = 0;
+        for (ItemStack item : contents) {
+            if (isChristmasGift(item)) count += item.getAmount();
+        }
+        return count;
+    }
+
     private boolean canReceiveGift(Player player) {
         for (ItemStack item : player.getInventory().getStorageContents()) {
             if (item == null || item.getType().isAir()) return true;
-            if (item.getType() != Material.CHEST || !item.hasItemMeta()) continue;
-            ItemMeta meta = item.getItemMeta();
-            if (meta != null && meta.hasDisplayName()
-                    && meta.getDisplayName().contains("Christmas Gift")
-                    && item.getAmount() < item.getMaxStackSize()) return true;
+            if (isChristmasGift(item) && item.getAmount() < item.getMaxStackSize()) return true;
         }
         return false;
     }
 
     private boolean giveChristmasGift(Player player) {
         if (!isChristmasGiftAvailable()) return false;
+
+        ItemStack[] before = player.getInventory().getStorageContents();
+        int previousCount = countChristmasGifts(before);
         boolean dispatched = Bukkit.dispatchCommand(
                 Bukkit.getConsoleSender(), "christmasgift give 1 " + player.getName());
         if (!dispatched) return false;
 
-        // Keep the external plugin's required "Christmas Gift" identifier while
-        // presenting a Czech display name and lore to players.
-        for (ItemStack item : player.getInventory().getStorageContents()) {
-            if (item == null || item.getType() != Material.CHEST || !item.hasItemMeta()) continue;
+        ItemStack[] after = player.getInventory().getStorageContents();
+        if (countChristmasGifts(after) <= previousCount) {
+            plugin.getLogger().warning("ChristmasGift příkaz nepředal novou dárkovou truhlu hráči "
+                    + player.getName() + ". Světový dárek zůstává na místě.");
+            return false;
+        }
+
+        // Localize only a slot whose gift count increased, preserving the original
+        // CHEST material and the marker string required by ChristmasGift's listener.
+        for (int slot = 0; slot < after.length; slot++) {
+            ItemStack item = after[slot];
+            if (!isChristmasGift(item)) continue;
+            int beforeAmount = slot < before.length && isChristmasGift(before[slot])
+                    ? before[slot].getAmount() : 0;
+            if (item.getAmount() <= beforeAmount) continue;
+
             ItemMeta meta = item.getItemMeta();
-            if (meta == null || !meta.hasDisplayName()
-                    || !meta.getDisplayName().contains("Christmas Gift")) continue;
             meta.setDisplayName("§c§lVánoční dárek §8(Christmas Gift)");
             meta.setLore(List.of(
                     "§7Pravým tlačítkem spustíš losování odměn.",
@@ -359,10 +383,12 @@ public final class WorldGiftManager implements Listener {
             ));
             meta.setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"));
             item.setItemMeta(meta);
+            player.getInventory().setItem(slot, item);
             return true;
         }
-        plugin.getLogger().warning("ChristmasGift příkaz proběhl, ale hráči " + player.getName()
-                + " nebyla nalezena dárková truhla. Balíček zůstává ve světě.");
+
+        plugin.getLogger().warning("Nová truhla ChristmasGift byla předána hráči "
+                + player.getName() + ", ale nepodařilo se dohledat její slot pro český popis.");
         return false;
     }
 
