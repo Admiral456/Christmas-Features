@@ -13,8 +13,8 @@ plugins/ItemsAdder/contents/christmasfeatures/
 V této složce musí zůstat:
 
 - `configs/items.yml` – registrace itemu `christmasfeatures:world_gift`
-- `models/item/christmas_gift.json` – vlastní model
-- `textures/item/christmas_gift.png` – textura dárku
+- `resourcepack/assets/christmasfeatures/models/item/christmas_gift.json` – vlastní model
+- `resourcepack/assets/christmasfeatures/textures/item/christmas_gift.png` – textura dárku
 
 Poté na serveru spusť:
 
