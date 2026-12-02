@@ -25,7 +25,8 @@ class ItemContractTests(unittest.TestCase):
 
     def test_wrong_item_model_key_fails(self):
         changed = self.java_source.replace(
-            '"world_gift"', '"incorrect_model"', 1
+            'setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"))',
+            'setItemModel(new org.bukkit.NamespacedKey(plugin, "incorrect_model"))', 1
         )
         with self.assertRaisesRegex(ContractError, "namespaced item model"):
             verify_contract(changed, self.pack_root)
