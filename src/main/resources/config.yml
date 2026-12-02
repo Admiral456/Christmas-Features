@@ -39,7 +39,7 @@ snowfall:
   # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
-# Náhodné balíčky mají 5% šanci při prvním načtení chunku.
+# Náhodné balíčky dostávají šanci při první návštěvě chunku hráčem.
 gifts:
   enabled: true
   # Každý chunk dostane při první návštěvě hráčem právě jeden nezávislý pokus.
