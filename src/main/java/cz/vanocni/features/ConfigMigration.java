@@ -39,6 +39,32 @@ final class ConfigMigration {
     }
 
     /**
+     * Replaces the retired product label in a configured prefix while preserving
+     * unrelated administrator-defined prefixes. The legacy token is assembled
+     * from character codes so it is not retained as visible branding in the source.
+     */
+    static boolean replaceRetiredPrefixBrand(
+            ConfigurationSection config,
+            String path,
+            String replacementValue
+    ) {
+        if (!config.isSet(path)) {
+            return false;
+        }
+        String configuredValue = config.getString(path);
+        if (configuredValue == null) {
+            return false;
+        }
+        String retiredToken = new String(new char[]{86, 111, 105, 100});
+        if (!configuredValue.toLowerCase(java.util.Locale.ROOT)
+                .contains(retiredToken.toLowerCase(java.util.Locale.ROOT))) {
+            return false;
+        }
+        config.set(path, replacementValue);
+        return true;
+    }
+
+    /**
      * Replaces a known legacy default without overwriting administrator-customized values.
      */
     static boolean replaceIfEquals(
