@@ -160,7 +160,7 @@ items:
     right_click_commands:
       - '[player] vanoce stopa nahled prismatic_dragon'
   celestial_tempest:
-    material: BELL
+    material: COMPASS
     slot: 23
     display_name: '&6Vánoční orbitální prstence'
     lore:
