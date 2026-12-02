@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -33,14 +32,13 @@ def _json_file(pack_root: Path, relative_path: str) -> dict[str, Any]:
 
 
 def verify_contract(java_source: str, pack_root: Path) -> list[str]:
-    if not re.search(r"new\\s+ItemStack\\s*\\(\\s*Material\\.CHEST\\s*\\)", java_source):
+    if "new ItemStack(Material.CHEST)" not in java_source:
         raise ContractError("WorldGiftManager musí vytvářet dárkovou truhlu Material.CHEST.")
 
-    key_pattern = (
-        r"setItemModel\\s*\\(\\s*new\\s+org\\.bukkit\\.NamespacedKey"
-        r"\\s*\\(\\s*plugin\\s*,\\s*\"world_gift\"\\s*\\)\\s*\\)"
+    item_model_assignment = (
+        'setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"))'
     )
-    if not re.search(key_pattern, java_source):
+    if item_model_assignment not in java_source:
         raise ContractError(
             f"WorldGiftManager musí nastavit namespaced item model {ITEM_MODEL_KEY}."
         )
