@@ -322,7 +322,7 @@ public final class WorldGiftManager implements Listener {
                 RewardCommands.component("§7Dárek z vánočního hledání."),
                 RewardCommands.component("§eNajdi ho a otevři pravým tlačítkem.")
         ));
-        meta.setCustomModelData(912022);
+        meta.setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"));
         stack.setItemMeta(meta);
         return stack;
     }
@@ -357,6 +357,7 @@ public final class WorldGiftManager implements Listener {
                     "§7Pravým tlačítkem spustíš losování odměn.",
                     "§7Výhru určí nastavení pluginu ChristmasGift."
             ));
+            meta.setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"));
             item.setItemMeta(meta);
             return true;
         }
