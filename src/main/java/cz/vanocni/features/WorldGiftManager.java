@@ -135,7 +135,7 @@ public final class WorldGiftManager implements Listener {
         if (from.getWorld() == to.getWorld()
                 && (from.getBlockX() >> 4) == (to.getBlockX() >> 4)
                 && (from.getBlockZ() >> 4) == (to.getBlockZ() >> 4)) return;
-        processPlayerChunk(event.getPlayer());
+        Bukkit.getScheduler().runTask(plugin, () -> processPlayerChunk(event.getPlayer()));
     }
 
     @EventHandler
