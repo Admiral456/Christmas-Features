@@ -33,6 +33,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
+    private WorldGiftManager giftManager;
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
@@ -62,17 +63,14 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
-        eventManager = new HolidayEventManager(this);
-        activityHud = new ActivityHud(this, eventManager);
+        giftManager = new WorldGiftManager(this);
         trailStudioBridge = new TrailStudioBridge(this);
-        betterHudBridge = new BetterHudBridge(this);
         grinchMenuManager = new GrinchMenuManager(this);
         grinchNpcManager = new GrinchNpcManager(this);
         cosmeticsManager = new CosmeticsManager(this);
 
         getServer().getPluginManager().registerEvents(winterManager, this);
-        getServer().getPluginManager().registerEvents(eventManager, this);
-        getServer().getPluginManager().registerEvents(activityHud, this);
+        getServer().getPluginManager().registerEvents(giftManager, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
         getServer().getPluginManager().registerEvents(grinchMenuManager, this);
         getServer().getPluginManager().registerEvents(grinchNpcManager, this);
@@ -91,7 +89,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager.start();
         snowfallManager.start();
-        eventManager.startScheduler();
+        giftManager.start();
         cosmeticsManager.start();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
@@ -104,8 +102,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 getLogger().warning("Christmas PlaceholderAPI expansion se nepodařilo zaregistrovat.");
             }
         }
-        betterHudBridge.start();
-        activityHud.start();
         getLogger().info("Plugin Christmas Features byl úspěšně spuštěn pro Paper/Purpur 1.21.10.");
     }
 
@@ -215,28 +211,24 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.height", 7.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.outdoor-only", true);
 
-        // Add defaults only when the server file has no explicit value.
-        // Old default-like values may be intentional administrator settings.
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.spawn-count", 10
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.duration-seconds", 600
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.radius", 45
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "events.gifts.target-score", 10
-        );
+        // Remove legacy timed-event settings; current releases use persistent ambient gifts.
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "events");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "hud");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.events");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch.menu.gift-start-cooldown-seconds");
 
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "cosmetics.events.gifts.first-place-commands",
-                List.of("give %player% diamond 10")
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.gift-start-cooldown-seconds", 1800
-        );
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.enabled", true);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-interval-minutes", 8);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-per-cycle", 2);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-active-per-world", 24);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-radius", 128);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.admin-spawn-radius", 40);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.min-distance-between-gifts", 24);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-min-depth", 8);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-max-depth", 48);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.pickup-radius", 2.0);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-age-hours", 48);
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "grinch.menu.trails-command", "dm open christmas_trails %player%"
         );
@@ -271,14 +263,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     public void onDisable() {
         // Keep cleanup independent: one failing optional integration must not
         // prevent the remaining managers from releasing tasks and player state.
-        shutdownSafely("soutěžní systém", () -> {
-            if (eventManager != null) eventManager.shutdown();
-        });
-        shutdownSafely("vánoční HUD", () -> {
-            if (activityHud != null) activityHud.shutdown();
-        });
-        shutdownSafely("BetterHud integrace", () -> {
-            if (betterHudBridge != null) betterHudBridge.shutdown();
+        shutdownSafely("náhodné vánoční dárky", () -> {
+            if (giftManager != null) giftManager.shutdown();
         });
         shutdownSafely("zimní systém", () -> {
             if (winterManager != null) winterManager.shutdown();
@@ -329,6 +315,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public NamespacedKey grinchNpcToken() {
         return grinchNpcToken;
+    }
+
+    public WorldGiftManager gifts() {
+        return giftManager;
     }
 
     public ActivityHud hud() {

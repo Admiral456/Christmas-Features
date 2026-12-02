@@ -2,9 +2,7 @@
 # Před hromadnými změnami biomů vždy vytvoř zálohu světa.
 
 messages:
-  # Formát prefixu: sněhově bílý nápis Vánoce a decentní tmavá odrážka.
   prefix: '<#FFFFFF>Vánoce &8•'
-  # Sněhově bílý název pro stav systému a další informační zprávy.
   brand-gradient: '&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe'
 
 winter:
@@ -12,7 +10,6 @@ winter:
   worlds:
     - world
   biome: SNOWY_PLAINS
-  # Tyto horské biomy zůstávají zachované kvůli původnímu vzhledu terénu a pravidlům spawnování.
   preserve-biomes:
     - MEADOW
     - GROVE
@@ -25,7 +22,6 @@ winter:
     - WINDSWEPT_FOREST
     - WINDSWEPT_SAVANNA
   force-snow-weather: true
-  # Synchronní změny biomů jsou omezené na 1–4 chunky za tick.
   chunks-per-tick: 1
   ambience:
     enabled: true
@@ -43,18 +39,16 @@ snowfall:
   # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
-# Automatické soutěže se spouštějí v nastaveném světě. Příkaz /vanoce darky spawn naopak vždy použije aktuální pozici správce.
-# Při ručním rozmístění se dárky vybírají z bezpečných míst v okolí hráče.
+# Náhodné balíčky se objevují poblíž hráčů, na bezpečných površích.
 gifts:
   enabled: true
-  # Automatické rozmístění probíhá poblíž hráčů, pouze v již načtených chunkech.
   spawn-interval-minutes: 8
   spawn-per-cycle: 2
   max-active-per-world: 24
   spawn-radius: 128
   admin-spawn-radius: 40
   min-distance-between-gifts: 24
-  # Část dárků může být pod zemí; vždy se hledá pevný povrch s volným prostorem nad ním.
+  # Část dárků se může objevit v jeskyních; nebezpečné či nevhodné místo se přeskočí.
   cave-chance: 0.25
   cave-min-depth: 8
   cave-max-depth: 48
@@ -69,6 +63,5 @@ grinch:
 
 cosmetics:
   trails:
-    # Obnova částic: 2 = plynulejší, ale náročnější; 10 = úspornější.
     interval-ticks: 4
     preview-seconds: 8

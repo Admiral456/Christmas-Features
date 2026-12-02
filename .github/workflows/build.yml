@@ -59,7 +59,7 @@ jobs:
           cp integrations/DeluxeMenus/README.md "$BUNDLE/DeluxeMenus/"
           cp README.md "$BUNDLE/README.md"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          CHRISTMAS FEATURES 1.5.13 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.6.0 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
