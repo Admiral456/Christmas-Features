@@ -20,9 +20,8 @@ from typing import Any
 
 TARGET_FORMAT = (69, 0)  # Java Edition 1.21.10
 OWN_NAMESPACE = "christmasfeatures"
-ALLOWED_VANILLA_OVERRIDES = {
-    "assets/minecraft/items/chest.json",
-}
+# This pack owns its own item model namespace and never replaces vanilla files.
+ALLOWED_VANILLA_OVERRIDES: set[str] = set()
 MAX_ARCHIVE_FILE = 128 * 1024 * 1024
 MAX_ARCHIVE_TOTAL = 1024 * 1024 * 1024
 NAMESPACE_RE = re.compile(r"^[a-z0-9._-]+$")
@@ -269,13 +268,11 @@ def validate_pack(
             _validate_png(data, path)
 
     if strict_layout:
-        expected = {
-            "assets/minecraft/items/chest.json",
-        }
-        missing = expected.difference(vanilla_overrides)
+        expected = {"assets/christmasfeatures/items/world_gift.json"}
+        missing = expected.difference(files)
         if missing:
             raise GuardError(
-                f"{label}: expected vanilla item integration files are missing: "
+                f"{label}: missing namespaced item model definition: "
                 + ", ".join(sorted(missing))
             )
         if any(
@@ -296,9 +293,6 @@ def validate_pack(
                     f"{label}: missing {kind} referenced by {path}: "
                     f"{identifier} (expected {target})"
                 )
-
-    if strict_layout:
-        _extract_dispatch(files, "assets/minecraft/items/chest.json", 912022)
 
     return {
         "files": len(files),
