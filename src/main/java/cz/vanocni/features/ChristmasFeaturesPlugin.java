@@ -48,6 +48,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+
+        // Plugin managers such as PlugMan can re-enable the same JavaPlugin instance.
+        // JavaPlugin caches getConfig(), so explicitly re-read the validated file on every enable.
+        reloadConfig();
         migrateConfig();
 
         eventItemToken = new NamespacedKey(this, "christmas_event_item");
@@ -266,14 +270,46 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (eventManager != null) eventManager.shutdown();
-        if (activityHud != null) activityHud.shutdown();
-        if (betterHudBridge != null) betterHudBridge.shutdown();
-        if (winterManager != null) winterManager.shutdown();
-        if (snowfallManager != null) snowfallManager.shutdown();
-        if (trailStudioBridge != null) trailStudioBridge.shutdown();
-        if (cosmeticsManager != null) cosmeticsManager.shutdown();
-        if (placeholderExpansion != null && placeholderExpansion.isRegistered()) placeholderExpansion.unregister();
+        // Keep cleanup independent: one failing optional integration must not
+        // prevent the remaining managers from releasing tasks and player state.
+        shutdownSafely("soutěžní systém", () -> {
+            if (eventManager != null) eventManager.shutdown();
+        });
+        shutdownSafely("vánoční HUD", () -> {
+            if (activityHud != null) activityHud.shutdown();
+        });
+        shutdownSafely("BetterHud integrace", () -> {
+            if (betterHudBridge != null) betterHudBridge.shutdown();
+        });
+        shutdownSafely("zimní systém", () -> {
+            if (winterManager != null) winterManager.shutdown();
+        });
+        shutdownSafely("trvalé sněžení", () -> {
+            if (snowfallManager != null) snowfallManager.shutdown();
+        });
+        shutdownSafely("TrailStudio integrace", () -> {
+            if (trailStudioBridge != null) trailStudioBridge.shutdown();
+        });
+        shutdownSafely("kosmetika", () -> {
+            if (cosmeticsManager != null) cosmeticsManager.shutdown();
+        });
+        shutdownSafely("PlaceholderAPI integrace", () -> {
+            if (placeholderExpansion != null && placeholderExpansion.isRegistered()) {
+                placeholderExpansion.unregister();
+            }
+        });
+        shutdownSafely("plánované úlohy", () -> getServer().getScheduler().cancelTasks(this));
+    }
+
+    private void shutdownSafely(String subsystem, Runnable cleanup) {
+        try {
+            cleanup.run();
+        } catch (RuntimeException | LinkageError exception) {
+            getLogger().log(java.util.logging.Level.WARNING,
+                    "Při vypínání Christmas Features se nepodařilo bezpečně ukončit "
+                            + subsystem + ": " + exception.getMessage(),
+                    exception);
+        }
     }
 
     public NamespacedKey eventItemToken() {
