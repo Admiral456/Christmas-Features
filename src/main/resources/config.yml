@@ -2,8 +2,8 @@
 # Před hromadnými změnami biomů vždy vytvoř zálohu světa.
 
 messages:
-  prefix: '<#FFFFFF>Vánoce &8•'
-  brand-gradient: '&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe'
+  prefix: '<#F2142B>Vánoce &8•'
+  brand-gradient: '&#F2142BV&#E84B41á&#E7A63Dn&#70A35Bo&#2B9650c&#F2142Be'
 
 winter:
   enabled: true
@@ -42,10 +42,9 @@ snowfall:
 # Náhodné balíčky se objevují poblíž hráčů, na bezpečných površích.
 gifts:
   enabled: true
-  spawn-interval-minutes: 8
-  spawn-per-cycle: 2
+  # Každý chunk dostane při prvním načtení právě jeden nezávislý pokus.
+  chunk-spawn-chance: 0.05
   max-active-per-world: 24
-  spawn-radius: 128
   admin-spawn-radius: 40
   min-distance-between-gifts: 24
   # Část dárků se může objevit v jeskyních; nebezpečné či nevhodné místo se přeskočí.
