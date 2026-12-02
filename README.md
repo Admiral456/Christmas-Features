@@ -28,7 +28,7 @@ Christmas Features **nepřidává vlastní loot ani druhou odměnu**. Otevření
 - Při první návštěvě chunku proběhne jeden nezávislý hod s pravděpodobností 5 %.
 - Výsledek se uloží do Persistent Data Containeru chunku.
 - Jeden chunk může přirozeně získat nejvýše jeden dárek.
-- Pokud je dosažen limit aktivních dárků ve světě, chunk se zatím neoznačí jako zkontrolovaný a dostane pokus při dalším načtení.
+- Pokud je dosažen limit aktivních dárků ve světě, chunk se zatím neoznačí jako zkontrolovaný a dostane pokus při další návštěvě hráče.
 - Hod se spouští při připojení hráče, jeho vstupu do chunku nebo respawnu. Samotné načtení při předgenerování mapy (například přes Chunky) dárky nespawnuje.
 - Plugin zpracovává pouze již načtené chunky. Vzdálené chunky nenačítá ani negeneruje.
 - Dárek se umístí přímo na kolizní povrch bloku. U jeskynního pokusu se při neúspěchu zkusí povrch.
