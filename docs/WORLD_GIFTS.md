@@ -1,6 +1,6 @@
 # Náhodné vánoční dárky
 
-Christmas Features 1.6.1 nepoužívá časově omezenou soutěž ani pravidelný časovač. Dárky se objevují při běžném načítání chunků.
+Christmas Features 1.6.1 nepoužívá časově omezenou soutěž ani pravidelný časovač. Dárky se objevují při první skutečné návštěvě chunku hráčem.
 
 ## Šance a opakování
 
