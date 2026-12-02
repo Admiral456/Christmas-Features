@@ -92,6 +92,11 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                     RewardCommands.send(plugin, sender, "§cTento příkaz musíš spustit přímo ve hře.");
                     return;
                 }
+                if (!plugin.gifts().isChristmasGiftReady()) {
+                    RewardCommands.send(plugin, sender,
+                            "§cChristmasGift není připravený. Zkontroluj, že je zapnutý a má povolené gift.accept-legacy-items.");
+                    return;
+                }
                 int count = 3;
                 if (args.length > 2) {
                     try {
@@ -218,6 +223,10 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "§7Náhodné dárky: " + (enabled ? "§aAktivní" : "§cVypnuto")
                 + " §8| §7Načtené: §f" + plugin.gifts().activeCount());
         RewardCommands.send(plugin, sender, "§7Sběr dárků: §fautomaticky při přiblížení");
+        RewardCommands.send(plugin, sender, "§7Šance na dárek: §f" + plugin.gifts().chunkSpawnChancePercent()
+                + " % při prvním načtení chunku");
+        RewardCommands.send(plugin, sender, "§7ChristmasGift: "
+                + (plugin.gifts().isChristmasGiftReady() ? "§aPřipraveno" : "§cNení dostupný nebo nepodporuje starší dárky"));
         RewardCommands.send(plugin, sender, "§7Zimní svět: " + winterStatus);
         RewardCommands.send(plugin, sender, "§7Sněžení: "
                 + (plugin.snowfall().isEnabled() ? "§aTrvalé ve všech světech a biomech" : "§cVypnuto"));
@@ -269,7 +278,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/vanoce dárky schovat &7— odstraní dárky z načtených chunků");
         RewardCommands.send(plugin, sender, "&f/traily &7— otevře nabídku vánočních trailů");
         RewardCommands.send(plugin, sender, "&f/vanoce traily &7— otevře stejnou nabídku");
-        RewardCommands.send(plugin, sender, "&7Balíčky se náhodně objevují na povrchu i v jeskyních.");
+        RewardCommands.send(plugin, sender, "&7V každém nově načteném chunku je 5% šance na jeden dárek.");
+        RewardCommands.send(plugin, sender, "&7Sebraný dárek otevřeš pravým tlačítkem; odměny zajišťuje ChristmasGift.");
+        RewardCommands.send(plugin, sender, "&7Balíčky se objevují na zemi a někdy také v jeskyních.");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa vybavit <effect-id> &7— nasadí vybraný trail");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa náhled <effect-id> &7— dočasně zobrazí vybraný trail");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa vypnout &7— vypne aktuální trail");
