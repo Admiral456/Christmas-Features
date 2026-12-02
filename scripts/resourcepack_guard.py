@@ -20,10 +20,9 @@ from typing import Any
 
 TARGET_FORMAT = (69, 0)  # Java Edition 1.21.10
 OWN_NAMESPACE = "christmasfeatures"
-ALLOWED_VANILLA_OVERRIDES = {
-    "assets/minecraft/items/paper.json",
-    "assets/minecraft/items/amethyst_shard.json",
-}
+# Christmas Features now uses the native legacy gift item from ChristmasGift.
+# It must never override vanilla assets owned by ItemsAdder or another pack.
+ALLOWED_VANILLA_OVERRIDES: set[str] = set()
 MAX_ARCHIVE_FILE = 128 * 1024 * 1024
 MAX_ARCHIVE_TOTAL = 1024 * 1024 * 1024
 NAMESPACE_RE = re.compile(r"^[a-z0-9._-]+$")
@@ -270,19 +269,15 @@ def validate_pack(
             _validate_png(data, path)
 
     if strict_layout:
-        expected = {
-            "assets/minecraft/items/paper.json",
-            "assets/minecraft/items/amethyst_shard.json",
-        }
-        missing = expected.difference(vanilla_overrides)
-        if missing:
+        if vanilla_overrides:
             raise GuardError(
-                f"{label}: expected vanilla item integration files are missing: "
-                + ", ".join(sorted(missing))
+                f"{label}: Christmas Features must not override vanilla assets: "
+                + ", ".join(sorted(vanilla_overrides))
+                + ". Dárky používají nativní předmět z ChristmasGift; "
+                  "vanilla cesty ponech ostatním pluginům."
             )
         if any(
             not path.startswith(f"assets/{OWN_NAMESPACE}/")
-            and path not in ALLOWED_VANILLA_OVERRIDES
             for path in files
             if path.startswith("assets/")
         ):
@@ -298,10 +293,6 @@ def validate_pack(
                     f"{label}: missing {kind} referenced by {path}: "
                     f"{identifier} (expected {target})"
                 )
-
-    if strict_layout:
-        _extract_dispatch(files, "assets/minecraft/items/paper.json", 12022)
-        _extract_dispatch(files, "assets/minecraft/items/amethyst_shard.json", 12023)
 
     return {
         "files": len(files),
