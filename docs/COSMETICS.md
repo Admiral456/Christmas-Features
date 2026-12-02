@@ -11,7 +11,7 @@ Všechny efekty používají tradiční vánoční paletu: sněhově bílou, če
 | Efekt | Vzhled |
 |---|---|
 | Sněhový prstenec | Bílé vločky a vánoční barevné body obíhají kolem pasu |
-| Dvojitá cukrová stuha | Dvě červeno-zelené stuhy se vlní za rameny |
+| Dvojitá cukrová stuha | Dvě červeno-zelené stuhy se vlní za rameny, doplněné zlatými body a vločkami |
 | Zlatý prach | Jemný zlatý prach za hráčem s občasnou červenou jiskrou a vločkami |
 | Barevná světelná stopa | Krátká červeno-bílo-zeleno-zlatá stopa za hráčem |
 | Rudolfova stopa | Zlatobílé jiskry za hráčem a červená tečka u hlavy |
@@ -25,11 +25,11 @@ Všechny efekty používají tradiční vánoční paletu: sněhově bílou, če
 | Zlatá vánoční křídla | Obrys dvou zlatých křídel za rameny s červeným a zeleným akcentem |
 | Cesmínový věnec | Zelený věnec za hlavou s červenými bobulemi a zlatým třpytem |
 | Vánoční stromeček | Zelená silueta stromku za zády, barevné ozdoby a zlatá hvězda |
-| Cukrová spirála | Propletené červené a zelené stuhy |
+| Cukrová spirála | Dvě červeno-zelené stuhy spirálovitě obtáčejí postavu se zlatými a bílými body |
 | Vánoční orbitální prstence | Dva úzké obíhající barevné prstence se sněhovými vločkami |
 | Betlémská hvězda | Zlatá hvězda za rameny s jemným sněžením |
 | Zelená křídla s aureolou | Zelený obrys křídel a červeno-zlatá aureola za hlavou |
-| Vánoční světelný řetěz | Jemné červené, zlaté a zelené světýlka kolem těla |
+| Vánoční světelný řetěz | Červené, zlaté, zelené a bílé světelné body spirálovitě obtáčejí postavu od pasu vzhůru |
 | Omotaná vánoční girlanda | Zelená girlanda ve spirále s červenými bobulemi a zlatými jiskrami |
 | **Sněhový plášť** | Pět pravidelných řad vloček padá za rameny a vytváří široký, lehce zúžený plášť |
 
