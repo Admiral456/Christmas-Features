@@ -4,7 +4,7 @@ Vánoční doplněk pro Paper a Purpur 1.21.10. Přidává průběžné hledán�
 
 ## Co plugin přidává
 
-- **Dárky po světě:** každý chunk dostane při prvním načtení jeden náhodný hod. Šance na dárek je **5 %**. Výsledek se uloží do dat chunku, takže se po restartu ani při dalším načtení znovu nehází.
+- **Dárky po světě:** každý chunk dostane při první návštěvě jeden náhodný hod. Šance na dárek je **5 %**. Výsledek se uloží do dat chunku, takže se po restartu ani při dalším načtení znovu nehází.
 - **Dárky v jeskyních:** při hledání místa se použije 25% šance na pokus pod zemí. Pokud tam není bezpečná podlaha a volný prostor, plugin zkusí povrch.
 - **Skutečné dárky z ChristmasGift:** nalezený balíček je předmět z pluginu ChristmasGift, nikoli náhradní dárek s jiným lootem. Hráč ho sebere přiblížením, v inventáři ho otevře pravým tlačítkem a ChristmasGift spustí svou původní ruletu a odměny.
 - **Bez poškození světa:** plugin negeneruje vzdálené chunky, nic nevykopává a dárky neumisťuje do kapalin, nebezpečných bloků ani chráněných oblastí.
@@ -25,11 +25,12 @@ Christmas Features **nepřidává vlastní loot ani druhou odměnu**. Otevření
 
 ### Jak funguje 5% šance
 
-- Při prvním načtení chunku proběhne jeden nezávislý hod s pravděpodobností 5 %.
+- Při první návštěvě chunku proběhne jeden nezávislý hod s pravděpodobností 5 %.
 - Výsledek se uloží do Persistent Data Containeru chunku.
 - Jeden chunk může přirozeně získat nejvýše jeden dárek.
 - Pokud je dosažen limit aktivních dárků ve světě, chunk se zatím neoznačí jako zkontrolovaný a dostane pokus při dalším načtení.
-- Plugin zpracovává pouze chunky, které server načetl běžným hraním. Vzdálené chunky nenačítá ani negeneruje.
+- Hod se spouští při připojení hráče, jeho vstupu do chunku nebo respawnu. Samotné načtení při předgenerování mapy (například přes Chunky) dárky nespawnuje.
+- Plugin zpracovává pouze již načtené chunky. Vzdálené chunky nenačítá ani negeneruje.
 - Dárek se umístí přímo na kolizní povrch bloku. U jeskynního pokusu se při neúspěchu zkusí povrch.
 
 ## Požadavky
