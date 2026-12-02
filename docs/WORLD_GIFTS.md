@@ -15,7 +15,7 @@ Christmas Features 1.6.1 nepoužívá časované soutěže ani hledání ozdob. 
 - Povrch se určuje pomocí výškové mapy a následně přesného ray-trace na kolizní plochu bloku.
 - Výsledná pozice je přímo na skutečné horní ploše podkladu; nepřidává se žádný umělý posun vzhůru.
 - Kontroluje se pevný a bezpečný podklad a dva volné bloky nad ním.
-- U 25 % úspěšných spawnů se hledá vhodné místo pod povrchem. Jeskynní pozice musí mít pevnou podlahu a volný prostor nad ní; jinak se pokus přeskočí.
+- U přibližně čtvrtiny pokusů o umístění se nejprve hledá vhodné místo pod povrchem. Jeskynní pozice musí mít pevnou podlahu a volný prostor nad ní; když takové místo není, použije se povrch.
 - Dárky se neumisťují do kapalin, ohně, kaktusů, magmatu, powder snow ani do oblastí chráněných WorldGuard/Residence.
 
 ## Zobrazení a sběr
