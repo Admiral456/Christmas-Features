@@ -24,25 +24,8 @@ def metadata(description="test pack"):
     })
 
 
-def item_model(model, entries=None):
-    value = {"model": model}
-    return encoded(value)
-
-
-def dispatch(threshold, model_id):
-    return {
-        "type": "minecraft:range_dispatch",
-        "property": "minecraft:custom_model_data",
-        "index": 0,
-        "entries": [{"threshold": threshold, "model": {
-            "type": "minecraft:model", "model": model_id
-        }}],
-        "fallback": {"type": "minecraft:model", "model": "minecraft:item/chest"},
-    }
-
-
 class ResourcePackGuardTests(unittest.TestCase):
-    def test_repository_pack_passes_strict_validation(self):
+    def test_repository_pack_passes_strict_validation_without_vanilla_overrides(self):
         files = guard.read_pack(ROOT / "resourcepack")
         report = guard.validate_pack(
             files,
@@ -50,102 +33,69 @@ class ResourcePackGuardTests(unittest.TestCase):
             strict_layout=True,
             validate_pngs=True,
         )
-        self.assertEqual(report["vanilla_overrides"], [
-            "assets/minecraft/items/chest.json",
-        ])
+        self.assertEqual(report["vanilla_overrides"], [])
+        self.assertIn("assets/christmasfeatures/items/world_gift.json", files)
         self.assertEqual(report["format_min"], (69, 0))
         self.assertEqual(report["format_max"], (69, 0))
 
-    def test_existing_vanilla_model_is_preserved_as_fallback(self):
-        old_model = {
-            "type": "minecraft:model",
-            "model": "minecraft:item/chest",
-        }
-        base_meta = metadata("existing server pack")
-        base = {
-            "pack.mcmeta": base_meta,
-            "assets/minecraft/items/chest.json": encoded({"model": old_model}),
-        }
-        addon = {
-            "pack.mcmeta": metadata("ChristmasFeatures"),
-            "assets/minecraft/items/chest.json": encoded({
-                "model": dispatch(9912022, "christmasfeatures:item/christmas_gift")
+    def test_namespaced_item_definition_resolves_to_existing_model(self):
+        files = {
+            "pack.mcmeta": metadata(),
+            "assets/christmasfeatures/items/world_gift.json": encoded({
+                "model": {
+                    "type": "minecraft:model",
+                    "model": "christmasfeatures:item/christmas_gift",
+                }
             }),
             "assets/christmasfeatures/models/item/christmas_gift.json": encoded({
                 "parent": "minecraft:item/generated",
                 "textures": {"layer0": "christmasfeatures:item/christmas_gift"},
             }),
+            "assets/christmasfeatures/textures/item/christmas_gift.png": b"not validated in this test",
         }
-
-        merged, actions = guard.merge_pack_files(base, addon)
-        result = json.loads(merged["assets/minecraft/items/chest.json"])
-        self.assertEqual(result["model"]["entries"][0]["threshold"], 9912022)
-        self.assertEqual(result["model"]["fallback"], old_model)
-        self.assertEqual(merged["pack.mcmeta"], base_meta)
-        self.assertEqual(base["assets/minecraft/items/chest.json"], encoded({"model": old_model}))
-        self.assertIn("merged item definition: assets/minecraft/items/chest.json", actions)
-        self.assertIn(
-            "assets/christmasfeatures/models/item/christmas_gift.json", merged
+        report = guard.validate_pack(
+            files,
+            label="test pack",
+            strict_layout=True,
+            validate_pngs=False,
         )
+        self.assertEqual(report["vanilla_overrides"], [])
 
-    def test_existing_custom_model_data_dispatch_is_extended(self):
-        existing = dispatch(1000, "serverpack:item/server_paper")
-        existing["entries"] = [{
-            "threshold": 1000,
-            "model": {"type": "minecraft:model", "model": "serverpack:item/server_paper"},
-        }]
-        existing["fallback"] = {
-            "type": "minecraft:model", "model": "minecraft:item/chest"
-        }
-        base = {
-            "pack.mcmeta": metadata("server"),
-            "assets/minecraft/items/chest.json": encoded({"model": existing}),
-        }
-        addon = {
-            "pack.mcmeta": metadata("addon"),
+    def test_global_vanilla_override_is_rejected(self):
+        files = {
+            "pack.mcmeta": metadata(),
             "assets/minecraft/items/chest.json": encoded({
-                "model": dispatch(9912022, "christmasfeatures:item/christmas_gift")
+                "model": {"type": "minecraft:model", "model": "minecraft:item/chest"}
+            }),
+            "assets/christmasfeatures/items/world_gift.json": encoded({
+                "model": {
+                    "type": "minecraft:model",
+                    "model": "christmasfeatures:item/christmas_gift",
+                }
             }),
         }
+        with self.assertRaisesRegex(guard.GuardError, "unexpected vanilla namespace override"):
+            guard.validate_pack(
+                files,
+                label="test pack",
+                strict_layout=True,
+                validate_pngs=False,
+            )
 
-        merged, _ = guard.merge_pack_files(base, addon)
-        model = json.loads(merged["assets/minecraft/items/chest.json"])["model"]
-        self.assertEqual(
-            [entry["threshold"] for entry in model["entries"]],
-            [1000, 9912022],
-        )
-        self.assertEqual(model["fallback"], existing["fallback"])
-
-    def test_unknown_asset_collision_stops_merge(self):
+    def test_namespaced_resource_collision_stops_merge_without_modifying_input(self):
+        path = "assets/christmasfeatures/items/world_gift.json"
+        original = encoded({"model": {"type": "minecraft:model", "model": "server:item/custom"}})
         base = {
             "pack.mcmeta": metadata("server"),
-            "assets/example/models/item/shared.json": b'{"parent":"minecraft:item/generated"}',
+            path: original,
         }
         addon = {
             "pack.mcmeta": metadata("addon"),
-            "assets/example/models/item/shared.json": b'{"parent":"minecraft:item/handheld"}',
+            path: encoded({"model": {"type": "minecraft:model", "model": "christmasfeatures:item/christmas_gift"}}),
         }
         with self.assertRaisesRegex(guard.GuardError, "Resource collision"):
             guard.merge_pack_files(base, addon)
-        self.assertEqual(
-            base["assets/example/models/item/shared.json"],
-            b'{"parent":"minecraft:item/generated"}',
-        )
-
-    def test_duplicate_custom_model_data_threshold_stops_merge(self):
-        existing = dispatch(9912022, "serverpack:item/server_paper")
-        base = {
-            "pack.mcmeta": metadata("server"),
-            "assets/minecraft/items/chest.json": encoded({"model": existing}),
-        }
-        addon = {
-            "pack.mcmeta": metadata("addon"),
-            "assets/minecraft/items/chest.json": encoded({
-                "model": dispatch(9912022, "christmasfeatures:item/christmas_gift")
-            }),
-        }
-        with self.assertRaisesRegex(guard.GuardError, "threshold collision"):
-            guard.merge_pack_files(base, addon)
+        self.assertEqual(base[path], original)
 
     def test_missing_non_vanilla_namespace_reference_is_rejected(self):
         files = {
@@ -224,7 +174,6 @@ class ResourcePackGuardTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(guard.GuardError, "--output is required"):
             guard.command_merge(args)
-
 
     def test_archive_path_traversal_is_rejected(self):
         import tempfile
