@@ -21,6 +21,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -93,10 +96,14 @@ public final class WorldGiftManager implements Listener {
         for (World world : Bukkit.getWorlds()) {
             for (Chunk chunk : world.getLoadedChunks()) {
                 scanChunk(chunk);
-                trySpawnInChunk(chunk);
             }
         }
-        plugin.getLogger().info("Náhodné dárky ChristmasGift jsou aktivní (5% šance při prvním načtení chunku).");
+        // Only chunks actually visited by players get a roll. This prevents
+        // Chunky and other pre-generation tools from scattering gifts everywhere.
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            processPlayerChunk(player);
+        }
+        plugin.getLogger().info("Náhodné dárky ChristmasGift jsou aktivní (5% šance při první návštěvě chunku).");
     }
 
     public void shutdown() {
@@ -111,10 +118,38 @@ public final class WorldGiftManager implements Listener {
     public void onChunkLoad(ChunkLoadEvent event) {
         Chunk chunk = event.getChunk();
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!chunk.isLoaded()) return;
-            scanChunk(chunk);
-            trySpawnInChunk(chunk);
+            if (chunk.isLoaded()) scanChunk(chunk);
         });
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTask(plugin, () -> processPlayerChunk(event.getPlayer()));
+    }
+
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        Location from = event.getFrom();
+        Location to = event.getTo();
+        if (to == null) return;
+        if (from.getWorld() == to.getWorld()
+                && (from.getBlockX() >> 4) == (to.getBlockX() >> 4)
+                && (from.getBlockZ() >> 4) == (to.getBlockZ() >> 4)) return;
+        processPlayerChunk(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onPlayerRespawn(PlayerRespawnEvent event) {
+        Bukkit.getScheduler().runTask(plugin, () -> processPlayerChunk(event.getPlayer()));
+    }
+
+    private void processPlayerChunk(Player player) {
+        if (player == null || !player.isOnline() || !plugin.getConfig().getBoolean("gifts.enabled", true)
+                || !giftIntegrationReady) return;
+        Chunk chunk = player.getLocation().getChunk();
+        if (!chunk.isLoaded()) return;
+        scanChunk(chunk);
+        trySpawnInChunk(chunk);
     }
 
     private boolean resolveChristmasGift() {
