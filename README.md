@@ -64,7 +64,9 @@ Základní příkaz je `/vanoce`. Dostupné jsou také aliasy `/christmas` a `/v
 | `/vanoce zima aplikovat` | Znovu zpracuje právě načtené chunky |
 | `/vanoce reload` nebo `/vanoce obnovit` | Bezpečně znovu načte `config.yml` a obnoví běžící vánoční systémy |
 
-Příkaz `/vanoce reload` načte změny v `plugins/ChristmasFeatures/config.yml` bez restartu serveru. Pokud přes PlugMan/PlugManX obnovuješ celý plugin po výměně JARu, použij `/plugman reload ChristmasFeatures`. Při každém opětovném zapnutí si plugin znovu načte ověřený konfigurační soubor a bezpečně ukončí své úlohy při vypnutí.\n\nSprávcovské příkazy vyžadují oprávnění `christmas.admin`.
+Příkaz `/vanoce reload` načte změny v `plugins/ChristmasFeatures/config.yml` bez restartu serveru. Pokud přes PlugMan/PlugManX obnovuješ celý plugin po výměně JARu, použij `/plugman reload ChristmasFeatures`. Při každém opětovném zapnutí si plugin znovu načte ověřený konfigurační soubor a bezpečně ukončí své úlohy při vypnutí.
+
+Správcovské příkazy vyžadují oprávnění `christmas.admin`.
 
 ### Ruční práce s dárky
 
