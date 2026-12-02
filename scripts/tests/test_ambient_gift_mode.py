@@ -72,6 +72,16 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn('"build"', source)
 
 
+    def test_default_czech_branding_uses_festive_vanoce_colors(self):
+        config = self.read("src/main/resources/config.yml")
+        migration = self.read("src/main/java/cz/vanocni/features/ChristmasFeaturesPlugin.java")
+        messages = self.read("src/main/java/cz/vanocni/features/RewardCommands.java")
+        self.assertIn("prefix: '<#F2142B>Vánoce &8•'", config)
+        self.assertIn("brand-gradient: '&#F2142BV&#E84B41á&#E7A63Dn&#70A35Bo&#2B9650c&#F2142Be'", config)
+        self.assertIn('"messages.prefix", "<#FFFFFF>Vánoce &8•", "<#F2142B>Vánoce &8•"', migration)
+        self.assertIn('"<#F2142B>Vánoce &8•"', messages)
+        self.assertIn('"&#F2142BV&#E84B41á&#E7A63Dn&#70A35Bo&#2B9650c&#F2142Be"', messages)
+
     def test_default_config_has_gifts_and_no_legacy_event_or_hud_sections(self):
         source = self.read("src/main/resources/config.yml")
         self.assertIn("gifts:", source)
