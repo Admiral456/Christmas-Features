@@ -46,6 +46,24 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn('"use"', source)
         self.assertIn('"build"', source)
 
+
+    def test_default_config_has_gifts_and_no_legacy_event_or_hud_sections(self):
+        source = self.read("src/main/resources/config.yml")
+        self.assertIn("gifts:", source)
+        self.assertIn("enabled: true", source)
+        self.assertIn("cave-chance: 0.25", source)
+        self.assertNotIn("\nevents:\n", source)
+        self.assertNotIn("\nhud:\n", source)
+        self.assertNotIn("cosmetics.events", source)
+        self.assertNotIn("gift-start-cooldown-seconds", source)
+
+    def test_placeholder_expansion_does_not_access_removed_event_manager(self):
+        source = self.read("src/main/java/cz/vanocni/features/ChristmasPlaceholderExpansion.java")
+        self.assertIn('"gifts_count"', source)
+        self.assertIn('"gifts_enabled"', source)
+        self.assertIn('case "event_active" -> "false"', source)
+        self.assertNotIn("plugin.events()", source)
+
     def test_old_event_settings_are_removed_during_config_migration(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasFeaturesPlugin.java")
         self.assertIn('removeIfPresent(getConfig(), "events")', source)
