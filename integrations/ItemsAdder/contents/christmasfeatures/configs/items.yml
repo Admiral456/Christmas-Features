@@ -1,0 +1,9 @@
+info:
+  namespace: christmasfeatures
+
+items:
+  world_gift:
+    name: "&c&lVánoční dárek"
+    material: chest
+    graphics:
+      model: item/christmas_gift
