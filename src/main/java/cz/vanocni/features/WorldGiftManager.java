@@ -138,7 +138,7 @@ public final class WorldGiftManager implements Listener {
         int spawned = 0;
         for (int i = 0; i < count && countInWorld(player.getWorld()) < maxPerWorld; i++) {
             for (int attempt = 0; attempt < 64; attempt++) {
-                Location spot = randomLocation(player, true);
+                Location spot = randomLocation(player);
                 if (spot != null && !tooClose(spot) && spawnGift(spot)) {
                     spawned++;
                     break;
@@ -218,9 +218,9 @@ public final class WorldGiftManager implements Listener {
         return Bukkit.getPluginManager().isPluginEnabled("ChristmasGift");
     }
 
-    private Location randomLocation(Player anchor, boolean manual) {
-        int radius = Math.max(16, Math.min(512, plugin.getConfig().getInt(
-                "gifts.admin-spawn-radius", 40)));
+    private Location randomLocation(Player anchor) {
+        int radius = Math.max(16, Math.min(512,
+                plugin.getConfig().getInt("gifts.admin-spawn-radius", 40)));
         int x = anchor.getLocation().getBlockX() + random.nextInt(radius * 2 + 1) - radius;
         int z = anchor.getLocation().getBlockZ() + random.nextInt(radius * 2 + 1) - radius;
         World world = anchor.getWorld();
@@ -358,9 +358,11 @@ public final class WorldGiftManager implements Listener {
                     "§7Výhru určí nastavení pluginu ChristmasGift."
             ));
             item.setItemMeta(meta);
-            break;
+            return true;
         }
-        return true;
+        plugin.getLogger().warning("ChristmasGift příkaz proběhl, ale hráči " + player.getName()
+                + " nebyla nalezena dárková truhla. Balíček zůstává ve světě.");
+        return false;
     }
 
     private void collectNearby() {
