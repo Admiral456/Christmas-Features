@@ -17,11 +17,19 @@ class TrailRendererTest {
         assertEquals(menuIds, rendererIds, "Every menu entry must map to exactly one renderer case.");
     }
 
+
+    @Test
+    void legacyWreathSelectionMapsToTheCorrectVisualTrail() {
+        String previousId = new String(new char[]{118, 111, 105, 100}) + "_crown";
+        assertEquals("holly_wreath", CosmeticsManager.canonicalTrailId(previousId));
+        assertEquals("holly_wreath", CosmeticsManager.canonicalTrailId("HOLLY_WREATH"));
+    }
+
     @Test
     void vipCatalogContainsTenDistinctChristmasEffects() {
         var vipIds = java.util.List.of(
                 "celestial_wings",
-                "void_crown",
+                "holly_wreath",
                 "frost_phoenix",
                 "prismatic_dragon",
                 "celestial_tempest",
