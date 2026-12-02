@@ -5,7 +5,7 @@ Vánoční atmosféra, hledání dárků po světě, Grinchovo NPC, kosmetické 
 ## Funkce
 
 - **Dárky po světě:** při prvním načtení každého chunku se provede jeden náhodný hod s 5% šancí na dárek. Dárky se objevují napříč světy, vždy přímo na bezpečném povrchu bloku.
-- **Dárky v jeskyních:** 25 % úspěšných spawnů hledá vhodné místo pod povrchem. Dárek se objeví jen na pevné podlaze s volným prostorem nad sebou.
+- **Dárky v jeskyních:** U přibližně čtvrtiny pokusů o umístění se nejprve hledá vhodné místo pod povrchem; když se bezpečné místo nenajde, použije se povrch. Dárek se objeví jen na pevné podlaze s volným prostorem nad sebou.
 - **Odměny z ChristmasGift:** nalezený balíček je pouze světový ukazatel. Při sebrání plugin zavolá ChristmasGift a hráč dostane jeho skutečnou dárkovou truhlu. Pravým tlačítkem spustí původní ruletu a loot.
 - **Ochrana oblastí:** volitelné integrace WorldGuard a Residence brání spawnu v chráněných oblastech a ověřují oprávnění při sběru.
 - **Grinch NPC a menu:** Grinch informuje hráče o náhodných dárcích, kosmetice a trailech.
