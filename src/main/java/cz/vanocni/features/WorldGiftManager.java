@@ -51,6 +51,8 @@ public final class WorldGiftManager implements Listener {
     private final org.bukkit.NamespacedKey marker;
     private final org.bukkit.NamespacedKey created;
     private final org.bukkit.NamespacedKey chunkRoll;
+    private final org.bukkit.NamespacedKey counted;
+    private final org.bukkit.NamespacedKey worldGiftCount;
     private final Random random = new Random();
     private final Map<UUID, ItemDisplay> gifts = new HashMap<>();
     private final Map<UUID, Long> fullInventoryNoticeAt = new HashMap<>();
@@ -65,6 +67,8 @@ public final class WorldGiftManager implements Listener {
         marker = new org.bukkit.NamespacedKey(plugin, "world_gift");
         created = new org.bukkit.NamespacedKey(plugin, "world_gift_created_at");
         chunkRoll = new org.bukkit.NamespacedKey(plugin, "world_gift_roll_done");
+        counted = new org.bukkit.NamespacedKey(plugin, "world_gift_counted");
+        worldGiftCount = new org.bukkit.NamespacedKey(plugin, "world_gift_active_count");
     }
 
     public void start() {
@@ -185,8 +189,9 @@ public final class WorldGiftManager implements Listener {
         for (Entity entity : chunk.getEntities()) {
             if (entity instanceof ItemDisplay display && isGift(display)) {
                 if (isExpired(display)) {
-                    display.remove();
+                    removeGift(display);
                 } else {
+                    registerGiftCount(display);
                     ItemStack originalGift = christmasGiftItem();
                     if (originalGift != null) display.setItemStack(originalGift);
                     gifts.put(display.getUniqueId(), display);
@@ -230,8 +235,7 @@ public final class WorldGiftManager implements Listener {
             for (Chunk chunk : world.getLoadedChunks()) {
                 for (Entity entity : chunk.getEntities()) {
                     if (entity instanceof ItemDisplay display && isGift(display)) {
-                        gifts.remove(display.getUniqueId());
-                        display.remove();
+                        removeGift(display);
                         removed++;
                     }
                 }
@@ -241,16 +245,34 @@ public final class WorldGiftManager implements Listener {
     }
 
     public int activeCount() {
-        gifts.entrySet().removeIf(entry -> entry.getValue() == null || !entry.getValue().isValid());
-        return gifts.size();
+        int total = 0;
+        for (World world : Bukkit.getWorlds()) total += countInWorld(world);
+        return total;
     }
 
     private int countInWorld(World world) {
-        int count = 0;
-        for (ItemDisplay display : gifts.values()) {
-            if (display != null && display.isValid() && display.getWorld().equals(world)) count++;
-        }
-        return count;
+        return Math.max(0, world.getPersistentDataContainer()
+                .getOrDefault(worldGiftCount, PersistentDataType.INTEGER, 0));
+    }
+
+    private void registerGiftCount(ItemDisplay display) {
+        var entityData = display.getPersistentDataContainer();
+        if (entityData.has(counted, PersistentDataType.BYTE)) return;
+
+        var worldData = display.getWorld().getPersistentDataContainer();
+        int current = Math.max(0, worldData.getOrDefault(worldGiftCount, PersistentDataType.INTEGER, 0));
+        worldData.set(worldGiftCount, PersistentDataType.INTEGER, current + 1);
+        entityData.set(counted, PersistentDataType.BYTE, (byte) 1);
+    }
+
+    private void unregisterGiftCount(ItemDisplay display) {
+        var entityData = display.getPersistentDataContainer();
+        if (!entityData.has(counted, PersistentDataType.BYTE)) return;
+
+        var worldData = display.getWorld().getPersistentDataContainer();
+        int current = Math.max(0, worldData.getOrDefault(worldGiftCount, PersistentDataType.INTEGER, 0));
+        worldData.set(worldGiftCount, PersistentDataType.INTEGER, Math.max(0, current - 1));
+        entityData.remove(counted);
     }
 
     private Location randomLocation(Chunk chunk) {
@@ -354,6 +376,7 @@ public final class WorldGiftManager implements Listener {
             entity.getPersistentDataContainer().set(created, PersistentDataType.LONG, System.currentTimeMillis());
         });
         gifts.put(display.getUniqueId(), display);
+        registerGiftCount(display);
         return true;
     }
 
@@ -430,6 +453,7 @@ public final class WorldGiftManager implements Listener {
 
     private void removeGift(ItemDisplay display) {
         gifts.remove(display.getUniqueId());
+        unregisterGiftCount(display);
         display.remove();
     }
 
