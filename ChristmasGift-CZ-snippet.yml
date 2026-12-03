@@ -1,0 +1,15 @@
+# Vlož pouze sekci gift do plugins/ChristmasGift/config.yml.
+# Ostatní nastavení a sekce ChristmasGift ponech beze změny.
+
+gift:
+  display-name: "&c&lVánoční dárek"
+  lore:
+    - "&7Pravým tlačítkem otevři dárek."
+    - "&7✦ Obsahuje speciální odměny!"
+    - "&7✦ Od běžných až po mytické"
+    - ""
+    - "&e&lBONUS ZA KOMBO:"
+    - "&73+ dárky = 1,5× odměny"
+    - "&75+ dárků = 2× odměny"
+    - "&710+ dárků = 3× odměny"
+  material: CHEST
