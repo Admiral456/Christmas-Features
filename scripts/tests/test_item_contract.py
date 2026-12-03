@@ -41,11 +41,8 @@ class ItemContractTests(unittest.TestCase):
             verify_contract(self.ornament_java, changed, self.pack_root)
 
     def test_world_gift_must_not_fabricate_a_renamed_chest(self):
-        changed = self.gifts_java.replace(
-            "createAuthenticChristmasGiftItem(location)",
-            "new ItemStack(Material.CHEST)",
-            1,
-        )
+        changed = self.gifts_java + "\nnew ItemStack(Material.CHEST)"
+
         with self.assertRaisesRegex(ContractError, "falešné dárky"):
             verify_contract(self.ornament_java, changed, self.pack_root)
 
