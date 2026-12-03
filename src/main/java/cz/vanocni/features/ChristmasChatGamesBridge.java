@@ -299,17 +299,25 @@ public final class ChristmasChatGamesBridge implements Listener {
             plugin.getLogger().warning("Nelze vytvořit složku ChatGames/games; česká vánoční hra nebyla nainstalována.");
             return;
         }
-        File gameFile = new File(gamesFolder, "vanocni-vyzva.yml");
+        File gameFile = new File(gamesFolder, "trivia.yml");
         if (gameFile.isFile()) {
             YamlConfiguration existing = YamlConfiguration.loadConfiguration(gameFile);
             if (!"ChristmasFeatures".equals(existing.getString("managed-by", ""))) {
-                plugin.getLogger().warning("ChatGames/games/vanocni-vyzva.yml již existuje a není spravován ChristmasFeatures. Soubor nebyl přepsán; vánoční hra nebyla automaticky změněna.");
-                return;
+                File backup = new File(gamesFolder, "trivia.yml.pre-christmasfeatures.bak");
+                if (!backup.isFile()) {
+                    try {
+                        Files.copy(gameFile.toPath(), backup.toPath());
+                        plugin.getLogger().info("Původní ChatGames trivia.yml byla zazálohována jako " + backup.getName() + ".");
+                    } catch (IOException exception) {
+                        plugin.getLogger().log(Level.SEVERE, "Původní ChatGames trivia.yml se nepodařilo zazálohovat. Vánoční otázky nebyly nasazeny.", exception);
+                        return;
+                    }
+                }
             }
         }
         YamlConfiguration game = new YamlConfiguration();
         game.set("managed-by", "ChristmasFeatures");
-        game.set("name", "vanocni-vyzva");
+        game.set("name", "trivia");
         game.set("display-name", "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>");
         game.set("timeout", 60);
         game.set("reward-commands", List.of("crate key give {player} " + keyId.get() + " 1"));
