@@ -38,10 +38,13 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class WorldGiftManager implements Listener {
     private static final byte CHUNK_ROLL_RESOLVED = 1;
     private static final byte CHUNK_ROLL_PENDING = 2;
+    private static final Pattern SEMVER = Pattern.compile("^(\\d+)\\.(\\d+)(?:\\.(\\d+))?");
 
     private static final Set<Material> UNSAFE = Set.of(
             Material.MAGMA_BLOCK, Material.CACTUS, Material.CAMPFIRE, Material.SOUL_CAMPFIRE,
@@ -418,6 +421,12 @@ public final class WorldGiftManager implements Listener {
             warnGiftFactoryOnce("ChristmasGift není dostupný; žádná náhradní truhla nebude vytvořena.");
             return null;
         }
+        String giftVersion = giftPlugin.getDescription().getVersion();
+        if (!supportsHiddenGiftTagVersion(giftVersion)) {
+            warnGiftFactoryOnce("ChristmasGift " + giftVersion
+                    + " je příliš starý nebo má neznámou verzi. Pro skutečné označené dárky je potřeba ChristmasGift 1.4.0 nebo novější.");
+            return null;
+        }
 
         // ChristmasGift 1.4.0 adds a private persistent tag to genuine gifts.
         // Its public command also sends a receipt message to the temporary carrier,
@@ -461,6 +470,19 @@ public final class WorldGiftManager implements Listener {
             warnGiftFactoryOnce("ChristmasGift metodu giveGift(Player, int) sice spustil, ale nově vytvořený předmět nešlo bezpečně oddělit z inventáře. Dárek nebyl umístěn.");
         }
         return extracted;
+    }
+
+    static boolean supportsHiddenGiftTagVersion(String version) {
+        if (version == null) return false;
+        Matcher matcher = SEMVER.matcher(version.trim());
+        if (!matcher.find()) return false;
+        try {
+            int major = Integer.parseInt(matcher.group(1));
+            int minor = Integer.parseInt(matcher.group(2));
+            return major > 1 || (major == 1 && minor >= 4);
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
     }
 
     static java.util.Optional<Method> findGiftGrantMethod(Class<?> executorType) {
