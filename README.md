@@ -14,14 +14,14 @@ Vánoční atmosféra, náhodně rozmístěné dárky, české ChatGames otázky
 - **Vánoční štítky:** barevné tituly v červené, zelené, zlaté a ledově bílé, včetně prémiových variant.
 - **Trvalé sněžení:** vizuální vločky pro online hráče ve všech světech a biomech. Samotný efekt nemění terén.
 - **Zimní svět:** volitelně upravuje biomy ve vybraných světech; pokud biomy spravuje ChristmasSeason, vlastní úpravy se automaticky nepoužijí.
-- **Integrace:** PlaceholderAPI, DeluxeMenus, TrailStudio a LuckPerms jsou volitelné.
+- **Integrace:** TrailStudio, PlaceholderAPI a LuckPerms jsou volitelné.
 
 ## Požadavky
 
 - Paper nebo kompatibilní Purpur **1.21.10**
 - **Java 21**
 - **ChristmasGift** je nutný pro náhodné dárky a jejich odměny. WorldGuard a Residence jsou volitelné; pokud jsou přítomné, plugin je použije pro kontrolu chráněných oblastí.
-- DeluxeMenus a PlaceholderAPI jsou volitelné pro externí nabídku trailů a placeholdery.
+- TrailStudio zajišťuje nativní nabídku vánočních trailů; PlaceholderAPI je volitelné pro placeholdery.
 
 ## Sestavení
 
@@ -45,8 +45,6 @@ GitHub Actions ověřuje resource pack, vazbu CustomModelData, testy a start plu
 | /vanoce stav | Ukáže stav dárků, sněžení, zimního světa a integrací |
 | /vanoce darky spawn [počet] | Rozmístí dárky na bezpečná místa v okolí tvé pozice (1–40) |
 | /vanoce darky schovat | Odstraní dárky z načtených chunků |
-| /traily | Otevře nabídku vánočních trailů |
-| /vanoce traily | Otevře stejnou nabídku |
 | /vanoce traily | Otevře kolekci Trails v TrailStudio |
 | /trails | Otevře nativní nabídku TrailStudio |
 | /vanoce kosmetika | Otevře nabídku kosmetiky |
