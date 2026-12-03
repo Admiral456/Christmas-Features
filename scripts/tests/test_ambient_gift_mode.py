@@ -27,6 +27,24 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertNotIn("spawn-per-cycle", config)
         self.assertNotIn("spawnCycle", source)
 
+    def test_successful_chunk_roll_retries_placement_without_rerolling(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn("CHUNK_ROLL_PENDING", source)
+        self.assertIn("CHUNK_ROLL_RESOLVED", source)
+        self.assertIn("queueQualifiedChunkSpawn(chunk)", source)
+        self.assertIn("queuedChunks", source)
+        self.assertIn("resolveChunkRoll(chunk)", source)
+
+    def test_full_inventory_notice_is_rate_limited(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn("fullInventoryNoticeAt", source)
+        self.assertIn("1800L", source)
+
+    def test_chat_prefix_uses_ice_white_shades(self):
+        config = self.read("src/main/resources/config.yml")
+        self.assertIn("prefix: '<#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•'", config)
+        self.assertNotIn("prefix: '<#F2142B>", config)
+
     def test_world_gifts_use_christmasgift_item_contract(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
         self.assertIn("Material.CHEST", source)
