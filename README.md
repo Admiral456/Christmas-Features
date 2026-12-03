@@ -7,6 +7,7 @@ Vánoční atmosféra, náhodně rozmístěné dárky, české ChatGames otázky
 - **Náhodné dárky po světě:** při prvním načtení každého chunku proběhne jednorázový hod s pravděpodobností 5 %. Při úspěchu se objeví originální dárek z pluginu ChristmasGift.
 - **Dárky v jeskyních:** úspěšný pokus může umístit dárek i pod zem, vždy na bezpečný povrch.
 - **Původní loot ChristmasGift:** dárek je zobrazen jako ItemDisplay, aby jej běžné čištění dropů neodstranilo. Při přiblížení získáš originální předmět ChristmasGift; pravým tlačítkem spustíš jeho původní animaci, ruletu a loot.
+- **ChatGames:** hra `vanocni-vyzva` se spravuje odděleně v `plugins/ChatGames/games/vanocni-vyzva.yml`; odměna používá pouze ID již existujícího klíče ExcellentCrates s názvem Diamond Key.
 - **Ochrana oblastí:** volitelné integrace WorldGuard a Residence brání spawnu v chráněných oblastech a ověřují oprávnění při sběru.
 - **České vánoční ChatGames:** samostatná těžká znalostní hra s odměnou v podobě existujícího Diamond Key z ExcellentCrates.
 - **TrailStudio:** vánoční nabídka otevírá nativní kolekci Trails a přiděluje oprávnění `trailstudio.category.trail`.
