@@ -209,7 +209,7 @@ public final class ChristmasChatGamesBridge implements Listener {
         String clean = MINI_MESSAGE_TAG.matcher(name).replaceAll("");
         clean = clean.replaceAll("(?i)&#[0-9a-f]{6}", "");
         clean = LEGACY_COLOR.matcher(clean).replaceAll("");
-        return clean.replace('§', ' ').replace('&', ' ').replaceAll("\\s+", " ").strip();
+        return clean.replace('§', ' ').replace('&', ' ').replaceAll("\\s+", " ").strip().toLowerCase(Locale.ROOT);
     }
 
     public boolean giveDiamondKey(Player player) {
