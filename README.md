@@ -47,9 +47,8 @@ GitHub Actions ověřuje resource pack, vazbu CustomModelData, testy a start plu
 | /vanoce darky schovat | Odstraní dárky z načtených chunků |
 | /traily | Otevře nabídku vánočních trailů |
 | /vanoce traily | Otevře stejnou nabídku |
-| /vanoce stopa vybavit <effect-id> | Nasadí vybraný trail |
-| /vanoce stopa nahled <effect-id> | Dočasně zobrazí trail |
-| /vanoce stopa vypnout | Vypne právě používaný trail |
+| /vanoce traily | Otevře kolekci Trails v TrailStudio |
+| /trails | Otevře nativní nabídku TrailStudio |
 | /vanoce kosmetika | Otevře nabídku kosmetiky |
 | /vanoce zima aplikovat | Znovu zpracuje právě načtené chunky |
 | /vanoce reload | Bezpečně znovu načte nastavení |
