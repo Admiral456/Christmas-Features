@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class ChristmasChatGamesBridgeTest {
     @Test
@@ -55,23 +56,23 @@ class ChristmasChatGamesBridgeTest {
                 ChristmasChatGamesBridge.findUniqueKeyId(
                         Map.of("diamond_klíč", "<bold><blue>Diamond key"), "Diamond Key"));
     }
-    private static final class FakeChatGamesPlugin {
+    static final class FakeChatGamesPlugin {
         private final FakeCore core = new FakeCore();
     }
 
-    private static final class FakeCore {
+    static final class FakeCore {
         public FakeGameManager gameManager() {
             return new FakeGameManager();
         }
     }
 
-    private static final class FakeGameManager {
+    static final class FakeGameManager {
         public FakeActiveGame getActiveGame() {
             return new FakeActiveGame();
         }
     }
 
-    private static final class FakeActiveGame {
+    static final class FakeActiveGame {
         public Optional<String> getCorrectAnswer() {
             return Optional.of("Franusův kancionál");
         }
