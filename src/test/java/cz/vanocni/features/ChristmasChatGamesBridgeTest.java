@@ -53,6 +53,17 @@ class ChristmasChatGamesBridgeTest {
     }
 
     @Test
+    void acceptsCommonCzechChristmasAnswerVariantsAndPunctuation() {
+        assertTrue(ChristmasChatGamesBridge.isAcceptedAnswer("KUBA!", "vánoční kuba"));
+        assertTrue(ChristmasChatGamesBridge.isAcceptedAnswer("26 prosince", "26. prosince"));
+        assertTrue(ChristmasChatGamesBridge.isAcceptedAnswer(
+                "Kašpar, Melichar a Baltazar", "kašpar melichar baltazar"));
+        assertTrue(ChristmasChatGamesBridge.isAcceptedAnswer("4", "čtyři"));
+        assertTrue(ChristmasChatGamesBridge.isAcceptedAnswer("Lucie", "svatá lucie"));
+        assertFalse(ChristmasChatGamesBridge.isAcceptedAnswer("ryba", "kapr"));
+    }
+
+    @Test
     void acceptsExcellentCratesKeyIdsWithCzechDiacritics() {
         assertEquals(Optional.of("diamond_klíč"),
                 ChristmasChatGamesBridge.findUniqueKeyId(
