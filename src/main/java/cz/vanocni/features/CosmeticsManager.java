@@ -51,26 +51,26 @@ public final class CosmeticsManager implements Listener {
     private long particleIntervalTicks = 4L;
 
     private static final List<Cosmetic> TAGS = List.of(
-            new Cosmetic("santa_spirit", "§x§B§9§2§3§2§D§l🎅 Santův pomocník", false, Material.RED_WOOL,
-                    "Vánoční titul v barvě Santovy čepice"),
-            new Cosmetic("elf_royalty", "§x§2§3§8§7§4§1§l✦ Elfí šlechtic", false, Material.GREEN_WOOL,
-                    "Zelený titul vánočního skřítka"),
-            new Cosmetic("snowflake", "§x§F§4§F§8§F§F§l❄ Ledová vločka", false, Material.SNOWBALL,
-                    "Čistě bílý zimní titul"),
-            new Cosmetic("gift_master", "§x§D§4§A§F§3§7§l🎁 Mistr dárků", false, Material.GOLD_INGOT,
-                    "Zlatý titul pro lovce dárků"),
-            new Cosmetic("candy_cane", "§x§D§7§2§6§3§D§l🍬 Cukrová hůlka", false, Material.SUGAR,
-                    "Červeno-bílý vánoční titul"),
-            new Cosmetic("reindeer", "§x§A§6§6§2§4§8§l🦌 Rudolfův parťák", false, Material.LEATHER,
-                    "Hřejivý zimní titul"),
-            new Cosmetic("star_keeper", "§x§F§2§D§6§7§A§l✧ Strážce hvězdy", true, Material.NETHER_STAR,
-                    "VIP titul se zlatým odleskem"),
-            new Cosmetic("aurora_crown_tag", "§x§8§B§7§C§D§B§l♛ Polární koruna", true, Material.AMETHYST_SHARD,
-                    "VIP titul v barvách polární záře"),
-            new Cosmetic("winter_legend", "§x§9§D§E§C§F§F§l✦ Zimní legenda", true, Material.BLUE_ICE,
-                    "Výrazný ledově modrý VIP titul"),
-            new Cosmetic("royal_christmas", "§x§D§4§A§F§3§7§l♔ Vánoční aristokrat", true, Material.GOLD_BLOCK,
-                    "Královský vánoční VIP titul")
+            new Cosmetic("santa_spirit", "&#C62828V&#E53935á&#EF6C00n&#D4AF37o&#F2E6C7c&#FFFFFFe", false, Material.RED_WOOL,
+                    "Červená s teplým zlatým a bílým odleskem"),
+            new Cosmetic("elf_royalty", "&#14532DČ&#1F7A45e&#4CA66Ds&#F43F5Eí&#4CA66Dn&#14532Da", false, Material.GREEN_WOOL,
+                    "Smaragdově zelená s jemným červeným akcentem"),
+            new Cosmetic("snowflake", "&#A5F3FCV&#D9F9FFl&#FFFFFFo&#CFFAFEč&#9BDCECa", false, Material.SNOWBALL,
+                    "Ledově modrá přecházející do čistě bílé"),
+            new Cosmetic("gift_master", "&#9A6700Z&#C99700l&#F5C542a&#FFF0B3t&#D4A017o", false, Material.GOLD_INGOT,
+                    "Zlatý přechod s jemným champagne leskem"),
+            new Cosmetic("candy_cane", "&#7F1D1DR&#B91C1Cub&#EF4444í&#FFE4E6n", false, Material.SUGAR,
+                    "Rubínově červená se světlým odleskem"),
+            new Cosmetic("reindeer", "&#78350FJ&#B45309a&#E69A36n&#FFE0A3t&#C17B2Ar", false, Material.LEATHER,
+                    "Teplý jantarový přechod"),
+            new Cosmetic("star_keeper", "&#A16207H&#D4AF37v&#FFF0B3ě&#F5C542z&#FFFFFFd&#D4AF37a", true, Material.NETHER_STAR,
+                    "VIP odstíny zlata s bílým zábleskem"),
+            new Cosmetic("aurora_crown_tag", "&#4C1D95P&#7C3AEDo&#38BDF8l&#A7F3D0á&#7C3EDBr&#C4B5FDn&#38BDF8í &#A7F3D0z&#7C3AEDá&#C4B5FDř&#A7F3D0e", true, Material.AMETHYST_SHARD,
+                    "VIP polární záře v tyrkysové a fialové"),
+            new Cosmetic("winter_legend", "&#7DD3FCL&#DFF6FFe&#FFFFFFd", true, Material.BLUE_ICE,
+                    "VIP ledově modrá a sněhově bílá"),
+            new Cosmetic("royal_christmas", "&#172554P&#334E68ů&#64748Bn&#CBD5E1l&#FFFFFFo&#94A3B8c", true, Material.GOLD_BLOCK,
+                    "VIP půlnoční modrá se stříbrným leskem")
     );
 
     private static final List<Cosmetic> TRAILS = List.of(
