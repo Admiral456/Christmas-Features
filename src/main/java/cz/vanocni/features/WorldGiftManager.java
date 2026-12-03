@@ -1,9 +1,6 @@
 package cz.vanocni.features;
 
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Color;
@@ -415,22 +412,19 @@ public final class WorldGiftManager implements Listener {
      * that implementation is not present.
      */
     private ItemStack createAuthenticChristmasGiftItem(Location location) {
-        Plugin giftPlugin = Bukkit.getPluginManager().getPlugin("ChristmasGift");
-        if (!(giftPlugin instanceof JavaPlugin javaPlugin) || !giftPlugin.isEnabled()) {
+        org.bukkit.plugin.Plugin giftPlugin = Bukkit.getPluginManager().getPlugin("ChristmasGift");
+        if (giftPlugin == null || !giftPlugin.isEnabled()) {
             warnGiftFactoryOnce("ChristmasGift není dostupný; žádná náhradní truhla nebude vytvořena.");
             return null;
         }
 
-        PluginCommand command = javaPlugin.getCommand("christmasgift");
-        CommandExecutor executor = command == null ? null : command.getExecutor();
-        if (executor == null) {
-            warnGiftFactoryOnce("ChristmasGift neregistroval příkaz christmasgift. Nelze bezpečně vytvořit pravý dárek.");
+        if (giftPlugin.getDescription().getVersion() == null
+                || giftPlugin.getDescription().getVersion().isBlank()) {
+            warnGiftFactoryOnce("ChristmasGift nevrátil platné informace o verzi. Vytváření dárků je pozastaveno.");
             return null;
         }
-
-        Method giveMethod = findGiftGrantMethod(executor.getClass()).orElse(null);
-        if (giveMethod == null) {
-            warnGiftFactoryOnce("Nainstalovaná verze ChristmasGift neposkytuje očekávanou metodu giveGift(Player, int). Automatické dárky jsou pozastavené, aby se netvořily nefunkční napodobeniny.");
+        if (giftPlugin.getServer().getPluginCommand("christmasgift") == null) {
+            warnGiftFactoryOnce("ChristmasGift neregistroval dokumentovaný příkaz /christmasgift. Nelze bezpečně vytvořit pravý dárek.");
             return null;
         }
 
@@ -445,36 +439,26 @@ public final class WorldGiftManager implements Listener {
         }
 
         ItemStack[] before = cloneStorageContents(carrier.getInventory().getStorageContents());
+        String command = "christmasgift give 1 " + carrier.getName();
+        boolean accepted;
         try {
-            giveMethod.setAccessible(true);
-            giveMethod.invoke(executor, carrier, 1);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-            warnGiftFactoryOnce("ChristmasGift odmítl vytvořit skutečný dárek: "
+            accepted = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+        } catch (RuntimeException | LinkageError error) {
+            warnGiftFactoryOnce("ChristmasGift odmítl dokumentovaný příkaz pro vytvoření dárku: "
                     + error.getClass().getSimpleName() + ": " + error.getMessage());
+            return null;
+        }
+        if (!accepted) {
+            warnGiftFactoryOnce("ChristmasGift nepřijal příkaz /christmasgift give 1 <hráč>. Automatické dárky jsou pozastavené.");
             return null;
         }
 
         ItemStack[] after = carrier.getInventory().getStorageContents();
         ItemStack extracted = extractSingleAddedItem(before, after, carrier);
         if (extracted == null) {
-            warnGiftFactoryOnce("ChristmasGift metodu giveGift(Player, int) sice spustil, ale nově vytvořený předmět nešlo jednoznačně oddělit z inventáře. Dárek nebyl umístěn.");
+            warnGiftFactoryOnce("ChristmasGift příkaz proběhl, ale nově vytvořený předmět nešlo bezpečně oddělit z inventáře. Dárek nebyl umístěn.");
         }
         return extracted;
-    }
-
-    static java.util.Optional<Method> findGiftGrantMethod(Class<?> executorType) {
-        if (executorType == null) return java.util.Optional.empty();
-        for (Method method : executorType.getDeclaredMethods()) {
-            Class<?>[] parameters = method.getParameterTypes();
-            if (method.getName().equalsIgnoreCase("giveGift")
-                    && method.getParameterCount() == 2
-                    && Player.class.isAssignableFrom(parameters[0])
-                    && (parameters[1] == int.class || parameters[1] == Integer.class)
-                    && method.getReturnType() == void.class) {
-                return java.util.Optional.of(method);
-            }
-        }
-        return java.util.Optional.empty();
     }
 
     private static ItemStack[] cloneStorageContents(ItemStack[] contents) {
@@ -498,7 +482,13 @@ public final class WorldGiftManager implements Listener {
                     && previous.isSimilar(current)
                     && current.getAmount() == previous.getAmount() + 1;
             if (!newStack && !incrementedStack) continue;
-            if (changedSlot != -1) return null;
+            if (changedSlot != -1) {
+                // A give command must add exactly one stack/item. If an external
+                // integration changes more than one slot, restore the snapshot
+                // rather than leave an extra gift with the temporary carrier.
+                carrier.getInventory().setStorageContents(before);
+                return null;
+            }
 
             changedSlot = slot;
             original = previous == null ? null : previous.clone();
