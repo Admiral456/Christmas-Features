@@ -1,6 +1,6 @@
 # Christmas Features 1.6.1 — Paper/Purpur 1.21.10
 
-Vánoční atmosféra, náhodně rozmístěné dárky, Grinchovo NPC, kosmetické efekty a trvalé sněžení pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
+Vánoční atmosféra, náhodně rozmístěné dárky, české ChatGames otázky, kosmetické štítky a TrailStudio integrace pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
 ## Funkce
 
@@ -8,8 +8,9 @@ Vánoční atmosféra, náhodně rozmístěné dárky, Grinchovo NPC, kosmetick�
 - **Dárky v jeskyních:** úspěšný pokus může umístit dárek i pod zem, vždy na bezpečný povrch.
 - **Původní loot ChristmasGift:** dárek je zobrazen jako ItemDisplay, aby jej běžné čištění dropů neodstranilo. Při přiblížení získáš originální předmět ChristmasGift; pravým tlačítkem spustíš jeho původní animaci, ruletu a loot.
 - **Ochrana oblastí:** volitelné integrace WorldGuard a Residence brání spawnu v chráněných oblastech a ověřují oprávnění při sběru.
-- **Grinch NPC a menu:** Grinch informuje hráče o náhodných dárcích, kosmetice a trailech.
-- **Vánoční traily:** 7 běžných a 10 VIP efektů; částice se vykreslují na serveru, bez OptiFine a klientských modů.
+- **České vánoční ChatGames:** samostatná těžká znalostní hra s odměnou v podobě existujícího Diamond Key z ExcellentCrates.
+- **TrailStudio:** vánoční nabídka otevírá nativní kolekci Trails a přiděluje oprávnění `trailstudio.category.trail`.
+- **Vánoční štítky:** barevné tituly v červené, zelené, zlaté a ledově bílé, včetně prémiových variant.
 - **Trvalé sněžení:** vizuální vločky pro online hráče ve všech světech a biomech. Samotný efekt nemění terén.
 - **Zimní svět:** volitelně upravuje biomy ve vybraných světech; pokud biomy spravuje ChristmasSeason, vlastní úpravy se automaticky nepoužijí.
 - **Integrace:** PlaceholderAPI, DeluxeMenus, TrailStudio a LuckPerms jsou volitelné.
@@ -49,9 +50,6 @@ GitHub Actions ověřuje resource pack, vazbu CustomModelData, testy a start plu
 | /vanoce stopa nahled <effect-id> | Dočasně zobrazí trail |
 | /vanoce stopa vypnout | Vypne právě používaný trail |
 | /vanoce kosmetika | Otevře nabídku kosmetiky |
-| /vanoce grinch otevrit | Otevře Grinchovo menu |
-| /vanoce npc spawn | Vytvoří nebo přesune Grinche |
-| /vanoce npc odstranit | Odstraní Grinch NPC z načtených částí světa |
 | /vanoce zima aplikovat | Znovu zpracuje právě načtené chunky |
 | /vanoce reload | Bezpečně znovu načte nastavení |
 
@@ -86,7 +84,7 @@ Prefix používá bílou s jemnými ledově stříbrnými odlesky. Samostatná v
 
 ## Oprávnění
 
-- christmas.admin – správa dárků, NPC, reload a zimní systém; ve výchozím stavu OP.
+- christmas.admin – správa dárků, reload a zimní systém; ve výchozím stavu OP.
 - christmas.cosmetics.vip – přístup k VIP trailům; ve výchozím stavu vypnuto.
 
 Před každou aktualizací vytvoř zálohu světa a složky pluginu.
