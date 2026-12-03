@@ -72,6 +72,14 @@ public final class TrailStudioBridge implements Listener {
         return grant(player.getUniqueId(), requestedEffectId);
     }
 
+    public boolean grantChristmasTrailCategory(Player player) {
+        if (player == null || !isAvailable()) return false;
+        PermissionAttachment attachment = attachments.computeIfAbsent(
+                player.getUniqueId(), ignored -> player.addAttachment(plugin));
+        attachment.setPermission("trailstudio.category.trail", true);
+        return true;
+    }
+
     public boolean grant(UUID playerId, String requestedEffectId) {
         if (playerId == null || requestedEffectId == null || requestedEffectId.isBlank()) return false;
         String effectId = requestedEffectId.trim().toLowerCase(Locale.ROOT);
@@ -134,10 +142,9 @@ public final class TrailStudioBridge implements Listener {
     public void apply(Player player) {
         if (player == null || !isAvailable()) return;
         List<String> unlocked = data.getStringList("unlocks." + player.getUniqueId());
-        if (unlocked.isEmpty()) return;
-
         PermissionAttachment attachment = attachments.computeIfAbsent(
                 player.getUniqueId(), ignored -> player.addAttachment(plugin));
+        attachment.setPermission("trailstudio.category.trail", true);
         for (String effectId : unlocked) {
             if (effectId == null || !EFFECT_ID.matcher(effectId).matches()) continue;
             if (!isEffectConfigured(effectId)) continue;
