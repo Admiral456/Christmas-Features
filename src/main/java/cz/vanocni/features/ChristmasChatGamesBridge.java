@@ -299,9 +299,17 @@ public final class ChristmasChatGamesBridge implements Listener {
             plugin.getLogger().warning("Nelze vytvořit složku ChatGames/games; česká vánoční hra nebyla nainstalována.");
             return;
         }
-        File gameFile = new File(gamesFolder, "vanoce.yml");
+        File gameFile = new File(gamesFolder, "vanocni-vyzva.yml");
+        if (gameFile.isFile()) {
+            YamlConfiguration existing = YamlConfiguration.loadConfiguration(gameFile);
+            if (!"ChristmasFeatures".equals(existing.getString("managed-by", ""))) {
+                plugin.getLogger().warning("ChatGames/games/vanocni-vyzva.yml již existuje a není spravován ChristmasFeatures. Soubor nebyl přepsán; vánoční hra nebyla automaticky změněna.");
+                return;
+            }
+        }
         YamlConfiguration game = new YamlConfiguration();
-        game.set("name", "vanoce");
+        game.set("managed-by", "ChristmasFeatures");
+        game.set("name", "vanocni-vyzva");
         game.set("display-name", "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>");
         game.set("timeout", 60);
         game.set("reward-commands", List.of("crate key give {player} " + keyId.get() + " 1"));
@@ -311,6 +319,10 @@ public final class ChristmasChatGamesBridge implements Listener {
         game.set("questions", christmasQuestions());
         try {
             game.save(gameFile);
+            boolean reloaded = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames reload");
+            if (!reloaded) {
+                plugin.getLogger().warning("ChatGames nepřijal příkaz reload. Po ručním /chatgames reload se načte hra České Vánoce.");
+            }
             plugin.getLogger().info("ChatGames: hra České Vánoce byla nastavena s existujícím Diamond Key (ID: " + keyId.get() + ").");
         } catch (IOException exception) {
             plugin.getLogger().log(Level.SEVERE, "Nelze uložit ChatGames/games/vanoce.yml.", exception);
