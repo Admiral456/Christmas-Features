@@ -2,7 +2,7 @@ name: ChristmasFeatures
 version: 1.6.1
 main: cz.vanocni.features.ChristmasFeaturesPlugin
 api-version: '1.21.10'
-description: Vánoční dárky ChristmasGift, kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.
+description: Vánoční dárky ChristmasGift, české ChatGames, kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.
 softdepend: [LuckPerms, PlaceholderAPI, ChristmasGift, ExcellentCrates, ChatGames, TrailStudio, WorldGuard, Residence]
 commands:
   christmas:
