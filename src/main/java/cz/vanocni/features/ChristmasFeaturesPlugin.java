@@ -177,7 +177,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private void migrateConfig() {
         boolean changed = false;
 
-        final String festivePrefix = "<#F2142B>Vánoce &8•";
+        final String festivePrefix = "<#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•";
         final String festiveGradient = "&#F2142BV&#D7263Dá&#D4AF37n&#0F7B3Ao&#2E8B57c&#F2142Be";
 
         changed |= ConfigMigration.replaceRetiredPrefixBrand(
@@ -240,8 +240,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-max-depth", 48);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.pickup-radius", 2.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-age-hours", 48);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-name", "Diamond Key");
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-id", "");
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-name", "Diamond key");
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-id", "diamond_klíč");
 
         List<String> retainedLegacyPaths = List.of(
                 "bosses.frost_emperor",
