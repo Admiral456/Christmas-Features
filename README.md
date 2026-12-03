@@ -1,12 +1,12 @@
-# Christmas Features 1.6.0 — Paper/Purpur 1.21.10
+# Christmas Features 1.6.1 — Paper/Purpur 1.21.10
 
 Vánoční atmosféra, náhodně rozmístěné dárky, Grinchovo NPC, kosmetické efekty a trvalé sněžení pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
 ## Funkce
 
-- **Náhodné dárky po světě:** balíčky se automaticky objevují poblíž online hráčů napříč světy. Umísťují se na skutečný povrch bloků, nikoli do vzduchu.
-- **Dárky v jeskyních:** část balíčků se může vygenerovat pod zemí, pokud je nalezen pevný povrch a volné místo nad ním.
-- **Sběr bez běžného dropu:** dárek je vykreslen jako ItemDisplay, takže jej standardní čištění vyhozených předmětů, například ClearLag, nemaže jako obyčejný Item. Při přiblížení se přidá do inventáře.
+- **Náhodné dárky po světě:** při prvním načtení každého chunku proběhne jednorázový hod s pravděpodobností 5 %. Při úspěchu se objeví originální dárek z pluginu ChristmasGift.
+- **Dárky v jeskyních:** úspěšný pokus může umístit dárek i pod zem, vždy na bezpečný povrch.
+- **Původní loot ChristmasGift:** dárek je zobrazen jako ItemDisplay, aby jej běžné čištění dropů neodstranilo. Při přiblížení získáš originální předmět ChristmasGift; pravým tlačítkem spustíš jeho původní animaci, ruletu a loot.
 - **Ochrana oblastí:** volitelné integrace WorldGuard a Residence brání spawnu v chráněných oblastech a ověřují oprávnění při sběru.
 - **Grinch NPC a menu:** Grinch informuje hráče o náhodných dárcích, kosmetice a trailech.
 - **Vánoční traily:** 7 běžných a 10 VIP efektů; částice se vykreslují na serveru, bez OptiFine a klientských modů.
@@ -18,7 +18,7 @@ Vánoční atmosféra, náhodně rozmístěné dárky, Grinchovo NPC, kosmetick�
 
 - Paper nebo kompatibilní Purpur **1.21.10**
 - **Java 21**
-- WorldGuard a Residence jsou volitelné; pokud jsou přítomné, plugin je použije pro kontrolu chráněných oblastí.
+- **ChristmasGift** je nutný pro náhodné dárky a jejich odměny. WorldGuard a Residence jsou volitelné; pokud jsou přítomné, plugin je použije pro kontrolu chráněných oblastí.
 - DeluxeMenus a PlaceholderAPI jsou volitelné pro externí nabídku trailů a placeholdery.
 
 ## Sestavení
@@ -59,31 +59,30 @@ Soutěžní systém s časovačem, ozdobami a event HUD byl z aktivní verze ods
 
 ## Nastavení dárků
 
-V plugins/ChristmasFeatures/config.yml:
+V souboru plugins/ChristmasFeatures/config.yml:
 
-- gifts.enabled: zapne nebo vypne náhodný spawn.
-- gifts.spawn-interval-minutes: interval rozmísťování.
-- gifts.spawn-per-cycle: počet nových dárků v jednom cyklu.
-- gifts.max-active-per-world: limit dárků na svět.
-- gifts.spawn-radius: vzdálenost od online hráčů.
-- gifts.cave-chance: pravděpodobnost pokusu o spawn pod zemí.
+- gifts.enabled: zapne nebo vypne náhodné dárky.
+- gifts.spawn-chance-percent: pravděpodobnost v procentech při prvním načtení chunku; výchozí hodnota je 5.0.
+- gifts.max-active-per-world: bezpečnostní limit aktivních dárků v jednom světě.
+- gifts.min-distance-between-gifts: nejmenší vzdálenost mezi dárky.
+- gifts.cave-chance: pravděpodobnost pokusu o umístění pod zemí.
 - gifts.cave-min-depth a gifts.cave-max-depth: hloubka hledání jeskynních míst.
 - gifts.pickup-radius: vzdálenost automatického sběru.
 - gifts.max-age-hours: životnost nevyzvednutého dárku.
 
-Plugin nevynucuje načítání ani generování vzdálených chunků. Dárky se proto objevují v již načtené oblasti v okolí hráčů. Pokud v oblasti není bezpečný terén nebo je místo chráněné, pokus o spawn se přeskočí.
+Každý chunk se vyhodnotí pouze jednou. Výsledek se uloží do dat chunku, takže při dalším načtení ani po restartu nevznikne další hod. Platí to i pro již existující chunky, které plugin poprvé uvidí po zapnutí. Plugin nevynucuje načítání ani generování vzdálených chunků.
 
 ## Resource pack
 
-Dárek používá PAPER a CustomModelData 12022. Model i textura jsou v namespace christmasfeatures. U vanilla definice papíru se zachovává fallback na původní model. Před nasazením je nutné resource pack sloučit s finálním packem ItemsAdder a ostatních pluginů; návod a kontrolní skript jsou v docs/ASSET_COMPATIBILITY.md.
+Originální dárek ChristmasGift je předmět CHEST a používá jeho vlastní rozpoznávací název i loot; není potřeba vlastní model ani přepis papíru. Doplňkový resource pack obsahuje pouze model vánoční ozdoby. Před nasazením jej bezpečně sluč s finálním packem ItemsAdder a ostatních pluginů podle docs/ASSET_COMPATIBILITY.md.
 
 ## Prefix a barvy
 
 Výchozí prefix zpráv:
 
-    <#FFFFFF>Vánoce &8•
+    <#F2142B>Vánoce &8•
 
-Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
+Vánoční paleta používá červenou, zelenou, zlatou a sněhově bílou. Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
 
 ## Oprávnění
 

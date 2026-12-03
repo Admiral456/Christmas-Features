@@ -178,20 +178,30 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private void migrateConfig() {
         boolean changed = false;
 
+        final String festivePrefix = "<#F2142B>Vánoce &8•";
+        final String festiveGradient = "&#F2142BV&#D7263Dá&#D4AF37n&#0F7B3Ao&#2E8B57c&#F2142Be";
+
         changed |= ConfigMigration.replaceRetiredPrefixBrand(
-                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•"
+                getConfig(), "messages.prefix", festivePrefix
+        );
+        changed |= ConfigMigration.replaceIfEquals(
+                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•", festivePrefix
         );
         changed |= ConfigMigration.replaceIfEquals(
                 getConfig(), "messages.brand-gradient",
                 "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be",
-                "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe"
+                festiveGradient
         );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•"
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
+        changed |= ConfigMigration.replaceIfEquals(
                 getConfig(), "messages.brand-gradient",
-                "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe"
+                "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe",
+                festiveGradient
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "messages.prefix", festivePrefix
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "messages.brand-gradient", festiveGradient
         );
         changed |= ConfigMigration.removeIfPresent(getConfig(), "chatgames");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.chatgames");
@@ -218,10 +228,11 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch.menu.gift-start-cooldown-seconds");
 
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.enabled", true);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-interval-minutes", 8);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-per-cycle", 2);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-active-per-world", 24);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-radius", 128);
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts.spawn-interval-minutes");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts.spawn-per-cycle");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts.spawn-radius");
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-chance-percent", 5.0);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-active-per-world", 256);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.admin-spawn-radius", 40);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.min-distance-between-gifts", 24);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25);

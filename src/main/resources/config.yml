@@ -2,8 +2,9 @@
 # Před hromadnými změnami biomů vždy vytvoř zálohu světa.
 
 messages:
-  prefix: '<#FFFFFF>Vánoce &8•'
-  brand-gradient: '&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe'
+  prefix: '<#F2142B>Vánoce &8•'
+  # Červená, zlatá a zelená tvoří hlavní vánoční barevnost značky.
+  brand-gradient: '&#F2142BV&#D7263Dá&#D4AF37n&#0F7B3Ao&#2E8B57c&#F2142Be'
 
 winter:
   enabled: true
@@ -39,13 +40,11 @@ snowfall:
   # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
-# Náhodné balíčky se objevují poblíž hráčů, na bezpečných površích.
+# Originální dárky ChristmasGift: jedna šance při prvním vygenerování chunku.
 gifts:
   enabled: true
-  spawn-interval-minutes: 8
-  spawn-per-cycle: 2
-  max-active-per-world: 24
-  spawn-radius: 128
+  spawn-chance-percent: 5.0
+  max-active-per-world: 256
   admin-spawn-radius: 40
   min-distance-between-gifts: 24
   # Část dárků se může objevit v jeskyních; nebezpečné či nevhodné místo se přeskočí.

@@ -61,14 +61,17 @@ public final class GrinchMenuManager implements Listener {
 
     private ItemStack giftItem(Player player) {
         boolean enabled = plugin.getConfig().getBoolean("gifts.enabled", true);
-        int interval = plugin.getConfig().getInt("gifts.spawn-interval-minutes", 8);
+        int chance = (int) Math.round(plugin.gifts().spawnChancePercent());
+        boolean giftPluginAvailable = plugin.gifts().isChristmasGiftAvailable();
         return item(Material.CHEST, "§c§lVánoční dárky",
                 List.of(
-                        enabled ? "§7Balíčky se náhodně objevují po světě." : "§cNáhodné objevování je vypnuté.",
-                        "§7Nové dárky přibližně každých §f" + interval + "§7 minut.",
+                        !enabled ? "§cNáhodné objevování je vypnuté."
+                                : !giftPluginAvailable ? "§cChristmasGift není načtený."
+                                : "§7Dárky ChristmasGift se objevují po celém světě.",
+                        "§7Každý nový chunk má §f" + chance + " % §7šanci na dárek.",
                         "§7Aktuálně načtené: §f" + plugin.gifts().activeCount(),
-                        "§7Hledej je na zemi i v jeskyních.",
-                        "§ePřibliž se k dárku a automaticky ho sebereš."
+                        "§7Hledej je na bezpečném povrchu i v jeskyních.",
+                        "§ePřibliž se, seber dárek a otevři ho pravým tlačítkem."
                 ));
     }
 
@@ -115,7 +118,7 @@ public final class GrinchMenuManager implements Listener {
     private void showGiftInfo(Player player) {
         player.closeInventory();
         RewardCommands.send(plugin, player,
-                "§cVánoční balíčky se objevují náhodně v načtených oblastech světa. Přibliž se k nim a získáš dárek do inventáře.");
+                "§cKaždý nově vygenerovaný chunk má šanci na originální dárek ChristmasGift. Přibliž se k němu, seber ho a otevři pravým tlačítkem.");
     }
 
     private void showCaveInfo(Player player) {

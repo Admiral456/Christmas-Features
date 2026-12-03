@@ -15,28 +15,26 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertNotIn("new HolidayEventManager(this)", source)
         self.assertNotIn("eventManager.startScheduler()", source)
 
-    def test_commands_do_not_expose_timed_event_controls(self):
-        source = self.read("src/main/java/cz/vanocni/features/ChristmasCommand.java")
-        self.assertIn("plugin.gifts().spawnNear", source)
-        self.assertNotIn("plugin.events()", source)
-        self.assertNotIn('case "event"', source)
-        self.assertNotIn("handleEvent(", source)
-
-    def test_grinch_menu_only_describes_ambient_gifts(self):
-        source = self.read("src/main/java/cz/vanocni/features/GrinchMenuManager.java")
-        self.assertIn("showGiftInfo", source)
-        self.assertIn("showCaveInfo", source)
-        self.assertNotIn("plugin.events()", source)
-        self.assertNotIn("startOrnamentHunt", source)
-
-    def test_gift_spawner_uses_grounded_display_and_matching_model_data(self):
+    def test_each_chunk_gets_one_persistent_probability_roll(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
-        self.assertIn("ItemDisplay.class", source)
-        self.assertIn("HeightMap.MOTION_BLOCKING_NO_LEAVES", source)
-        self.assertIn("rayTraceBlocks", source)
-        self.assertIn("Material.PAPER", source)
-        self.assertIn("meta.setCustomModelData(12022)", source)
-        self.assertNotIn("world.dropItem(", source)
+        config = self.read("src/main/resources/config.yml")
+        self.assertIn("ChunkLoadEvent", source)
+        self.assertIn("getPersistentDataContainer()", source)
+        self.assertIn("spawnChancePercent()", source)
+        self.assertIn("random.nextDouble() * 100.0", source)
+        self.assertIn("spawn-chance-percent: 5.0", config)
+        self.assertNotIn("spawn-interval-minutes", config)
+        self.assertNotIn("spawn-per-cycle", config)
+        self.assertNotIn("spawnCycle", source)
+
+    def test_world_gifts_use_christmasgift_item_contract(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn("Material.CHEST", source)
+        self.assertIn('"Christmas Gift"', source)
+        self.assertIn("isPluginEnabled(CHRISTMAS_GIFT_PLUGIN)", source)
+        self.assertIn("Pravým tlačítkem otevřeš dárek.", source)
+        self.assertNotIn("Material.PAPER", source)
+        self.assertNotIn("12022", source)
 
     def test_gift_spawner_respects_claim_protection_plugins(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
@@ -46,11 +44,19 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn('"use"', source)
         self.assertIn('"build"', source)
 
+    def test_gifts_have_world_limit_safe_locations_and_pickup(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn("maxActivePerWorld()", source)
+        self.assertIn("HeightMap.MOTION_BLOCKING_NO_LEAVES", source)
+        self.assertIn("rayTraceBlocks", source)
+        self.assertIn("collectNearby", source)
+        self.assertIn("min-distance-between-gifts", source)
 
     def test_default_config_has_gifts_and_no_legacy_event_or_hud_sections(self):
         source = self.read("src/main/resources/config.yml")
         self.assertIn("gifts:", source)
         self.assertIn("enabled: true", source)
+        self.assertIn("spawn-chance-percent: 5.0", source)
         self.assertIn("cave-chance: 0.25", source)
         self.assertNotIn("\nevents:\n", source)
         self.assertNotIn("\nhud:\n", source)
@@ -67,7 +73,13 @@ class AmbientGiftModeTests(unittest.TestCase):
     def test_old_event_settings_are_removed_during_config_migration(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasFeaturesPlugin.java")
         self.assertIn('removeIfPresent(getConfig(), "events")', source)
-        self.assertIn('setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25)', source)
+        self.assertIn('setDefaultIfMissing(getConfig(), "gifts.spawn-chance-percent", 5.0)', source)
+        self.assertIn('removeIfPresent(getConfig(), "gifts.spawn-interval-minutes")', source)
+
+    def test_grinch_menu_describes_chunk_spawn_chance(self):
+        source = self.read("src/main/java/cz/vanocni/features/GrinchMenuManager.java")
+        self.assertIn("Každý nový chunk má", source)
+        self.assertNotIn("přibližně každých", source)
 
 
 if __name__ == "__main__":

@@ -1,22 +1,44 @@
 # Náhodné vánoční dárky
 
-Christmas Features 1.6.0 nepoužívá časově omezenou soutěž. Dárky se objevují průběžně poblíž online hráčů, pouze v již načtených chunkech.
+Christmas Features 1.6.1 používá původní dárky z pluginu ChristmasGift. Nevytváří vlastní loot, druhou ruletu ani samostatný systém truhel.
 
-## Umístění
+## Pravděpodobnost a vznik
+
+- Každý chunk dostane jeden náhodný hod při prvním načtení po aktivaci systému.
+- Výchozí šance je **5 % na chunk** (nastavení gifts.spawn-chance-percent: 5.0).
+- Funguje to pro již existující i nově generované chunky. Chunky načtené už při startu plugin zpracuje také.
+- Výsledek se zapíše do persistentních dat chunku. Návrat hráče, opětovné načtení ani restart další hod nespustí.
+- Po úspěšném hodu se v rámci stejného chunku hledá bezpečné místo. Pokud vhodné místo není dostupné, dárek se nevytvoří.
+- Výchozí limit je 256 aktivních dárků na svět, aby se zabránilo neomezenému hromadění.
+
+## Předmět a otevření
+
+- Worldový objekt je ItemDisplay s předmětem CHEST a názvem Christmas Gift.
+- Název a typ odpovídají rozpoznávací podmínce ChristmasGift 1.x. Její existující pravé kliknutí tak stále spouští původní cooldown, animaci, ruletu, odměny a loot.
+- Při přiblížení se předmět vloží do inventáře. Hráč ho následně otevře pravým tlačítkem.
+- ItemDisplay není běžný vyhozený předmět, takže jej standardní čištění dropů (například ClearLag) neodstraní. Po sebrání se do inventáře vloží skutečný chest item, který ChristmasGift rozpozná.
+- Popis předmětu je česky. Název Christmas Gift zůstává zachován, protože podle něj ChristmasGift 1.x rozpoznává svůj předmět.
+- Při chybějícím ChristmasGift se nové dárky nespawnují. Christmas Features nevytváří náhradní loot.
+
+## Bezpečné umístění a ochrany
 
 - Povrch se určuje pomocí výškové mapy a následně přesného ray-trace na kolizní plochu bloku.
 - Kontroluje se pevný a bezpečný podklad a dva volné bloky nad ním.
-- Při pokusu o jeskynní spawn se náhodně zvolí hloubka pod povrchem; pokud tam není pevná podlaha a volný prostor, pokus se zahodí.
+- Část pokusů míří do jeskyní; pokud není nalezena pevná podlaha a volný prostor, pokus se zahodí.
 - Dárky se neumisťují do kapalin, ohně, kaktusů, magmatu, powder snow ani do oblastí chráněných WorldGuard/Residence.
 - Chunky se kvůli rozmístění nevynucují ani negenerují.
+- Limit vzdálenosti brání tomu, aby několik dárků vzniklo těsně vedle sebe.
 
-## Zobrazení a sběr
+## Nastavení
 
-Dárek je ItemDisplay s persistentní značkou pluginu, nikoli běžná Item entita. Díky tomu jej standardní čištění vyhozených předmětů (ClearLag) neodstraní jako obyčejný drop. Při přiblížení se kontrolují oprávnění WorldGuard (BUILD) a Residence (USE + BUILD), poté se předmět PAPER / CustomModelData 12022 přidá do inventáře.
+V souboru plugins/ChristmasFeatures/config.yml:
 
-## Ochrana a limity
+- gifts.enabled – zapnutí nebo vypnutí systému.
+- gifts.spawn-chance-percent – pravděpodobnost v procentech, výchozí 5.0.
+- gifts.max-active-per-world – bezpečnostní limit na svět, výchozí 256.
+- gifts.min-distance-between-gifts – minimální vzdálenost.
+- gifts.cave-chance, gifts.cave-min-depth, gifts.cave-max-depth – umisťování v jeskyních.
+- gifts.pickup-radius – vzdálenost automatického sebrání.
+- gifts.max-age-hours – maximální životnost nevyzvednutého dárku.
 
-- Spawn se provádí jen v nechráněných oblastech.
-- Pokud se volitelné API ochranného pluginu nepodaří bezpečně ověřit, plugin v chráněné oblasti spawn nebo sběr zablokuje.
-- Konfigurační limity omezují počet dárků, interval, radius a životnost.
-- Příkaz /vanoce darky schovat odstraňuje dárky pouze z načtených chunků; ostatní zůstanou uložené do chvíle, než se jejich chunky znovu načtou. Expirace se kontroluje při načtení.
+Správcovský příkaz /vanoce dárky spawn [počet] rozmístí dárky ručně bez čekání na další načtení chunku. Příkaz /vanoce dárky schovat odstraní dárky z načtených chunků.

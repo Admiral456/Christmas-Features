@@ -88,6 +88,10 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         }
         switch (args[1]) {
             case "spawn" -> {
+                if (!plugin.gifts().isChristmasGiftAvailable()) {
+                    RewardCommands.send(plugin, sender, "§cPlugin ChristmasGift není načtený. Dárky proto nelze rozmístit.");
+                    return;
+                }
                 if (!(sender instanceof Player player)) {
                     RewardCommands.send(plugin, sender, "§cTento příkaz musíš spustit přímo ve hře.");
                     return;
@@ -110,7 +114,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                     RewardCommands.send(plugin, player, "§aRozmístil jsem §f" + spawned
                             + " §adárků v okolí. Najdeš je na zemi i v jeskyních.");
                 } else {
-                    RewardCommands.send(plugin, player, "§cNenašel jsem dost bezpečných míst. Zkus otevřenější oblast.");
+                    RewardCommands.send(plugin, player, "§cNenašel jsem dost bezpečných míst. Zkus otevřenější oblast nebo ověř ochranu pozemku.");
                 }
             }
             case "hide" -> {
@@ -133,7 +137,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String action = args[1].toLowerCase(Locale.ROOT);
         if (action.equals("give")) {
             if (args.length < 4) {
-                RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa odemknout <hráč> <effect-id>");
+                RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa odemknout <hráč> <id-efektu>");
                 return;
             }
             Player target = Bukkit.getPlayerExact(args[2]);
@@ -155,14 +159,14 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         switch (action) {
             case "equip" -> {
                 if (args.length < 3) {
-                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa vybavit <effect-id>");
+                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa vybavit <id-efektu>");
                     return;
                 }
                 plugin.cosmetics().equipTrail(player, args[2]);
             }
             case "preview" -> {
                 if (args.length < 3) {
-                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa náhled <effect-id>");
+                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa náhled <id-efektu>");
                     return;
                 }
                 plugin.cosmetics().previewTrail(player, args[2]);
@@ -178,7 +182,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                     plugin.cosmetics().openCategory(player, "trail");
                 }
             }
-            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|náhled|vypnout|otevřít nebo /vanoce stopa odemknout <hráč> <effect-id>");
+            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|náhled|vypnout|otevřít nebo /vanoce stopa odemknout <hráč> <id-efektu>");
         }
     }
 
@@ -215,9 +219,14 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String trailStatus = plugin.trailStudio().isAvailable() ? "§aTrailStudio" : "§7Není nainstalováno";
         boolean papi = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
         RewardCommands.send(plugin, sender, RewardCommands.brand(plugin) + " &8• &fStav systému");
-        RewardCommands.send(plugin, sender, "§7Náhodné dárky: " + (enabled ? "§aAktivní" : "§cVypnuto")
+        boolean giftPlugin = plugin.gifts().isChristmasGiftAvailable();
+        RewardCommands.send(plugin, sender, "§7Dárky: "
+                + (enabled && giftPlugin ? "§aAktivní" : "§cPozastavené")
                 + " §8| §7Načtené: §f" + plugin.gifts().activeCount());
-        RewardCommands.send(plugin, sender, "§7Sběr dárků: §fautomaticky při přiblížení");
+        RewardCommands.send(plugin, sender, "§7Šance při vygenerování chunku: §f"
+                + (int) Math.round(plugin.gifts().spawnChancePercent()) + " %");
+        RewardCommands.send(plugin, sender, "§7ChristmasGift: "
+                + (giftPlugin ? "§aNačtený – původní loot a otevírání zapojené" : "§cNení načtený"));
         RewardCommands.send(plugin, sender, "§7Zimní svět: " + winterStatus);
         RewardCommands.send(plugin, sender, "§7Sněžení: "
                 + (plugin.snowfall().isEnabled() ? "§aTrvalé ve všech světech a biomech" : "§cVypnuto"));
@@ -270,8 +279,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/traily &7— otevře nabídku vánočních trailů");
         RewardCommands.send(plugin, sender, "&f/vanoce traily &7— otevře stejnou nabídku");
         RewardCommands.send(plugin, sender, "&7Balíčky se náhodně objevují na povrchu i v jeskyních.");
-        RewardCommands.send(plugin, sender, "&f/vanoce stopa vybavit <effect-id> &7— nasadí vybraný trail");
-        RewardCommands.send(plugin, sender, "&f/vanoce stopa náhled <effect-id> &7— dočasně zobrazí vybraný trail");
+        RewardCommands.send(plugin, sender, "&f/vanoce stopa vybavit <id-efektu> &7— nasadí vybraný trail");
+        RewardCommands.send(plugin, sender, "&f/vanoce stopa náhled <id-efektu> &7— dočasně zobrazí vybraný trail");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa vypnout &7— vypne aktuální trail");
         RewardCommands.send(plugin, sender, "&f/vanoce kosmetika &7— otevře nabídku kosmetiky");
         RewardCommands.send(plugin, sender, "&f/vanoce grinch otevřít [hráč] &7— otevře Grinchovo menu");

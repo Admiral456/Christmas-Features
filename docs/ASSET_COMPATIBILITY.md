@@ -1,6 +1,6 @@
 # Audit dodaných vánočních assetů a pluginů
 
-**Historický audit assetů:** tato tabulka byla vytvořena pro Paper/Purpur 1.21.10 a popisuje tehdy zkoumané soubory. Aktuální Christmas Features 1.5.13 cílí na Paper/Purpur 1.21.10 a Java 21. Tato tabulka popisuje dříve provedený audit externích assetů; před nasazením každého cizího resource packu je nutné znovu ověřit jeho metadata, modely a vykreslení v testovacím klientovi. Soubory byly v původním auditu zkontrolovány jako ZIP/JAR archivy.
+**Historický audit assetů:** tato tabulka byla vytvořena pro Paper/Purpur 1.21.10 a popisuje tehdy zkoumané soubory. Aktuální Christmas Features 1.6.1 cílí na Paper/Purpur 1.21.10 a Java 21. Tato tabulka popisuje dříve provedený audit externích assetů; před nasazením každého cizího resource packu je nutné znovu ověřit jeho metadata, modely a vykreslení v testovacím klientovi. Soubory byly v původním auditu zkontrolovány jako ZIP/JAR archivy.
 
 ## Doporučené využití
 
@@ -49,12 +49,11 @@ Java Edition 1.21.9–1.21.10 používá resource-pack format **69**. Pack forma
 
 ## Bezpečné slučování ChristmasFeatures s hlavním serverovým packem
 
-ChristmasFeatures obsahuje dvě cílené definice ve vanilla namespace:
+ChristmasFeatures 1.6.1 má pouze jednu cílenou definici ve vanilla namespace:
 
-- `assets/minecraft/items/paper.json` pro dárek (CustomModelData **12022**)
-- `assets/minecraft/items/amethyst_shard.json` pro ozdobu (CustomModelData **12023**)
+- `assets/minecraft/items/amethyst_shard.json` pro vánoční ozdobu (CustomModelData **12023**)
 
-Tyto soubory nejsou samostatné textury v odděleném namespace: nahrazují definici daného vanilla předmětu. Při prostém rozbalení ZIPu přes existující serverový pack by se mohly ztratit modely, které do stejných položek přidaly jiné packy.
+Dárky už nepoužívají PAPER ani vlastní CustomModelData. Zobrazují se jako originální chest item ChristmasGift, proto plugin nepřepisuje definici papíru ani model dárku.
 
 V repozitáři je proto `scripts/resourcepack_guard.py`. Nástroj:
 
@@ -62,7 +61,7 @@ V repozitáři je proto `scripts/resourcepack_guard.py`. Nástroj:
 - ověřuje integritu PNG a CRC vytvořeného ZIPu;
 - povoluje pouze dvě výše uvedené vanilla položky, ostatní pluginové assety musí být v namespace `christmasfeatures`;
 - při slučování zachová původní `pack.mcmeta` i jeho popis a formát;
-- u `paper.json` a `amethyst_shard.json` přidá naše prahy do existujícího `range_dispatch`, případně zachová celý původní model jako fallback;
+- u `amethyst_shard.json` přidá náš práh do existujícího `range_dispatch`, případně zachová celý původní model jako fallback;
 - při duplicitním CustomModelData nebo neznámé kolizi skončí chybou. Nepoužívá automatické přepisování ani volbu „vítězného“ packu.
 
 ### Kontrola samotného pluginového packu
