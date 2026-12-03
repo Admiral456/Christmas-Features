@@ -58,8 +58,8 @@ final class RewardCommands {
     }
 
     static Component prefixed(ChristmasFeaturesPlugin plugin, String message) {
-        String prefix = plugin.getConfig().getString("messages.prefix", "<#F2142B>Vánoce &8•");
-        if (prefix == null || prefix.isBlank()) prefix = "<#F2142B>Vánoce &8•";
+        String prefix = plugin.getConfig().getString("messages.prefix", "<#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•");
+        if (prefix == null || prefix.isBlank()) prefix = "<#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•";
         return component(prefix + " §7" + (message == null ? "" : message));
     }
 
