@@ -61,7 +61,7 @@ public final class CosmeticsManager implements Listener {
                     "Zlatý přechod s jemným champagne leskem"),
             new Cosmetic("candy_cane", "&#7F1D1DR&#B91C1Cub&#EF4444í&#FFE4E6n", false, Material.SUGAR,
                     "Rubínově červená se světlým odleskem"),
-            new Cosmetic("reindeer", "&#78350FJ&#B45309a&#E69A36n&#FFE0A3t&#C17B2Ar", false, Material.LEATHER,
+            new Cosmetic("reindeer", "&#78350FJ&#B45309a&#E69A36n&#FFE0A3t&#DDAA55a&#C17B2Ar", false, Material.LEATHER,
                     "Teplý jantarový přechod"),
             new Cosmetic("star_keeper", "&#A16207H&#D4AF37v&#FFF0B3ě&#F5C542z&#FFFFFFd&#D4AF37a", true, Material.NETHER_STAR,
                     "VIP odstíny zlata s bílým zábleskem"),
@@ -69,7 +69,7 @@ public final class CosmeticsManager implements Listener {
                     "VIP polární záře v tyrkysové a fialové"),
             new Cosmetic("winter_legend", "&#7DD3FCL&#DFF6FFe&#FFFFFFd", true, Material.BLUE_ICE,
                     "VIP ledově modrá a sněhově bílá"),
-            new Cosmetic("royal_christmas", "&#172554P&#334E68ů&#64748Bn&#CBD5E1l&#FFFFFFo&#94A3B8c", true, Material.GOLD_BLOCK,
+            new Cosmetic("royal_christmas", "&#172554P&#334E68ů&#64748Bl&#CBD5E1n&#FFFFFFo&#94A3B8c", true, Material.GOLD_BLOCK,
                     "VIP půlnoční modrá se stříbrným leskem")
     );
 
