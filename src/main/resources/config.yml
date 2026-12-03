@@ -54,11 +54,12 @@ gifts:
   pickup-radius: 2.0
   max-age-hours: 48
 
-grinch:
-  menu:
-    tags-command: "christmas cosmetics %player% tag"
-    quests-command: ""
-    trails-command: "dm open christmas_trails %player%"
+integrations:
+  chatgames:
+    diamond-key-name: "Diamond Key"
+    # Nech prázdné pro jednoznačné dohledání podle názvu v ExcellentCrates/keys.
+    # Pokud má server více klíčů se stejným názvem, vyplň přesné ID existujícího klíče.
+    diamond-key-id: ""
 
 cosmetics:
   trails:
