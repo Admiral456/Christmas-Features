@@ -111,7 +111,8 @@ class AmbientGiftModeTests(unittest.TestCase):
 
     def test_chatgames_uses_hard_czech_christmas_questions_and_existing_diamond_key(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasChatGamesBridge.java")
-        self.assertIn('new File(gamesFolder, "vanocni-vyzva.yml")', source)
+        self.assertIn('new File(gamesFolder, "trivia.yml")', source)
+        self.assertIn('trivia.yml.pre-christmasfeatures.bak', source)
         self.assertIn('crate key give {player} ', source)
         self.assertIn('resolveExistingKeyId(targetName, explicitId)', source)
         self.assertIn('game.set("questions", christmasQuestions())', source)
