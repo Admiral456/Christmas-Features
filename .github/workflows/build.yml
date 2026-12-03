@@ -79,7 +79,7 @@ jobs:
           - Podrobnosti jsou v README.md a dokumentaci repozitáře.
 
           PREFIX A BARVY
-          - Prefix: <#FFFFFF>Vánoce &8•
+          - Prefix: <#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•
           - Prefix používá bílou s ledově stříbrnými odlesky podle config.yml.
           - Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
 
