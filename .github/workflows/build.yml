@@ -52,11 +52,9 @@ jobs:
       - name: Create complete Czech installation bundle
         run: |
           BUNDLE="target/Christmas-Features-1.21.10"
-          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack" "$BUNDLE/DeluxeMenus"
+          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack"
           cp target/ChristmasFeatures-1.21.10.jar "$BUNDLE/plugins/"
           cp target/ChristmasFeatures-ResourcePack-1.21.10.zip "$BUNDLE/resourcepack/"
-          cp integrations/DeluxeMenus/christmas_trails.yml "$BUNDLE/DeluxeMenus/"
-          cp integrations/DeluxeMenus/README.md "$BUNDLE/DeluxeMenus/"
           cp README.md "$BUNDLE/README.md"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
           CHRISTMAS FEATURES 1.6.2 — PAPER/PURPUR 1.21.10
@@ -71,11 +69,9 @@ jobs:
           3. Restartuj server.
           4. Nápovědu zobrazíš příkazem /vanoce pomoc.
 
-          DELUXEMENUS
-          - Volitelné. Vyžaduje také PlaceholderAPI.
-          - Zkopíruj christmas_trails.yml do plugins/DeluxeMenus/gui_menus/.
-          - Registraci menu a oprávnění najdeš v DeluxeMenus/README.md.
-          - Otevření menu: /vanoce stopa otevrit.
+          TRAILSTUDIO
+          - Vánoční traily se otevírají v nativní kolekci Trails přes /trails nebo /vanoce traily.
+          - ChristmasFeatures přiděluje oprávnění trailstudio.category.trail.
 
           RESOURCE PACK
           - Soubor v resourcepack/ je doplněk, nikoli náhrada stávajícího serverového packu.
@@ -84,7 +80,7 @@ jobs:
 
           PREFIX A BARVY
           - Prefix: <#FFFFFF>Vánoce &8•
-          - Prefix i název používají sněhově bílou barvu nastavenou v config.yml.
+          - Prefix používá bílou s ledově stříbrnými odlesky podle config.yml.
           - Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
 
           KONTROLNÍ SOUČTY
