@@ -7,8 +7,9 @@ Christmas Features 1.6.1 používá původní dárky z pluginu ChristmasGift. Ne
 - Každý chunk dostane jeden náhodný hod při prvním načtení po aktivaci systému.
 - Výchozí šance je **5 % na chunk** (nastavení gifts.spawn-chance-percent: 5.0).
 - Funguje to pro již existující i nově generované chunky. Chunky načtené už při startu plugin zpracuje také.
-- Výsledek se zapíše do persistentních dat chunku. Návrat hráče, opětovné načtení ani restart další hod nespustí.
-- Po úspěšném hodu se v rámci stejného chunku hledá bezpečné místo. Pokud vhodné místo není dostupné, dárek se nevytvoří.
+- Výsledek se zapíše do persistentních dat chunku. Návrat hráče, opětovné načtení ani restart další pravděpodobnostní hod nespustí.
+- Při neúspěšném hodu se chunk označí jako vyhodnocený. Při úspěšném hodu se samostatně uloží čekající stav; pokud není bezpečné místo nebo je dosažen limit dárků, systém může později zkusit pouze umístění, nikoli novou pravděpodobnost.
+- Po úspěšném umístění nebo zjištění již existujícího dárku se chunk označí jako dokončený.
 - Výchozí limit je 256 aktivních dárků na svět, aby se zabránilo neomezenému hromadění.
 
 ## Předmět a otevření
@@ -16,6 +17,7 @@ Christmas Features 1.6.1 používá původní dárky z pluginu ChristmasGift. Ne
 - Worldový objekt je ItemDisplay s předmětem CHEST a názvem „Vánoční dárek (Christmas Gift)“. Český název je určený hráčům; text v závorce zůstává kvůli rozpoznání předmětu v původním ChristmasGift listeneru.
 - Název a typ odpovídají rozpoznávací podmínce ChristmasGift 1.x. Její existující pravé kliknutí tak stále spouští původní cooldown, animaci, ruletu, odměny a loot.
 - Při přiblížení se předmět vloží do inventáře. Hráč ho následně otevře pravým tlačítkem.
+- Při plném inventáři se upozornění zobrazuje s časovým odstupem, aby se neopakovalo několikrát za sekundu.
 - ItemDisplay není běžný vyhozený předmět, takže jej standardní čištění dropů (například ClearLag) neodstraní. Po sebrání se do inventáře vloží skutečný chest item, který ChristmasGift rozpozná.
 - Popis předmětu je česky. Název Christmas Gift zůstává zachován, protože podle něj ChristmasGift 1.x rozpoznává svůj předmět.
 - Při chybějícím ChristmasGift se nové dárky nespawnují. Christmas Features nevytváří náhradní loot.
