@@ -82,9 +82,9 @@ class ConfigMigrationTest {
         config.set("grinch.menu.tags-command", "christmas cosmetics %player% tag");
         assertTrue(ConfigMigration.removeIfPresent(config, "chatgames"));
         assertTrue(ConfigMigration.removeIfPresent(config, "cosmetics.chatgames"));
-        assertTrue(ConfigMigration.removeIfPresent(config, "grinch.menu.chatgame-start-cooldown-seconds"));
-        assertFalse(ConfigMigration.removeIfPresent(config, "chatgames"));
-        assertEquals("christmas cosmetics %player% tag", config.getString("grinch.menu.tags-command"));
+        assertTrue(ConfigMigration.removeIfPresent(config, "grinch"));
+        assertFalse(ConfigMigration.removeIfPresent(config, "grinch"));
+        assertFalse(config.contains("grinch.menu.tags-command"));
     }
 
     @Test
