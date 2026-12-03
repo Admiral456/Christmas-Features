@@ -49,6 +49,8 @@ public final class WorldGiftManager implements Listener {
     private final org.bukkit.NamespacedKey marker;
     private final org.bukkit.NamespacedKey created;
     private final org.bukkit.NamespacedKey chunkAttempted;
+    private final org.bukkit.NamespacedKey itemVersion;
+    private final ChristmasGiftBridge christmasGiftBridge;
     private final Random random = new Random();
     private final Map<UUID, ItemDisplay> gifts = new HashMap<>();
     private final Set<String> warned = new HashSet<>();
@@ -61,6 +63,8 @@ public final class WorldGiftManager implements Listener {
         marker = new org.bukkit.NamespacedKey(plugin, "world_gift");
         created = new org.bukkit.NamespacedKey(plugin, "world_gift_created_at");
         chunkAttempted = new org.bukkit.NamespacedKey(plugin, "world_gift_spawn_attempted");
+        itemVersion = new org.bukkit.NamespacedKey(plugin, "world_gift_item_version");
+        christmasGiftBridge = new ChristmasGiftBridge(plugin);
     }
 
     public void start() {
@@ -114,11 +118,24 @@ public final class WorldGiftManager implements Listener {
             if (entity instanceof ItemDisplay display && isGift(display)) {
                 if (isExpired(display)) {
                     display.remove();
-                } else {
-                    // Upgrade any gifts left by the previous Paper/CMD-based version.
-                    display.setItemStack(giftStack());
-                    gifts.put(display.getUniqueId(), display);
+                    continue;
                 }
+
+                Byte version = display.getPersistentDataContainer()
+                        .get(itemVersion, PersistentDataType.BYTE);
+                if (version == null || version != 2) {
+                    // Upgrade legacy placeholders once. The replacement is created
+                    // by ChristmasGift itself, not reconstructed by this plugin.
+                    Player recipient = nearestPlayer(chunk.getWorld(), display.getLocation());
+                    ItemStack authenticGift = recipient == null
+                            ? null : christmasGiftBridge.createGift(recipient);
+                    if (authenticGift == null) continue;
+                    display.setItemStack(authenticGift);
+                    display.getPersistentDataContainer().set(
+                            itemVersion, PersistentDataType.BYTE, (byte) 2
+                    );
+                }
+                gifts.put(display.getUniqueId(), display);
             } else if (entity instanceof Item item && isLegacyGift(item)) {
                 item.remove();
             }
@@ -141,13 +158,20 @@ public final class WorldGiftManager implements Listener {
         int maxPerWorld = Math.max(1, Math.min(128,
                 plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
         int spawned = 0;
+
         for (int i = 0; i < count && countInWorld(player.getWorld()) < maxPerWorld; i++) {
             for (int attempt = 0; attempt < 64; attempt++) {
                 Location spot = randomLocation(player);
-                if (spot != null && !tooClose(spot) && spawnGift(spot)) {
+                if (spot == null || tooClose(spot)) continue;
+
+                ItemStack authenticGift = christmasGiftBridge.createGift(player);
+                if (authenticGift == null) break;
+                if (spawnGift(spot, authenticGift)) {
                     spawned++;
-                    break;
+                } else {
+                    player.getInventory().addItem(authenticGift);
                 }
+                break;
             }
         }
         return spawned;
@@ -198,29 +222,90 @@ public final class WorldGiftManager implements Listener {
 
     private void attemptChunkSpawn(Chunk chunk) {
         if (!plugin.getConfig().getBoolean("gifts.enabled", true) || !isChristmasGiftAvailable()) return;
-        if (chunk.getPersistentDataContainer().has(chunkAttempted, PersistentDataType.BYTE)) return;
+
+        Byte state = chunk.getPersistentDataContainer()
+                .get(chunkAttempted, PersistentDataType.BYTE);
+        if (state == null) {
+            int maxPerWorld = Math.max(1, Math.min(128,
+                    plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
+            if (countInWorld(chunk.getWorld()) >= maxPerWorld) return;
+
+            double chance = Math.max(0.0, Math.min(1.0,
+                    plugin.getConfig().getDouble("gifts.chunk-spawn-chance", 0.05)));
+            if (random.nextDouble() >= chance) {
+                chunk.getPersistentDataContainer().set(
+                        chunkAttempted, PersistentDataType.BYTE, (byte) 1
+                );
+                return;
+            }
+
+            // 2 = successful roll waiting for a suitable place/player/item.
+            // 1 = completed roll; both values persist with the chunk.
+            chunk.getPersistentDataContainer().set(
+                    chunkAttempted, PersistentDataType.BYTE, (byte) 2
+            );
+            state = 2;
+        }
+        if (state != 2) return;
 
         int maxPerWorld = Math.max(1, Math.min(128,
                 plugin.getConfig().getInt("gifts.max-active-per-world", 24)));
         if (countInWorld(chunk.getWorld()) >= maxPerWorld) return;
 
-        // Persist the roll on the chunk: revisiting the same chunk cannot
-        // repeatedly reroll until it happens to spawn a gift.
-        chunk.getPersistentDataContainer().set(chunkAttempted, PersistentDataType.BYTE, (byte) 1);
-        double chance = Math.max(0.0, Math.min(1.0,
-                plugin.getConfig().getDouble("gifts.chunk-spawn-chance", 0.05)));
-        if (random.nextDouble() >= chance) return;
-
+        Location spot = null;
         for (int attempt = 0; attempt < 48; attempt++) {
-            Location spot = randomLocation(chunk);
-            if (spot != null && !tooClose(spot) && spawnGift(spot)) {
-                return;
+            Location candidate = randomLocation(chunk);
+            if (candidate != null && !tooClose(candidate)) {
+                spot = candidate;
+                break;
             }
+        }
+        if (spot == null) {
+            // The roll was successful, but this chunk has no safe, usable spot.
+            chunk.getPersistentDataContainer().set(
+                    chunkAttempted, PersistentDataType.BYTE, (byte) 1
+            );
+            return;
+        }
+
+        Player recipient = nearestPlayer(chunk.getWorld(), spot);
+        if (recipient == null) return; // Retry later; do not consume the successful roll.
+
+        ItemStack authenticGift = christmasGiftBridge.createGift(recipient);
+        if (authenticGift == null) return; // Keep the chunk pending if the item could not be issued.
+
+        if (spawnGift(spot, authenticGift)) {
+            chunk.getPersistentDataContainer().set(
+                    chunkAttempted, PersistentDataType.BYTE, (byte) 1
+            );
+        } else {
+            recipient.getInventory().addItem(authenticGift);
         }
     }
 
     private boolean isChristmasGiftAvailable() {
-        return Bukkit.getPluginManager().isPluginEnabled("ChristmasGift");
+        return christmasGiftBridge.isAvailable();
+    }
+
+    private Player nearestPlayer(World world, Location location) {
+        Player nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Player player : world.getPlayers()) {
+            if (!player.isOnline() || !hasFreeStorageSlot(player)) continue;
+            double distance = player.getLocation().distanceSquared(location);
+            if (distance < nearestDistance) {
+                nearest = player;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    private boolean hasFreeStorageSlot(Player player) {
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item == null || item.getType().isAir()) return true;
+        }
+        return false;
     }
 
     private Location randomLocation(Player anchor) {
@@ -237,13 +322,9 @@ public final class WorldGiftManager implements Listener {
         World world = chunk.getWorld();
         int baseX = chunk.getX() << 4;
         int baseZ = chunk.getZ() << 4;
-        for (int attempt = 0; attempt < 48; attempt++) {
-            int x = baseX + random.nextInt(16);
-            int z = baseZ + random.nextInt(16);
-            Location result = randomLocation(world, x, z);
-            if (result != null) return result;
-        }
-        return null;
+        int x = baseX + random.nextInt(16);
+        int z = baseZ + random.nextInt(16);
+        return randomLocation(world, x, z);
     }
 
     private Location randomLocation(World world, int x, int z) {
@@ -297,106 +378,33 @@ public final class WorldGiftManager implements Listener {
         return false;
     }
 
-    private boolean spawnGift(Location location) {
-        ItemDisplay display = location.getWorld().spawn(location, ItemDisplay.class, entity -> {
-            entity.setItemStack(giftStack());
-            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GROUND);
-            entity.setBillboard(Display.Billboard.FIXED);
-            entity.setPersistent(true);
-            entity.setInvulnerable(true);
-            entity.setSilent(true);
-            entity.setGlowing(true);
-            entity.setGlowColorOverride(Color.fromRGB(255, 215, 120));
-            entity.setShadowRadius(0.25f);
-            entity.setShadowStrength(0.5f);
-            entity.setViewRange(1.0f);
-            entity.getPersistentDataContainer().set(marker, PersistentDataType.BYTE, (byte) 1);
-            entity.getPersistentDataContainer().set(created, PersistentDataType.LONG, System.currentTimeMillis());
-        });
-        gifts.put(display.getUniqueId(), display);
-        return true;
-    }
-
-    private ItemStack giftStack() {
-        // ChristmasGift identifies its real reward item by CHEST + this display name.
-        // The entity is only a visible world marker; pickup grants the real plugin item.
-        ItemStack stack = new ItemStack(Material.CHEST);
-        ItemMeta meta = stack.getItemMeta();
-        meta.displayName(RewardCommands.component("§c§lVánoční dárek §8(Christmas Gift)"));
-        meta.lore(List.of(
-                RewardCommands.component("§7Dárek z vánočního hledání."),
-                RewardCommands.component("§eNajdi ho a otevři pravým tlačítkem.")
-        ));
-        meta.setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"));
-        stack.setItemMeta(meta);
-        return stack;
-    }
-
-    private boolean isChristmasGift(ItemStack item) {
-        if (item == null || item.getType() != Material.CHEST || !item.hasItemMeta()) return false;
-        ItemMeta meta = item.getItemMeta();
-        return meta != null && meta.hasDisplayName()
-                && meta.getDisplayName().contains("Christmas Gift");
-    }
-
-    private int countChristmasGifts(ItemStack[] contents) {
-        int count = 0;
-        for (ItemStack item : contents) {
-            if (isChristmasGift(item)) count += item.getAmount();
-        }
-        return count;
-    }
-
-    private boolean canReceiveGift(Player player) {
-        // ChristmasGift creates its own default-named stack. A Czech-localized
-        // stack has different metadata and cannot safely accept another item.
-        // Require an empty storage slot so its give command cannot overflow.
-        for (ItemStack item : player.getInventory().getStorageContents()) {
-            if (item == null || item.getType().isAir()) return true;
-        }
-        return false;
-    }
-
-    private boolean giveChristmasGift(Player player) {
-        if (!isChristmasGiftAvailable()) return false;
-
-        ItemStack[] before = player.getInventory().getStorageContents();
-        int previousCount = countChristmasGifts(before);
-        boolean dispatched = Bukkit.dispatchCommand(
-                Bukkit.getConsoleSender(), "christmasgift give 1 " + player.getName());
-        if (!dispatched) return false;
-
-        ItemStack[] after = player.getInventory().getStorageContents();
-        if (countChristmasGifts(after) <= previousCount) {
-            plugin.getLogger().warning("ChristmasGift příkaz nepředal novou dárkovou truhlu hráči "
-                    + player.getName() + ". Světový dárek zůstává na místě.");
+    private boolean spawnGift(Location location, ItemStack authenticGift) {
+        if (authenticGift == null || authenticGift.getType().isAir()) return false;
+        try {
+            ItemStack displayItem = authenticGift.clone();
+            displayItem.setAmount(1);
+            ItemDisplay display = location.getWorld().spawn(location, ItemDisplay.class, entity -> {
+                entity.setItemStack(displayItem);
+                entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GROUND);
+                entity.setBillboard(Display.Billboard.FIXED);
+                entity.setPersistent(true);
+                entity.setInvulnerable(true);
+                entity.setSilent(true);
+                entity.setGlowing(true);
+                entity.setGlowColorOverride(Color.fromRGB(255, 215, 120));
+                entity.setShadowRadius(0.25f);
+                entity.setShadowStrength(0.5f);
+                entity.setViewRange(1.0f);
+                entity.getPersistentDataContainer().set(marker, PersistentDataType.BYTE, (byte) 1);
+                entity.getPersistentDataContainer().set(created, PersistentDataType.LONG, System.currentTimeMillis());
+                entity.getPersistentDataContainer().set(itemVersion, PersistentDataType.BYTE, (byte) 2);
+            });
+            gifts.put(display.getUniqueId(), display);
+            return true;
+        } catch (RuntimeException | LinkageError exception) {
+            warnOnce("ItemDisplay", exception);
             return false;
         }
-
-        // Localize only a slot whose gift count increased, preserving the original
-        // CHEST material and the marker string required by ChristmasGift's listener.
-        for (int slot = 0; slot < after.length; slot++) {
-            ItemStack item = after[slot];
-            if (!isChristmasGift(item)) continue;
-            int beforeAmount = slot < before.length && isChristmasGift(before[slot])
-                    ? before[slot].getAmount() : 0;
-            if (item.getAmount() <= beforeAmount) continue;
-
-            ItemMeta meta = item.getItemMeta();
-            meta.setDisplayName("§c§lVánoční dárek §8(Christmas Gift)");
-            meta.setLore(List.of(
-                    "§7Pravým tlačítkem spustíš losování odměn.",
-                    "§7Výhru určí nastavení pluginu ChristmasGift."
-            ));
-            meta.setItemModel(new org.bukkit.NamespacedKey(plugin, "world_gift"));
-            item.setItemMeta(meta);
-            player.getInventory().setItem(slot, item);
-            return true;
-        }
-
-        plugin.getLogger().warning("Nová truhla ChristmasGift byla předána hráči "
-                + player.getName() + ", ale nepodařilo se dohledat její slot pro český popis.");
-        return false;
     }
 
     private void collectNearby() {
@@ -412,24 +420,34 @@ public final class WorldGiftManager implements Listener {
                 removeGift(display);
                 continue;
             }
+
             Location location = display.getLocation();
             for (Player player : display.getWorld().getPlayers()) {
                 if (player.getLocation().distanceSquared(location) > radius * radius) continue;
                 if (!canCollect(player, location)) continue;
-                if (!canReceiveGift(player)) {
-                    player.sendActionBar(RewardCommands.component("§cMáš plný inventář. Uvolni si místo pro dárek."));
+
+                ItemStack authenticGift = display.getItemStack();
+                if (authenticGift == null || authenticGift.getType().isAir()) {
+                    plugin.getLogger().warning("Světový dárek nemá platný předmět; zůstává na místě.");
                     continue;
                 }
-                if (!giveChristmasGift(player)) {
-                    player.sendActionBar(RewardCommands.component("§cDárek se nepodařilo předat. Zkus to znovu za chvíli."));
+
+                ItemStack pickup = authenticGift.clone();
+                pickup.setAmount(1);
+                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(pickup);
+                if (!leftovers.isEmpty()) {
+                    player.sendActionBar(RewardCommands.component(
+                            "§cMáš plný inventář. Uvolni si místo, dárek tu na tebe počká."
+                    ));
                     continue;
                 }
+
                 removeGift(display);
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.25f);
                 player.getWorld().spawnParticle(Particle.FIREWORK, location, 8, 0.18, 0.2, 0.18, 0.02);
                 player.getWorld().spawnParticle(Particle.SNOWFLAKE, location, 12, 0.25, 0.2, 0.25, 0.02);
                 RewardCommands.send(plugin, player,
-                        "§aNašel jsi vánoční dárek! §7Otevři ho pravým tlačítkem a roztoč losování odměn.");
+                        "§aNašel jsi vánoční dárek! §7Otevři ho pravým tlačítkem a vyzvedni si odměnu.");
                 break;
             }
         }
