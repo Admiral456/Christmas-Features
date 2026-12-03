@@ -9,6 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WorldGiftManagerIntegrationTest {
     @Test
+    void requiresTheHiddenGiftTagVersionIntroducedInChristmasGift140() {
+        assertTrue(WorldGiftManager.supportsHiddenGiftTagVersion("1.4.0"));
+        assertTrue(WorldGiftManager.supportsHiddenGiftTagVersion("1.4.1"));
+        assertTrue(WorldGiftManager.supportsHiddenGiftTagVersion("2.0.0"));
+        assertTrue(!WorldGiftManager.supportsHiddenGiftTagVersion("1.3.9"));
+        assertTrue(!WorldGiftManager.supportsHiddenGiftTagVersion("unknown"));
+    }
+
+    @Test
     void findsTheGiftCreationRoutineFromTheChristmasGiftCommandExecutor() {
         var method = WorldGiftManager.findGiftGrantMethod(FakeChristmasGiftCommand.class);
         assertTrue(method.isPresent());
