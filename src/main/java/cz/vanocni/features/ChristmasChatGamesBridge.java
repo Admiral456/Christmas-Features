@@ -318,15 +318,18 @@ public final class ChristmasChatGamesBridge implements Listener {
         if (gameFile.isFile()) {
             YamlConfiguration existing = YamlConfiguration.loadConfiguration(gameFile);
             if (!"ChristmasFeatures".equals(existing.getString("managed-by", ""))) {
-                File backup = new File(gamesFolder, "trivia.yml.pre-christmasfeatures.bak");
-                if (!backup.isFile()) {
-                    try {
-                        Files.copy(gameFile.toPath(), backup.toPath());
-                        plugin.getLogger().info("Původní ChatGames trivia.yml byla zazálohována jako " + backup.getName() + ".");
-                    } catch (IOException exception) {
-                        plugin.getLogger().log(Level.SEVERE, "Původní ChatGames trivia.yml se nepodařilo zazálohovat. Vánoční otázky nebyly nasazeny.", exception);
-                        return;
-                    }
+                String backupSuffix = System.currentTimeMillis() + "-" + Long.toHexString(System.nanoTime());
+                File backup = new File(gamesFolder,
+                        "trivia.yml.pre-christmasfeatures-" + backupSuffix + ".bak");
+                try {
+                    Files.copy(gameFile.toPath(), backup.toPath());
+                    plugin.getLogger().info("Původní ChatGames trivia.yml byla zazálohována jako "
+                            + backup.getName() + ".");
+                } catch (IOException exception) {
+                    plugin.getLogger().log(Level.SEVERE,
+                            "Původní ChatGames trivia.yml se nepodařilo zazálohovat. Vánoční otázky nebyly nasazeny.",
+                            exception);
+                    return;
                 }
             }
         }
