@@ -1,5 +1,9 @@
 package cz.vanocni.features;
 
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Color;
@@ -52,6 +56,7 @@ public final class WorldGiftManager implements Listener {
     private final org.bukkit.NamespacedKey created;
     private final org.bukkit.NamespacedKey chunkRoll;
     private final org.bukkit.NamespacedKey counted;
+    private final org.bukkit.NamespacedKey authenticGift;
     private final org.bukkit.NamespacedKey worldGiftCount;
     private final Random random = new Random();
     private final Map<UUID, ItemDisplay> gifts = new HashMap<>();
@@ -60,7 +65,9 @@ public final class WorldGiftManager implements Listener {
     private final Set<String> warned = new HashSet<>();
     private BukkitTask collectTask;
     private BukkitTask cleanupTask;
+    private BukkitTask pendingRetryTask;
     private boolean christmasGiftWarningLogged;
+    private boolean giftFactoryWarningLogged;
 
     public WorldGiftManager(ChristmasFeaturesPlugin plugin) {
         this.plugin = plugin;
@@ -68,6 +75,7 @@ public final class WorldGiftManager implements Listener {
         created = new org.bukkit.NamespacedKey(plugin, "world_gift_created_at");
         chunkRoll = new org.bukkit.NamespacedKey(plugin, "world_gift_roll_done");
         counted = new org.bukkit.NamespacedKey(plugin, "world_gift_counted");
+        authenticGift = new org.bukkit.NamespacedKey(plugin, "world_gift_authentic_item");
         worldGiftCount = new org.bukkit.NamespacedKey(plugin, "world_gift_active_count");
     }
 
@@ -80,6 +88,7 @@ public final class WorldGiftManager implements Listener {
         }
         collectTask = Bukkit.getScheduler().runTaskTimer(plugin, this::collectNearby, 10L, 5L);
         cleanupTask = Bukkit.getScheduler().runTaskTimer(plugin, this::cleanupExpired, 1200L, 1200L);
+        pendingRetryTask = Bukkit.getScheduler().runTaskTimer(plugin, this::retryPendingChunks, 1200L, 1200L);
         refresh();
     }
 
@@ -120,6 +129,7 @@ public final class WorldGiftManager implements Listener {
     public void shutdown() {
         if (collectTask != null) collectTask.cancel();
         if (cleanupTask != null) cleanupTask.cancel();
+        if (pendingRetryTask != null) pendingRetryTask.cancel();
         gifts.clear();
         fullInventoryNoticeAt.clear();
         queuedChunks.clear();
@@ -181,6 +191,17 @@ public final class WorldGiftManager implements Listener {
         });
     }
 
+    private void retryPendingChunks() {
+        if (!plugin.getConfig().getBoolean("gifts.enabled", true) || !isChristmasGiftAvailable()) return;
+        for (World world : Bukkit.getWorlds()) {
+            for (Chunk chunk : world.getLoadedChunks()) {
+                byte state = chunk.getPersistentDataContainer()
+                        .getOrDefault(chunkRoll, PersistentDataType.BYTE, (byte) 0);
+                if (state == CHUNK_ROLL_PENDING) queueQualifiedChunkSpawn(chunk);
+            }
+        }
+    }
+
     private void resolveChunkRoll(Chunk chunk) {
         chunk.getPersistentDataContainer().set(chunkRoll, PersistentDataType.BYTE, CHUNK_ROLL_RESOLVED);
     }
@@ -188,12 +209,15 @@ public final class WorldGiftManager implements Listener {
     private void scanChunk(Chunk chunk) {
         for (Entity entity : chunk.getEntities()) {
             if (entity instanceof ItemDisplay display && isGift(display)) {
-                if (isExpired(display)) {
+                // Older releases stored a renamed vanilla chest here. It is not a
+                // valid ChristmasGift 1.4 item, so retire it instead of preserving
+                // a gift that players could never open.
+                if (!display.getPersistentDataContainer().has(authenticGift, PersistentDataType.BYTE)
+                        || display.getItemStack() == null || display.getItemStack().getType().isAir()
+                        || isExpired(display)) {
                     removeGift(display);
                 } else {
                     registerGiftCount(display);
-                    ItemStack originalGift = christmasGiftItem();
-                    if (originalGift != null) display.setItemStack(originalGift);
                     gifts.put(display.getUniqueId(), display);
                 }
             } else if (entity instanceof Item item && isLegacyGift(item)) {
@@ -357,7 +381,7 @@ public final class WorldGiftManager implements Listener {
     }
 
     private boolean spawnGift(Location location) {
-        ItemStack giftItem = christmasGiftItem();
+        ItemStack giftItem = createAuthenticChristmasGiftItem(location);
         if (giftItem == null) return false;
 
         ItemDisplay display = location.getWorld().spawn(location, ItemDisplay.class, entity -> {
@@ -373,6 +397,7 @@ public final class WorldGiftManager implements Listener {
             entity.setShadowStrength(0.5f);
             entity.setViewRange(1.0f);
             entity.getPersistentDataContainer().set(marker, PersistentDataType.BYTE, (byte) 1);
+            entity.getPersistentDataContainer().set(authenticGift, PersistentDataType.BYTE, (byte) 1);
             entity.getPersistentDataContainer().set(created, PersistentDataType.LONG, System.currentTimeMillis());
         });
         gifts.put(display.getUniqueId(), display);
@@ -381,22 +406,116 @@ public final class WorldGiftManager implements Listener {
     }
 
     /**
-     * ChristmasGift 1.x recognizes a gift by CHEST material and the literal
-     * display-name token "Christmas Gift". Keep this contract intact.
+     * Ask ChristmasGift's own registered command executor to create its real
+     * gift item. This preserves the private validation tag introduced in
+     * ChristmasGift 1.4.0; a renamed CHEST is deliberately never fabricated.
+     *
+     * The installed plugin does not expose a documented public item factory,
+     * so we bridge its own gift-give routine reflectively and fail closed if
+     * that implementation is not present.
      */
-    private ItemStack christmasGiftItem() {
-        if (!isChristmasGiftAvailable()) return null;
-        ItemStack stack = new ItemStack(Material.CHEST);
-        ItemMeta meta = stack.getItemMeta();
-        if (meta == null) return null;
-        meta.displayName(RewardCommands.component("§c§lVánoční dárek §8(Christmas Gift)"));
-        meta.lore(List.of(
-                RewardCommands.component("§7Pravým tlačítkem otevřeš dárek."),
-                RewardCommands.component("§7✦ Obsahuje speciální odměny."),
-                RewardCommands.component("§7✦ Od běžných až po mytické")
-        ));
-        stack.setItemMeta(meta);
-        return stack;
+    private ItemStack createAuthenticChristmasGiftItem(Location location) {
+        Plugin giftPlugin = Bukkit.getPluginManager().getPlugin("ChristmasGift");
+        if (!(giftPlugin instanceof JavaPlugin javaPlugin) || !giftPlugin.isEnabled()) {
+            warnGiftFactoryOnce("ChristmasGift není dostupný; žádná náhradní truhla nebude vytvořena.");
+            return null;
+        }
+
+        PluginCommand command = javaPlugin.getCommand("christmasgift");
+        CommandExecutor executor = command == null ? null : command.getExecutor();
+        if (executor == null) {
+            warnGiftFactoryOnce("ChristmasGift neregistroval příkaz christmasgift. Nelze bezpečně vytvořit pravý dárek.");
+            return null;
+        }
+
+        Method giveMethod = findGiftGrantMethod(executor.getClass()).orElse(null);
+        if (giveMethod == null) {
+            warnGiftFactoryOnce("Nainstalovaná verze ChristmasGift neposkytuje očekávanou metodu giveGift(Player, int). Automatické dárky jsou pozastavené, aby se netvořily nefunkční napodobeniny.");
+            return null;
+        }
+
+        Player carrier = location.getWorld().getPlayers().stream()
+                .filter(Player::isOnline)
+                .filter(player -> player.getInventory().firstEmpty() >= 0)
+                .findFirst().orElse(null);
+        if (carrier == null) {
+            // Chunks may be loaded before anyone joins. The pending roll is retried
+            // periodically, so the real item is created when a carrier is available.
+            return null;
+        }
+
+        ItemStack[] before = cloneStorageContents(carrier.getInventory().getStorageContents());
+        try {
+            giveMethod.setAccessible(true);
+            giveMethod.invoke(executor, carrier, 1);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            warnGiftFactoryOnce("ChristmasGift odmítl vytvořit skutečný dárek: "
+                    + error.getClass().getSimpleName() + ": " + error.getMessage());
+            return null;
+        }
+
+        ItemStack[] after = carrier.getInventory().getStorageContents();
+        ItemStack extracted = extractSingleAddedItem(before, after, carrier);
+        if (extracted == null) {
+            warnGiftFactoryOnce("ChristmasGift metodu giveGift(Player, int) sice spustil, ale nově vytvořený předmět nešlo jednoznačně oddělit z inventáře. Dárek nebyl umístěn.");
+        }
+        return extracted;
+    }
+
+    static java.util.Optional<Method> findGiftGrantMethod(Class<?> executorType) {
+        if (executorType == null) return java.util.Optional.empty();
+        for (Method method : executorType.getDeclaredMethods()) {
+            Class<?>[] parameters = method.getParameterTypes();
+            if (method.getName().equalsIgnoreCase("giveGift")
+                    && method.getParameterCount() == 2
+                    && Player.class.isAssignableFrom(parameters[0])
+                    && (parameters[1] == int.class || parameters[1] == Integer.class)
+                    && method.getReturnType() == void.class) {
+                return java.util.Optional.of(method);
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
+    private static ItemStack[] cloneStorageContents(ItemStack[] contents) {
+        ItemStack[] copy = new ItemStack[contents.length];
+        for (int i = 0; i < contents.length; i++) {
+            copy[i] = contents[i] == null ? null : contents[i].clone();
+        }
+        return copy;
+    }
+
+    private static ItemStack extractSingleAddedItem(ItemStack[] before, ItemStack[] after, Player carrier) {
+        int changedSlot = -1;
+        ItemStack extracted = null;
+        ItemStack original = null;
+
+        for (int slot = 0; slot < Math.min(before.length, after.length); slot++) {
+            ItemStack previous = before[slot];
+            ItemStack current = after[slot];
+            boolean newStack = previous == null && current != null && !current.getType().isAir();
+            boolean incrementedStack = previous != null && current != null
+                    && previous.isSimilar(current)
+                    && current.getAmount() == previous.getAmount() + 1;
+            if (!newStack && !incrementedStack) continue;
+            if (changedSlot != -1) return null;
+
+            changedSlot = slot;
+            original = previous == null ? null : previous.clone();
+            extracted = current.clone();
+            extracted.setAmount(1);
+        }
+
+        if (changedSlot == -1) return null;
+        carrier.getInventory().setItem(changedSlot, original);
+        return extracted;
+    }
+
+    private void warnGiftFactoryOnce(String message) {
+        if (!giftFactoryWarningLogged) {
+            plugin.getLogger().warning(message);
+            giftFactoryWarningLogged = true;
+        }
     }
 
     private void collectNearby() {
@@ -416,7 +535,9 @@ public final class WorldGiftManager implements Listener {
             for (Player player : display.getWorld().getPlayers()) {
                 if (player.getLocation().distanceSquared(location) > radius * radius) continue;
                 if (!canCollect(player, location)) continue;
-                if (!player.getInventory().addItem(christmasGiftItem()).isEmpty()) {
+                ItemStack giftItem = display.getItemStack();
+                if (giftItem == null || giftItem.getType().isAir()
+                        || !player.getInventory().addItem(giftItem.clone()).isEmpty()) {
                     long now = System.currentTimeMillis();
                     long lastNotice = fullInventoryNoticeAt.getOrDefault(player.getUniqueId(), 0L);
                     if (now - lastNotice >= 1800L) {
