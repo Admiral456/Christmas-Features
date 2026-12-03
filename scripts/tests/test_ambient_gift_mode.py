@@ -102,10 +102,37 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn('setDefaultIfMissing(getConfig(), "gifts.spawn-chance-percent", 5.0)', source)
         self.assertIn('removeIfPresent(getConfig(), "gifts.spawn-interval-minutes")', source)
 
-    def test_grinch_menu_describes_chunk_spawn_chance(self):
-        source = self.read("src/main/java/cz/vanocni/features/GrinchMenuManager.java")
-        self.assertIn("Každý nový chunk má", source)
-        self.assertNotIn("přibližně každých", source)
+    def test_grinch_feature_is_retired_and_old_npcs_are_cleaned(self):
+        plugin = self.read("src/main/java/cz/vanocni/features/ChristmasFeaturesPlugin.java")
+        self.assertNotIn("GrinchNpcManager", plugin)
+        self.assertNotIn("GrinchMenuManager", plugin)
+        self.assertIn("LegacyGrinchCleanup", plugin)
+        self.assertNotIn("grinch:", self.read("src/main/resources/config.yml"))
+
+    def test_chatgames_uses_hard_czech_christmas_questions_and_existing_diamond_key(self):
+        source = self.read("src/main/java/cz/vanocni/features/ChristmasChatGamesBridge.java")
+        self.assertIn('new File(gamesFolder, "vanocni-vyzva.yml")', source)
+        self.assertIn('crate key give {player} ', source)
+        self.assertIn('resolveExistingKeyId(targetName, explicitId)', source)
+        self.assertIn('game.set("questions", christmasQuestions())', source)
+        self.assertIn('jakub jan ryba', source)
+        self.assertIn('1796', source)
+        self.assertIn('josef probošt', source)
+        self.assertNotIn('createKey(', source)
+        self.assertIn('cachedCorrectAnswer', source)
+
+    def test_trails_open_native_trailstudio_category(self):
+        bridge = self.read("src/main/java/cz/vanocni/features/TrailStudioBridge.java")
+        cosmetics = self.read("src/main/java/cz/vanocni/features/CosmeticsManager.java")
+        self.assertIn('trailstudio.category.trail', bridge)
+        self.assertIn('player.performCommand("trails")', cosmetics)
+
+    def test_seasonal_chat_tags_include_santa_red_and_elf_green(self):
+        source = self.read("src/main/java/cz/vanocni/features/CosmeticsManager.java")
+        self.assertIn('Santův pomocník', source)
+        self.assertIn('Elfí šlechtic', source)
+        self.assertIn('Polární koruna', source)
+        self.assertIn('§x§B§9§2§3§2§D', source)
 
 
 if __name__ == "__main__":
