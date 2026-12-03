@@ -51,16 +51,26 @@ public final class CosmeticsManager implements Listener {
     private long particleIntervalTicks = 4L;
 
     private static final List<Cosmetic> TAGS = List.of(
-            new Cosmetic("winter_wanderer", "❄ Zimní poutník", false, Material.SNOWBALL,
-                    "Vánoční cestovatel"),
-            new Cosmetic("gift_hunter", "🎁 Lovec dárků", false, Material.CHEST_MINECART,
-                    "Sběratel vánočních překvapení"),
-            new Cosmetic("snow_guardian", "☃ Strážce sněhu", false, Material.PACKED_ICE,
-                    "Ochránce zimního světa"),
-            new Cosmetic("aurora_royal", "✦ Aurora VIP", true, Material.AMETHYST_SHARD,
-                    "Královský titul pro VIP"),
-            new Cosmetic("ice_sovereign", "♛ Ledový vládce", true, Material.BLUE_ICE,
-                    "Ultimátní titul pro VIP")
+            new Cosmetic("santa_spirit", "§x§B§9§2§3§2§D§l🎅 Santův pomocník", false, Material.RED_WOOL,
+                    "Vánoční titul v barvě Santovy čepice"),
+            new Cosmetic("elf_royalty", "§x§2§3§8§7§4§1§l✦ Elfí šlechtic", false, Material.GREEN_WOOL,
+                    "Zelený titul vánočního skřítka"),
+            new Cosmetic("snowflake", "§x§F§4§F§8§F§F§l❄ Ledová vločka", false, Material.SNOWBALL,
+                    "Čistě bílý zimní titul"),
+            new Cosmetic("gift_master", "§x§D§4§A§F§3§7§l🎁 Mistr dárků", false, Material.GOLD_INGOT,
+                    "Zlatý titul pro lovce dárků"),
+            new Cosmetic("candy_cane", "§x§D§7§2§6§3§D§l🍬 Cukrová hůlka", false, Material.SUGAR,
+                    "Červeno-bílý vánoční titul"),
+            new Cosmetic("reindeer", "§x§A§6§6§2§4§8§l🦌 Rudolfův parťák", false, Material.LEATHER,
+                    "Hřejivý zimní titul"),
+            new Cosmetic("star_keeper", "§x§F§2§D§6§7§A§l✧ Strážce hvězdy", true, Material.NETHER_STAR,
+                    "VIP titul se zlatým odleskem"),
+            new Cosmetic("aurora_crown_tag", "§x§8§B§7§C§D§B§l♛ Polární koruna", true, Material.AMETHYST_SHARD,
+                    "VIP titul v barvách polární záře"),
+            new Cosmetic("winter_legend", "§x§9§D§E§C§F§F§l✦ Zimní legenda", true, Material.BLUE_ICE,
+                    "Výrazný ledově modrý VIP titul"),
+            new Cosmetic("royal_christmas", "§x§D§4§A§F§3§7§l♔ Vánoční aristokrat", true, Material.GOLD_BLOCK,
+                    "Královský vánoční VIP titul")
     );
 
     private static final List<Cosmetic> TRAILS = List.of(
@@ -193,6 +203,16 @@ public final class CosmeticsManager implements Listener {
     }
 
     public void openCategory(Player player, String category) {
+        if ("trail".equalsIgnoreCase(category)) {
+            player.closeInventory();
+            if (plugin.trailStudio().isAvailable()) {
+                plugin.trailStudio().grantChristmasTrailCategory(player);
+                player.performCommand("trails");
+            } else {
+                RewardCommands.send(plugin, player, "§cTrailStudio není načtený. Vánoční traily jsou dostupné až po jeho zapnutí.");
+            }
+            return;
+        }
         openCategory(player, category, 0);
     }
 
