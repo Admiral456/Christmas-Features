@@ -37,7 +37,7 @@ jobs:
       - name: Verify Java item and resource-pack contract
         run: python scripts/check_item_contract.py
 
-      - name: Test resource pack guard
+      - name: Test resource pack and ItemsAdder guards
         run: python -m unittest discover -s scripts/tests -v
 
       - name: Validate Paper smoke-test script syntax
@@ -52,31 +52,50 @@ jobs:
       - name: Create complete Czech installation bundle
         run: |
           BUNDLE="target/Christmas-Features-1.21.10"
-          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack"
+          mkdir -p "$BUNDLE/plugins" "$BUNDLE/resourcepack" "$BUNDLE/ItemsAdder/contents/christmasfeatures/resourcepack"
           cp target/ChristmasFeatures-1.21.10.jar "$BUNDLE/plugins/"
           cp target/ChristmasFeatures-ResourcePack-1.21.10.zip "$BUNDLE/resourcepack/"
+          cp -R resourcepack/assets "$BUNDLE/ItemsAdder/contents/christmasfeatures/resourcepack/"
+          cp ChristmasGift-CZ-snippet.yml "$BUNDLE/ChristmasGift-CZ-snippet.yml"
           cp README.md "$BUNDLE/README.md"
+          python scripts/check_itemsadder_overlay.py \
+            --source resourcepack/assets \
+            --output "$BUNDLE/ItemsAdder/contents/christmasfeatures/resourcepack/assets"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          CHRISTMAS FEATURES 1.6.2 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.6.3 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
           - Java 21
+          - ChristmasGift 1.4.0 nebo novější
+          - ChatGames a ExcellentCrates pro vánoční znalostní hru a klíč
 
-          INSTALACE
+          INSTALACE PLUGINU
           1. Zálohuj server.
           2. Zkopíruj plugins/ChristmasFeatures-1.21.10.jar do serveru/plugins/.
-          3. Restartuj server.
+          3. Ověř požadované externí pluginy a restartuj server.
           4. Nápovědu zobrazíš příkazem /vanoce pomoc.
+
+          ITEMSADDER
+          - Zkopíruj složku ItemsAdder/contents/christmasfeatures do plugins/ItemsAdder/contents/.
+          - Výsledná cesta musí být plugins/ItemsAdder/contents/christmasfeatures/resourcepack/assets/.
+          - Potom spusť /iazip a použij svůj obvyklý způsob hostování resource packu.
+          - Nekopíruj do tohoto overlay samostatný ZIP ani pack.mcmeta; metadata vytváří ItemsAdder.
+          - Pokud jiný plugin upravuje assets/minecraft/items/amethyst_shard.json, ověř prioritu nebo bezpečně sluč definice před nasazením.
+
+          VANILLA RESOURCE PACK
+          - ZIP v resourcepack/ je samostatný doplněk, nikoli náhrada stávajícího serverového packu.
+          - Pro ItemsAdder použij pouze výše uvedený obsah v ItemsAdder/contents/.
+          - Pro ruční sloučení nejprve pracuj s kopií finálního packu.
+
+          CHRISTMASGIFT – ČESKÝ NÁZEV DÁRKU
+          - Soubor ChristmasGift-CZ-snippet.yml obsahuje české display-name a lore.
+          - Vlož pouze sekci gift do plugins/ChristmasGift/config.yml.
+          - Ostatní nastavení ChristmasGift ponech beze změny. Pro další GUI a hlášení ChristmasGift použij jeho vlastní jazykový systém.
 
           TRAILSTUDIO
           - Vánoční traily se otevírají v nativní kolekci Trails přes /trails nebo /vanoce traily.
           - ChristmasFeatures přiděluje oprávnění trailstudio.category.trail.
-
-          RESOURCE PACK
-          - Soubor v resourcepack/ je doplněk, nikoli náhrada stávajícího serverového packu.
-          - Nejprve jej bezpečně sluč se zálohou hlavního packu.
-          - Podrobnosti jsou v README.md a dokumentaci repozitáře.
 
           PREFIX A BARVY
           - Prefix: <#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•
@@ -88,7 +107,8 @@ jobs:
           EOF
           (
             cd "$BUNDLE"
-            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip > CHECKSUMS-SHA256.txt
+            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip ChristmasGift-CZ-snippet.yml > CHECKSUMS-SHA256.txt
+            find ItemsAdder -type f -print0 | sort -z | xargs -0 sha256sum >> CHECKSUMS-SHA256.txt
             zip -qr ../Christmas-Features-1.21.10.zip .
           )
 
