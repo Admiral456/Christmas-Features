@@ -122,6 +122,11 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertNotIn('createKey(', source)
         self.assertIn('cachedCorrectAnswer', source)
 
+    def test_chatgames_uses_paper_async_chat_event_api(self):
+        source = self.read("src/main/java/cz/vanocni/features/ChristmasChatGamesBridge.java")
+        self.assertIn("import io.papermc.paper.event.player.AsyncChatEvent;", source)
+        self.assertNotIn("import org.bukkit.event.player.AsyncChatEvent;", source)
+
     def test_trails_open_native_trailstudio_category(self):
         bridge = self.read("src/main/java/cz/vanocni/features/TrailStudioBridge.java")
         cosmetics = self.read("src/main/java/cz/vanocni/features/CosmeticsManager.java")
