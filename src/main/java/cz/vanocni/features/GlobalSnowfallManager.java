@@ -46,7 +46,7 @@ public final class GlobalSnowfallManager {
         }
 
         int particleCount = Math.max(0, Math.min(24,
-                plugin.getConfig().getInt("snowfall.particles-per-player", 9)));
+                plugin.getConfig().getInt("snowfall.particles-per-player", 16)));
         if (particleCount == 0) return;
 
         double radius = Math.max(2.0, Math.min(32.0,
