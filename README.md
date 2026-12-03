@@ -7,7 +7,7 @@ Vánoční atmosféra, náhodně rozmístěné dárky, české ChatGames otázky
 - **Náhodné dárky po světě:** při prvním načtení každého chunku proběhne jednorázový hod s pravděpodobností 5 %. Při úspěchu se objeví originální dárek z pluginu ChristmasGift.
 - **Dárky v jeskyních:** úspěšný pokus může umístit dárek i pod zem, vždy na bezpečný povrch.
 - **Původní loot ChristmasGift:** dárek je zobrazen jako ItemDisplay, aby jej běžné čištění dropů neodstranilo. Při přiblížení získáš originální předmět ChristmasGift; pravým tlačítkem spustíš jeho původní animaci, ruletu a loot.
-- **ChatGames:** české otázky se načítají do standardní hry `trivia` v `plugins/ChatGames/games/trivia.yml`; původní soubor se před úpravou zálohuje. Odměna používá pouze ID již existujícího klíče ExcellentCrates s názvem Diamond Key.
+- **ChatGames:** těžké české otázky se načítají do standardní hry `trivia` v `plugins/ChatGames/games/trivia.yml`; původní soubor se před úpravou zálohuje. Odměna používá pouze ID již existujícího klíče ExcellentCrates s názvem Diamond Key.
 - **Ochrana oblastí:** volitelné integrace WorldGuard a Residence brání spawnu v chráněných oblastech a ověřují oprávnění při sběru.
 - **České vánoční ChatGames:** samostatná těžká znalostní hra s odměnou v podobě existujícího Diamond Key z ExcellentCrates.
 - **TrailStudio:** vánoční nabídka otevírá nativní kolekci Trails a přiděluje oprávnění `trailstudio.category.trail`.
@@ -83,6 +83,6 @@ Prefix používá bílou s jemnými ledově stříbrnými odlesky. Samostatná v
 ## Oprávnění
 
 - christmas.admin – správa dárků, reload a zimní systém; ve výchozím stavu OP.
-- christmas.cosmetics.vip – přístup k VIP trailům; ve výchozím stavu vypnuto.
+- christmas.cosmetics.vip – přístup k VIP štítkům a pokrývkám hlavy; ve výchozím stavu vypnuto.
 
 Před každou aktualizací vytvoř zálohu světa a složky pluginu.
