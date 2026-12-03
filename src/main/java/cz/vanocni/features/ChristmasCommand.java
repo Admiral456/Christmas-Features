@@ -29,13 +29,11 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         }
         // Only opening your own menu is public. Opening another player's inventory
         // is an administrative action and must pass the global permission guard below.
-        boolean publicGrinchOpen = args[0].equalsIgnoreCase("grinch")
-                && args.length == 2 && args[1].equalsIgnoreCase("open");
         boolean publicCosmetics = args[0].equalsIgnoreCase("cosmetics") && args.length == 1;
         boolean publicStatus = args[0].equalsIgnoreCase("status");
         boolean publicTrailAction = args[0].equalsIgnoreCase("trail") && args.length >= 2
                 && List.of("equip", "preview", "clear", "open").contains(args[1].toLowerCase(Locale.ROOT));
-        if (!publicGrinchOpen && !publicCosmetics && !publicStatus && !publicTrailAction
+        if (!publicCosmetics && !publicStatus && !publicTrailAction
                 && !sender.hasPermission("christmas.admin")) {
             RewardCommands.send(plugin, sender, "§cNa tento příkaz nemáš oprávnění.");
             return true;
@@ -61,8 +59,6 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             case "gifts" -> handleGifts(sender, args);
             case "trail" -> handleTrail(sender, args);
             case "cosmetics" -> handleCosmetics(sender, args);
-            case "grinch" -> handleGrinch(sender, args);
-            case "npc" -> handleNpc(sender, args);
             case "winter" -> {
                 if (args.length > 1 && args[1].equalsIgnoreCase("apply")) {
                     if (plugin.winter().isManagedExternally()) {
@@ -156,34 +152,16 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        switch (action) {
-            case "equip" -> {
-                if (args.length < 3) {
-                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa vybavit <id-efektu>");
-                    return;
-                }
-                plugin.cosmetics().equipTrail(player, args[2]);
-            }
-            case "preview" -> {
-                if (args.length < 3) {
-                    RewardCommands.send(plugin, player, "§ePoužití: /vanoce stopa náhled <id-efektu>");
-                    return;
-                }
-                plugin.cosmetics().previewTrail(player, args[2]);
-            }
-            case "clear" -> plugin.cosmetics().clearTrail(player);
-            case "open" -> {
-                player.closeInventory();
-                if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus")) {
-                    boolean opened = Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
-                            "dm open christmas_trails " + player.getName());
-                    if (!opened) plugin.cosmetics().openCategory(player, "trail");
-                } else {
-                    plugin.cosmetics().openCategory(player, "trail");
-                }
-            }
-            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce stopa vybavit|náhled|vypnout|otevřít nebo /vanoce stopa odemknout <hráč> <id-efektu>");
+        if (!action.equals("open")) {
+            RewardCommands.send(plugin, sender, "§ePoužití: /vanoce traily");
+            return;
         }
+        if (!plugin.trailStudio().isAvailable()) {
+            RewardCommands.send(plugin, player, "§cTrailStudio není načtený.");
+            return;
+        }
+        plugin.trailStudio().grantChristmasTrailCategory(player);
+        player.performCommand("trails");
     }
 
     private void handleCosmetics(CommandSender sender, String[] args) {
@@ -234,43 +212,6 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 + " §8| §7TrailStudio: " + trailStatus);
     }
 
-    private void handleGrinch(CommandSender sender, String[] args) {
-        if (args.length < 2 || !args[1].equalsIgnoreCase("open")) {
-            RewardCommands.send(plugin, sender, "§ePoužití: /vanoce grinch otevřít [hráč]");
-            return;
-        }
-        Player target;
-        if (args.length >= 3) {
-            target = Bukkit.getPlayerExact(args[2]);
-        } else {
-            target = sender instanceof Player player ? player : null;
-        }
-        if (target == null) {
-            RewardCommands.send(plugin, sender, "§cHráč není připojený. Použití: /vanoce grinch otevřít <hráč>");
-            return;
-        }
-        plugin.grinchMenu().open(target);
-    }
-
-    private void handleNpc(CommandSender sender, String[] args) {
-        if (args.length >= 2 && args[1].equalsIgnoreCase("remove")) {
-            int removed = plugin.grinchNpc().removeAll();
-            RewardCommands.send(plugin, sender, removed == 0
-                    ? "§7V načtených světech nebyl nalezen žádný Grinch."
-                    : "§aBylo odstraněno Grinch NPC: §f" + removed + "§a.");
-            return;
-        }
-        if (args.length < 2 || !args[1].equalsIgnoreCase("spawn")) {
-            RewardCommands.send(plugin, sender, "§ePoužití: /vanoce npc spawn nebo /vanoce npc odstranit");
-            return;
-        }
-        if (!(sender instanceof Player player)) {
-            RewardCommands.send(plugin, sender, "§cPříkaz /vanoce npc spawn musíš spustit přímo ve hře.");
-            return;
-        }
-        plugin.grinchNpc().spawn(player);
-    }
-
     private void help(CommandSender sender) {
         RewardCommands.send(plugin, sender, RewardCommands.brand(plugin) + " &8• &fPřehled příkazů");
         RewardCommands.send(plugin, sender, "&f/vanoce stav &7— zobrazí stav vánočních funkcí");
@@ -279,12 +220,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/traily &7— otevře nabídku vánočních trailů");
         RewardCommands.send(plugin, sender, "&f/vanoce traily &7— otevře stejnou nabídku");
         RewardCommands.send(plugin, sender, "&7Balíčky se náhodně objevují na povrchu i v jeskyních.");
-        RewardCommands.send(plugin, sender, "&f/vanoce stopa vybavit <id-efektu> &7— nasadí vybraný trail");
-        RewardCommands.send(plugin, sender, "&f/vanoce stopa náhled <id-efektu> &7— dočasně zobrazí vybraný trail");
-        RewardCommands.send(plugin, sender, "&f/vanoce stopa vypnout &7— vypne aktuální trail");
         RewardCommands.send(plugin, sender, "&f/vanoce kosmetika &7— otevře nabídku kosmetiky");
-        RewardCommands.send(plugin, sender, "&f/vanoce grinch otevřít [hráč] &7— otevře Grinchovo menu");
-        RewardCommands.send(plugin, sender, "&f/vanoce npc spawn|odstranit &7— vytvoří nebo odstraní Grinche");
         RewardCommands.send(plugin, sender, "&f/vanoce zima aplikovat &7— znovu zpracuje načtené části světa");
         RewardCommands.send(plugin, sender, "&f/vanoce reload &7— bezpečně znovu načte nastavení pluginu");
         RewardCommands.send(plugin, sender, "&f/vanoce obnovit &7— česká varianta příkazu reload");
@@ -319,15 +255,6 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                     case "odemknout", "predat", "předat", "give" -> "give";
                     default -> args[1].toLowerCase(Locale.ROOT);
                 };
-                case "grinch" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
-                    case "otevrit", "otevřít", "open" -> "open";
-                    default -> args[1].toLowerCase(Locale.ROOT);
-                };
-                case "npc" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
-                    case "vytvorit", "vytvořit", "spawn" -> "spawn";
-                    case "odstranit", "remove" -> "remove";
-                    default -> args[1].toLowerCase(Locale.ROOT);
-                };
                 case "winter" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
                     case "aplikovat", "pouzit", "použít", "apply" -> "apply";
                     default -> args[1].toLowerCase(Locale.ROOT);
@@ -351,18 +278,15 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         List<String> suggestions = new ArrayList<>();
         if (args.length == 1) {
             return filter(List.of("pomoc", "stav", "dárky", "traily", "kosmetika", "stopa",
-                    "grinch", "npc", "zima", "obnovit", "help", "status",
+                    "zima", "obnovit", "help", "status",
                     "gifts", "trail", "cosmetics", "winter", "reload"), args[0]);
         }
         if (args.length == 2) {
             return switch (normalized[0]) {
                 case "gifts" -> filter(List.of("spawn", "schovat"), args[1]);
-                case "trail" -> filter(List.of("otevřít", "vybavit", "náhled", "vypnout",
-                        "odemknout", "open", "equip", "preview", "clear", "give"), args[1]);
+                case "trail" -> filter(List.of("otevřít", "open"), args[1]);
                 case "cosmetics" -> Bukkit.getOnlinePlayers().stream().map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
-                case "grinch" -> filter(List.of("otevrit", "open"), args[1]);
-                case "npc" -> filter(List.of("spawn", "odstranit", "remove"), args[1]);
                 case "winter" -> filter(List.of("aplikovat", "apply"), args[1]);
                 default -> suggestions;
             };
@@ -383,11 +307,6 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         if (args.length == 4 && normalized[0].equals("trail") && normalized[1].equals("give")) {
             return CosmeticsManager.registeredTrailIds().stream()
                     .filter(id -> id.toLowerCase(Locale.ROOT).startsWith(args[3].toLowerCase(Locale.ROOT))).toList();
-        }
-        if (args.length == 3 && normalized[0].equals("grinch") && normalized[1].equals("open")) {
-            if (!sender.hasPermission("christmas.admin")) return suggestions;
-            return Bukkit.getOnlinePlayers().stream().map(Player::getName)
-                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
         }
         return suggestions;
     }
