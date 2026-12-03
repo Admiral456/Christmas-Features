@@ -27,9 +27,54 @@ class ChristmasChatGamesBridgeTest {
     }
 
     @Test
+    void usesTheExcellentCratesCrateKeyCommandSyntax() {
+        assertEquals("cratekey give admiral147 diamond_klíč 1",
+                ChristmasChatGamesBridge.diamondKeyGiveCommand("admiral147", "diamond_klíč", 1));
+    }
+
+    @Test
+    void readsTheActiveAnswerUsingTheChatGames114CoreContract() throws Exception {
+        assertEquals("Franusův kancionál",
+                ChristmasChatGamesBridge.readActiveCorrectAnswer(new FakeChatGamesPlugin()));
+    }
+
+    @Test
+    void loadsACompleteCzechChristmasQuestionSetWithAnswers() {
+        var questions = ChristmasChatGamesBridge.christmasQuestions();
+        assertEquals(50, questions.size());
+        for (var pair : questions) {
+            assertEquals(2, pair.size());
+            assertFalse(ChristmasChatGamesBridge.normalizeAnswer(pair.get(0)).isBlank());
+            assertFalse(ChristmasChatGamesBridge.normalizeAnswer(pair.get(1)).isBlank());
+        }
+    }
+
+    @Test
     void acceptsExcellentCratesKeyIdsWithCzechDiacritics() {
         assertEquals(Optional.of("diamond_klíč"),
                 ChristmasChatGamesBridge.findUniqueKeyId(
                         Map.of("diamond_klíč", "<bold><blue>Diamond key"), "Diamond Key"));
     }
+    private static final class FakeChatGamesPlugin {
+        private final FakeCore core = new FakeCore();
+    }
+
+    private static final class FakeCore {
+        public FakeGameManager gameManager() {
+            return new FakeGameManager();
+        }
+    }
+
+    private static final class FakeGameManager {
+        public FakeActiveGame getActiveGame() {
+            return new FakeActiveGame();
+        }
+    }
+
+    private static final class FakeActiveGame {
+        public Optional<String> getCorrectAnswer() {
+            return Optional.of("Franusův kancionál");
+        }
+    }
 }
+
