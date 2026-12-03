@@ -38,6 +38,9 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class WorldGiftManager implements Listener {
+    private static final byte CHUNK_ROLL_RESOLVED = 1;
+    private static final byte CHUNK_ROLL_PENDING = 2;
+
     private static final Set<Material> UNSAFE = Set.of(
             Material.MAGMA_BLOCK, Material.CACTUS, Material.CAMPFIRE, Material.SOUL_CAMPFIRE,
             Material.FIRE, Material.SOUL_FIRE, Material.SWEET_BERRY_BUSH, Material.WITHER_ROSE,
@@ -50,6 +53,8 @@ public final class WorldGiftManager implements Listener {
     private final org.bukkit.NamespacedKey chunkRoll;
     private final Random random = new Random();
     private final Map<UUID, ItemDisplay> gifts = new HashMap<>();
+    private final Map<UUID, Long> fullInventoryNoticeAt = new HashMap<>();
+    private final Set<String> queuedChunks = new HashSet<>();
     private final Set<String> warned = new HashSet<>();
     private BukkitTask collectTask;
     private BukkitTask cleanupTask;
@@ -112,6 +117,8 @@ public final class WorldGiftManager implements Listener {
         if (collectTask != null) collectTask.cancel();
         if (cleanupTask != null) cleanupTask.cancel();
         gifts.clear();
+        fullInventoryNoticeAt.clear();
+        queuedChunks.clear();
     }
 
     @EventHandler
@@ -127,21 +134,51 @@ public final class WorldGiftManager implements Listener {
      */
     private void tryRollChunk(Chunk chunk) {
         if (!plugin.getConfig().getBoolean("gifts.enabled", true) || !isChristmasGiftAvailable()) return;
-        if (chunk.getPersistentDataContainer().has(chunkRoll, PersistentDataType.BYTE)) return;
 
-        chunk.getPersistentDataContainer().set(chunkRoll, PersistentDataType.BYTE, (byte) 1);
-        if (random.nextDouble() * 100.0 >= spawnChancePercent()) return;
+        byte state = chunk.getPersistentDataContainer()
+                .getOrDefault(chunkRoll, PersistentDataType.BYTE, (byte) 0);
+        if (state == CHUNK_ROLL_RESOLVED) return;
+
+        // A successful probability roll is stored separately. If no safe location
+        // or world capacity is available, the chunk can retry later without rerolling.
+        if (state != CHUNK_ROLL_PENDING) {
+            if (random.nextDouble() * 100.0 >= spawnChancePercent()) {
+                chunk.getPersistentDataContainer().set(chunkRoll, PersistentDataType.BYTE, CHUNK_ROLL_RESOLVED);
+                return;
+            }
+            chunk.getPersistentDataContainer().set(chunkRoll, PersistentDataType.BYTE, CHUNK_ROLL_PENDING);
+        }
+
+        queueQualifiedChunkSpawn(chunk);
+    }
+
+    private void queueQualifiedChunkSpawn(Chunk chunk) {
+        String key = chunk.getWorld().getUID() + ":" + chunk.getX() + ":" + chunk.getZ();
+        if (!queuedChunks.add(key)) return;
 
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!plugin.isEnabled() || !chunk.isLoaded()
-                    || !plugin.getConfig().getBoolean("gifts.enabled", true)
-                    || !isChristmasGiftAvailable()) return;
+            try {
+                if (!plugin.isEnabled() || !chunk.isLoaded()
+                        || !plugin.getConfig().getBoolean("gifts.enabled", true)
+                        || !isChristmasGiftAvailable()) return;
 
-            World world = chunk.getWorld();
-            if (countInWorld(world) >= maxActivePerWorld() || hasGiftInChunk(chunk)) return;
-            Location spot = randomLocation(chunk);
-            if (spot != null && !tooClose(spot)) spawnGift(spot);
+                if (hasGiftInChunk(chunk)) {
+                    resolveChunkRoll(chunk);
+                    return;
+                }
+                if (countInWorld(chunk.getWorld()) >= maxActivePerWorld()) return;
+
+                Location spot = randomLocation(chunk);
+                if (spot == null || tooClose(spot)) return;
+                if (spawnGift(spot)) resolveChunkRoll(chunk);
+            } finally {
+                queuedChunks.remove(key);
+            }
         });
+    }
+
+    private void resolveChunkRoll(Chunk chunk) {
+        chunk.getPersistentDataContainer().set(chunkRoll, PersistentDataType.BYTE, CHUNK_ROLL_RESOLVED);
     }
 
     private void scanChunk(Chunk chunk) {
@@ -177,7 +214,7 @@ public final class WorldGiftManager implements Listener {
         int spawned = 0;
         for (int i = 0; i < count && countInWorld(player.getWorld()) < maxActivePerWorld(); i++) {
             for (int attempt = 0; attempt < 64; attempt++) {
-                Location spot = randomLocation(player, true);
+                Location spot = randomLocation(player);
                 if (spot != null && !tooClose(spot) && spawnGift(spot)) {
                     spawned++;
                     break;
@@ -227,7 +264,7 @@ public final class WorldGiftManager implements Listener {
         return null;
     }
 
-    private Location randomLocation(Player anchor, boolean manual) {
+    private Location randomLocation(Player anchor) {
         int radius = Math.max(16, Math.min(512, plugin.getConfig().getInt(
                 "gifts.admin-spawn-radius", 40)));
         World world = anchor.getWorld();
@@ -357,9 +394,15 @@ public final class WorldGiftManager implements Listener {
                 if (player.getLocation().distanceSquared(location) > radius * radius) continue;
                 if (!canCollect(player, location)) continue;
                 if (!player.getInventory().addItem(christmasGiftItem()).isEmpty()) {
-                    player.sendActionBar(RewardCommands.component("§cMáš plný inventář. Uvolni si místo pro dárek."));
+                    long now = System.currentTimeMillis();
+                    long lastNotice = fullInventoryNoticeAt.getOrDefault(player.getUniqueId(), 0L);
+                    if (now - lastNotice >= 1800L) {
+                        player.sendActionBar(RewardCommands.component("§cMáš plný inventář. Uvolni si místo pro dárek."));
+                        fullInventoryNoticeAt.put(player.getUniqueId(), now);
+                    }
                     continue;
                 }
+                fullInventoryNoticeAt.remove(player.getUniqueId());
                 removeGift(display);
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.8f, 1.25f);
                 player.getWorld().spawnParticle(Particle.FIREWORK, location, 8, 0.18, 0.2, 0.18, 0.02);
@@ -371,6 +414,7 @@ public final class WorldGiftManager implements Listener {
     }
 
     private void cleanupExpired() {
+        fullInventoryNoticeAt.keySet().removeIf(uuid -> Bukkit.getPlayer(uuid) == null);
         for (ItemDisplay display : new ArrayList<>(gifts.values())) {
             if (display == null || !display.isValid()) {
                 if (display != null) gifts.remove(display.getUniqueId());
