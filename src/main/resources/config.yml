@@ -34,7 +34,7 @@ winter:
 snowfall:
   enabled: true
   interval-ticks: 4
-  particles-per-player: 9
+  particles-per-player: 16
   radius: 10
   height: 7
   # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
