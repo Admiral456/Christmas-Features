@@ -174,14 +174,13 @@ public final class CosmeticsManager implements Listener {
      * Higher intervals reduce particle work; lower intervals produce smoother animation.
      */
     public void refresh() {
+        // Trail rendering is now owned by TrailStudio's native Trails collection.
+        // Keep legacy selections on disk for a reversible migration, but do not
+        // run the retired custom particle renderer alongside TrailStudio.
         if (particleTask != null) {
             particleTask.cancel();
             particleTask = null;
         }
-        particleIntervalTicks = Math.max(2L, Math.min(10L,
-                plugin.getConfig().getLong("cosmetics.trails.interval-ticks", 4L)));
-        particleTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickTrails,
-                2L, particleIntervalTicks);
     }
 
     public void openMain(Player player) {
