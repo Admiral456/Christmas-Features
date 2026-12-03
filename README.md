@@ -1,4 +1,4 @@
-# Christmas Features 1.6.1 — Paper/Purpur 1.21.10
+# Christmas Features 1.6.2 — Paper/Purpur 1.21.10
 
 Vánoční atmosféra, náhodně rozmístěné dárky, české ChatGames otázky, kosmetické štítky a TrailStudio integrace pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
