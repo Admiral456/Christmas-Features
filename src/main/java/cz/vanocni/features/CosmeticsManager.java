@@ -53,7 +53,7 @@ public final class CosmeticsManager implements Listener {
     private static final List<Cosmetic> TAGS = List.of(
             new Cosmetic("santa_spirit", "&#C62828V&#E53935á&#EF6C00n&#D4AF37o&#F2E6C7c&#FFFFFFe", false, Material.RED_WOOL,
                     "Červená s teplým zlatým a bílým odleskem"),
-            new Cosmetic("elf_royalty", "&#064E3DS&#167D4Ce&#35A66Dm&#7BCB9Er&#B6E3C0a&#E8F7EAg&#35A66Dd", false, Material.GREEN_WOOL,
+            new Cosmetic("elf_royalty", "&#064E3DS&#167D4Cm&#35A66Da&#7BCB9Dr&#B6E3C0a&#E8F7EAg&#35A66Dd", false, Material.GREEN_WOOL,
                     "Smaragdově zelená s jemným červeným akcentem"),
             new Cosmetic("snowflake", "&#A5F3FCV&#D9F9FFl&#FFFFFFo&#CFFAFEč&#9BDCECa", false, Material.SNOWBALL,
                     "Ledově modrá přecházející do čistě bílé"),
