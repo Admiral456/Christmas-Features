@@ -57,6 +57,7 @@ def verify_contract(ornament_java: str, gifts_java: str, pack_root: Path) -> lis
 
     required_gift_contract = (
         'getPlugin("ChristmasGift")',
+        "supportsHiddenGiftTagVersion(giftVersion)",
         "findGiftGrantMethod(executor.getClass())",
         "giveMethod.invoke(executor, carrier, 1)",
         "createAuthenticChristmasGiftItem(location)",
