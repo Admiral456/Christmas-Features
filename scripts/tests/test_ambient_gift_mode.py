@@ -132,6 +132,9 @@ class AmbientGiftModeTests(unittest.TestCase):
         cosmetics = self.read("src/main/java/cz/vanocni/features/CosmeticsManager.java")
         self.assertIn('trailstudio.category.trail', bridge)
         self.assertIn('player.performCommand("trails")', cosmetics)
+        refresh = cosmetics.split("public void refresh()", 1)[1].split("public void openMain", 1)[0]
+        self.assertIn("TrailStudio", refresh)
+        self.assertNotIn("runTaskTimer", refresh)
 
     def test_seasonal_chat_tags_include_santa_red_and_elf_green(self):
         source = self.read("src/main/java/cz/vanocni/features/CosmeticsManager.java")
