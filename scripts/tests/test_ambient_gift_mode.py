@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -142,14 +143,29 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn("TrailStudio", refresh)
         self.assertNotIn("runTaskTimer", refresh)
 
-    def test_seasonal_chat_tags_include_santa_red_and_elf_green(self):
+    def test_seasonal_chat_tags_use_short_names_with_matching_color_gradients(self):
         source = self.read("src/main/java/cz/vanocni/features/CosmeticsManager.java")
+
+        def tag_label(tag_id):
+            match = re.search(
+                rf'new Cosmetic\("{re.escape(tag_id)}", "([^"]+)"',
+                source,
+            )
+            self.assertIsNotNone(match, f"Chybí vánoční tag {tag_id}")
+            return re.sub(r"&#[0-9A-Fa-f]{6}", "", match.group(1))
+
+        self.assertEqual("Vánoce", tag_label("santa_spirit"))
+        self.assertEqual("Smaragd", tag_label("elf_royalty"))
+        self.assertEqual("Vločka", tag_label("snowflake"))
+        self.assertEqual("Zlato", tag_label("gift_master"))
+        self.assertEqual("Rubín", tag_label("candy_cane"))
+        self.assertEqual("Jantar", tag_label("reindeer"))
+        self.assertEqual("Hvězda", tag_label("star_keeper"))
+        self.assertEqual("Polární záře", tag_label("aurora_crown_tag"))
+        self.assertEqual("Led", tag_label("winter_legend"))
+        self.assertEqual("Půlnoc", tag_label("royal_christmas"))
         self.assertIn('santa_spirit", "&#C62828V', source)
         self.assertIn('elf_royalty", "&#064E3DS', source)
-        self.assertIn('Vánoce', source)
-        self.assertIn('Smaragd', source)
-        self.assertIn('Polární záře', source)
-        self.assertIn('Půlnoc', source)
 
 
 if __name__ == "__main__":
