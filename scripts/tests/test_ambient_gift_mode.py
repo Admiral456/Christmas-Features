@@ -55,12 +55,18 @@ class AmbientGiftModeTests(unittest.TestCase):
 
     def test_world_gifts_use_christmasgift_item_contract(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
-        self.assertIn("Material.CHEST", source)
-        self.assertIn('"Christmas Gift"', source)
-        self.assertIn('isPluginEnabled("ChristmasGift")', source)
-        self.assertIn("Pravým tlačítkem otevřeš dárek.", source)
+        self.assertIn('getPlugin("ChristmasGift")', source)
+        self.assertIn("supportsHiddenGiftTagVersion(giftVersion)", source)
+        self.assertIn("findGiftGrantMethod(executor.getClass())", source)
+        self.assertIn("giveMethod.invoke(executor, carrier, 1)", source)
+        self.assertIn("authenticGift", source)
+        self.assertIn("display.getItemStack()", source)
+        self.assertNotIn("new ItemStack(Material.CHEST)", source)
         self.assertNotIn("Material.PAPER", source)
         self.assertNotIn("12022", source)
+        snippet = self.read("ChristmasGift-CZ-snippet.yml")
+        self.assertIn("Vánoční dárek", snippet)
+        self.assertIn("Pravým tlačítkem otevři dárek.", snippet)
 
     def test_gift_spawner_respects_claim_protection_plugins(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
@@ -112,8 +118,8 @@ class AmbientGiftModeTests(unittest.TestCase):
     def test_chatgames_uses_hard_czech_christmas_questions_and_existing_diamond_key(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasChatGamesBridge.java")
         self.assertIn('new File(gamesFolder, "trivia.yml")', source)
-        self.assertIn('trivia.yml.pre-christmasfeatures.bak', source)
-        self.assertIn('crate key give {player} ', source)
+        self.assertIn('trivia.yml.pre-christmasfeatures-', source)
+        self.assertIn('cratekey give {player} ', source)
         self.assertIn('resolveExistingKeyId(targetName, explicitId)', source)
         self.assertIn('game.set("questions", christmasQuestions())', source)
         self.assertIn('jakub jan ryba', source)
@@ -138,10 +144,12 @@ class AmbientGiftModeTests(unittest.TestCase):
 
     def test_seasonal_chat_tags_include_santa_red_and_elf_green(self):
         source = self.read("src/main/java/cz/vanocni/features/CosmeticsManager.java")
-        self.assertIn('Santův pomocník', source)
-        self.assertIn('Elfí šlechtic', source)
-        self.assertIn('Polární koruna', source)
-        self.assertIn('§x§B§9§2§3§2§D', source)
+        self.assertIn('santa_spirit", "&#C62828V', source)
+        self.assertIn('elf_royalty", "&#064E3DS', source)
+        self.assertIn('Vánoce', source)
+        self.assertIn('Smaragd', source)
+        self.assertIn('Polární záře', source)
+        self.assertIn('Půlnoc', source)
 
 
 if __name__ == "__main__":
