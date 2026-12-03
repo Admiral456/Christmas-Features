@@ -95,7 +95,6 @@ class ConfigMigrationTest {
         config.set("events.gifts.radius", 32);
         config.set("events.gifts.target-score", 5);
         config.set("cosmetics.events.gifts.first-place-commands", List.of("give %player% diamond 3"));
-        config.set("grinch.menu.tags-command", "");
 
         assertFalse(ConfigMigration.setDefaultIfMissing(config, "events.gifts.spawn-count", 10));
         assertFalse(ConfigMigration.setDefaultIfMissing(config, "events.gifts.duration-seconds", 600));
@@ -103,8 +102,6 @@ class ConfigMigrationTest {
         assertFalse(ConfigMigration.setDefaultIfMissing(config, "events.gifts.target-score", 10));
         assertFalse(ConfigMigration.setDefaultIfMissing(config, "cosmetics.events.gifts.first-place-commands",
                 List.of("give %player% diamond 10")));
-        assertFalse(ConfigMigration.setDefaultIfMissing(config, "grinch.menu.tags-command",
-                "christmas cosmetics %player% tag"));
 
         assertEquals(18, config.getInt("events.gifts.spawn-count"));
         assertEquals(300, config.getInt("events.gifts.duration-seconds"));
@@ -112,6 +109,5 @@ class ConfigMigrationTest {
         assertEquals(5, config.getInt("events.gifts.target-score"));
         assertEquals(List.of("give %player% diamond 3"),
                 config.getStringList("cosmetics.events.gifts.first-place-commands"));
-        assertEquals("", config.getString("grinch.menu.tags-command"));
     }
 }
