@@ -215,7 +215,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         );
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.enabled", true);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.interval-ticks", 4);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.particles-per-player", 9);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.particles-per-player", 16);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.radius", 10.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.height", 7.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.outdoor-only", true);
