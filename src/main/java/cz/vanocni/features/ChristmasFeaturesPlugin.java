@@ -28,7 +28,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private NamespacedKey eventItemUniqueToken;
     private NamespacedKey eventItemTypeToken;
     private NamespacedKey winterAppliedToken;
-    private NamespacedKey grinchNpcToken;
 
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
@@ -37,8 +36,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
-    private GrinchMenuManager grinchMenuManager;
-    private GrinchNpcManager grinchNpcManager;
+    private LegacyGrinchCleanup legacyGrinchCleanup;
+    private ChristmasChatGamesBridge chatGamesBridge;
     private CosmeticsManager cosmeticsManager;
     private ChristmasPlaceholderExpansion placeholderExpansion;
 
@@ -59,23 +58,23 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         eventItemUniqueToken = new NamespacedKey(this, "christmas_event_item_id");
         eventItemTypeToken = new NamespacedKey(this, "christmas_event_item_type");
         winterAppliedToken = new NamespacedKey(this, "winter_biome_applied");
-        grinchNpcToken = new NamespacedKey(this, "grinch_npc");
 
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
         giftManager = new WorldGiftManager(this);
         trailStudioBridge = new TrailStudioBridge(this);
-        grinchMenuManager = new GrinchMenuManager(this);
-        grinchNpcManager = new GrinchNpcManager(this);
+        legacyGrinchCleanup = new LegacyGrinchCleanup(this);
+        chatGamesBridge = new ChristmasChatGamesBridge(this);
         cosmeticsManager = new CosmeticsManager(this);
 
         getServer().getPluginManager().registerEvents(winterManager, this);
         getServer().getPluginManager().registerEvents(giftManager, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
-        getServer().getPluginManager().registerEvents(grinchMenuManager, this);
-        getServer().getPluginManager().registerEvents(grinchNpcManager, this);
+        getServer().getPluginManager().registerEvents(legacyGrinchCleanup, this);
+        getServer().getPluginManager().registerEvents(chatGamesBridge, this);
         getServer().getPluginManager().registerEvents(cosmeticsManager, this);
-        grinchNpcManager.start();
+        legacyGrinchCleanup.start();
+        chatGamesBridge.start();
 
         ChristmasCommand command = new ChristmasCommand(this);
         if (getCommand("christmas") != null) {
@@ -226,6 +225,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.removeIfPresent(getConfig(), "hud");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.events");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch.menu.gift-start-cooldown-seconds");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch");
 
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.enabled", true);
         changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts.spawn-interval-minutes");
@@ -240,12 +240,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-max-depth", 48);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.pickup-radius", 2.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-age-hours", 48);
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.trails-command", "dm open christmas_trails %player%"
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.tags-command", "christmas cosmetics %player% tag"
-        );
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-name", "Diamond Key");
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-id", "");
 
         List<String> retainedLegacyPaths = List.of(
                 "bosses.frost_emperor",
@@ -282,6 +278,9 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         });
         shutdownSafely("trvalé sněžení", () -> {
             if (snowfallManager != null) snowfallManager.shutdown();
+        });
+        shutdownSafely("ChatGames integrace", () -> {
+            if (chatGamesBridge != null) chatGamesBridge.shutdown();
         });
         shutdownSafely("TrailStudio integrace", () -> {
             if (trailStudioBridge != null) trailStudioBridge.shutdown();
@@ -324,10 +323,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         return winterAppliedToken;
     }
 
-    public NamespacedKey grinchNpcToken() {
-        return grinchNpcToken;
-    }
-
     public WorldGiftManager gifts() {
         return giftManager;
     }
@@ -354,14 +349,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public BetterHudBridge betterHud() {
         return betterHudBridge;
-    }
-
-    public GrinchMenuManager grinchMenu() {
-        return grinchMenuManager;
-    }
-
-    public GrinchNpcManager grinchNpc() {
-        return grinchNpcManager;
     }
 
     public CosmeticsManager cosmetics() {
