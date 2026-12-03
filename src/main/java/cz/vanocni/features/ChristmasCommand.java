@@ -217,8 +217,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/vanoce stav &7— zobrazí stav vánočních funkcí");
         RewardCommands.send(plugin, sender, "&f/vanoce dárky spawn [počet] &7— rozmístí dárky na bezpečná místa v okolí");
         RewardCommands.send(plugin, sender, "&f/vanoce dárky schovat &7— odstraní dárky z načtených chunků");
-        RewardCommands.send(plugin, sender, "&f/traily &7— otevře nabídku vánočních trailů");
-        RewardCommands.send(plugin, sender, "&f/vanoce traily &7— otevře stejnou nabídku");
+        RewardCommands.send(plugin, sender, "&f/traily &7— otevře nativní nabídku TrailStudio");
+        RewardCommands.send(plugin, sender, "&f/vanoce traily &7— otevře kolekci Trails v TrailStudio");
         RewardCommands.send(plugin, sender, "&7Balíčky se náhodně objevují na povrchu i v jeskyních.");
         RewardCommands.send(plugin, sender, "&f/vanoce kosmetika &7— otevře nabídku kosmetiky");
         RewardCommands.send(plugin, sender, "&f/vanoce zima aplikovat &7— znovu zpracuje načtené části světa");
