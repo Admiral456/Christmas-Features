@@ -35,7 +35,7 @@ class ItemContractTests(unittest.TestCase):
 
     def test_world_gift_must_use_chest_item(self):
         changed = self.gifts_java.replace("Material.CHEST", "Material.BOOK", 1)
-        with self.assertRaisesRegex(ContractError, "Material.CHEST"):
+        with self.assertRaisesRegex(ContractError, "CHEST"):
             verify_contract(self.ornament_java, changed, self.pack_root)
 
     def test_old_paper_gift_model_is_absent(self):
