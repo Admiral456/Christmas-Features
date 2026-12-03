@@ -57,9 +57,8 @@ gifts:
 integrations:
   chatgames:
     diamond-key-name: "Diamond Key"
-    # Nech prázdné pro jednoznačné dohledání podle názvu v ExcellentCrates/keys.
-    # Pokud má server více klíčů se stejným názvem, vyplň přesné ID existujícího klíče.
-    diamond-key-id: ""
+    # Přesné ID existujícího klíče podle souboru plugins/ExcellentCrates/keys/diamond_klíč.yml.
+    diamond-key-id: "diamond_klíč"
 
 cosmetics:
   trails:
