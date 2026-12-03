@@ -70,7 +70,7 @@ V souboru plugins/ChristmasFeatures/config.yml:
 - gifts.pickup-radius: vzdálenost automatického sběru.
 - gifts.max-age-hours: životnost nevyzvednutého dárku.
 
-Každý chunk se vyhodnotí pouze jednou. Výsledek se uloží do dat chunku, takže při dalším načtení ani po restartu nevznikne další hod. Platí to i pro již existující chunky, které plugin poprvé uvidí po zapnutí. Plugin nevynucuje načítání ani generování vzdálených chunků.
+Každý chunk dostane pouze jeden pravděpodobnostní hod. Neúspěšný hod se uzavře; při úspěšném hodu se uloží čekající stav a systém může při dalším načtení chunku znovu hledat bezpečné místo, aniž by znovu házel pravděpodobnost. Výsledek je uložen v datech chunku a přežije restart. Platí to i pro již existující chunky, které plugin poprvé uvidí po zapnutí. Plugin nevynucuje načítání ani generování vzdálených chunků.
 
 ## Resource pack
 
@@ -80,9 +80,9 @@ Originální dárek ChristmasGift je předmět CHEST a používá jeho vlastní 
 
 Výchozí prefix zpráv:
 
-    <#F2142B>Vánoce &8•
+    <#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•
 
-Vánoční paleta používá červenou, zelenou, zlatou a sněhově bílou. Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
+Prefix používá bílou s jemnými ledově stříbrnými odlesky. Samostatná vánoční paleta pro další prvky značky zůstává červená, zelená, zlatá a sněhově bílá. Plugin podporuje hex zápis MiniMessage i Birdflop/RGBirdflop.
 
 ## Oprávnění
 
