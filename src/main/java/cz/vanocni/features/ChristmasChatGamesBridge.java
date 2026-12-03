@@ -333,7 +333,7 @@ public final class ChristmasChatGamesBridge implements Listener {
             }
             plugin.getLogger().info("ChatGames: hra České Vánoce byla nastavena s existujícím Diamond Key (ID: " + keyId.get() + ").");
         } catch (IOException exception) {
-            plugin.getLogger().log(Level.SEVERE, "Nelze uložit ChatGames/games/vanoce.yml.", exception);
+            plugin.getLogger().log(Level.SEVERE, "Nelze uložit ChatGames/games/trivia.yml.", exception);
         }
     }
 
