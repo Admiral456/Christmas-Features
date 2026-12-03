@@ -1,6 +1,6 @@
 # Náhodné vánoční dárky
 
-Christmas Features 1.6.1 používá původní dárky z pluginu ChristmasGift. Nevytváří vlastní loot, druhou ruletu ani samostatný systém truhel.
+Christmas Features 1.6.2 používá původní dárky z pluginu ChristmasGift. Nevytváří vlastní loot, druhou ruletu ani samostatný systém truhel.
 
 ## Pravděpodobnost a vznik
 
