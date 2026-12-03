@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the active ChristmasGift integration and the remaining ornament model."""
+"""Verify the ItemsAdder ornament model and genuine ChristmasGift item flow."""
 from __future__ import annotations
 
 import json
@@ -55,20 +55,27 @@ def verify_contract(ornament_java: str, gifts_java: str, pack_root: Path) -> lis
     if not model_file.is_file():
         raise ContractError("Chybí model vánoční ozdoby.")
 
-    if "Material.CHEST" not in gifts_java:
-        raise ContractError("WorldGiftManager musí předávat skutečný ChristmasGift předmět typu CHEST.")
-    if ('"Christmas Gift"' not in gifts_java
-            or "isChristmasGiftAvailable()" not in gifts_java
-            or "isPluginEnabled(" not in gifts_java
-            or "ChristmasGift" not in gifts_java):
-        raise ContractError("Chybí rozpoznávací název nebo kontrola pluginu ChristmasGift.")
-    if "Material.PAPER" in gifts_java or "12022" in gifts_java:
-        raise ContractError("WorldGiftManager nesmí vytvářet vlastní papírové dárky.")
+    required_gift_contract = (
+        'getPlugin("ChristmasGift")',
+        "findGiftGrantMethod(executor.getClass())",
+        "giveMethod.invoke(executor, carrier, 1)",
+        "createAuthenticChristmasGiftItem(location)",
+        "display.getItemStack()",
+        "authenticGift",
+    )
+    missing = [contract for contract in required_gift_contract if contract not in gifts_java]
+    if missing:
+        raise ContractError(
+            "WorldGiftManager nepoužívá úplný tok skutečného předmětu ChristmasGift: "
+            + ", ".join(missing)
+        )
+    if "new ItemStack(Material.CHEST)" in gifts_java or "Material.PAPER" in gifts_java or "12022" in gifts_java:
+        raise ContractError("WorldGiftManager nesmí vyrábět vlastní falešné dárky ani papírové náhrady.")
     if (pack_root / "assets/minecraft/items/paper.json").exists():
-        raise ContractError("Resource pack už nemá přepisovat vanilla papír pro starý dárek.")
+        raise ContractError("Resource pack nesmí přepisovat vanilla papír pro historický falešný dárek.")
 
     return [
-        "dárky: Material.CHEST -> ChristmasGift listener, původní loot a otevírání",
+        "dárky: ItemStack vytvořený továrnou ChristmasGift; jeho originální PDC značka se zachová",
         f"ozdoby: AMETHYST_SHARD, CustomModelData {EXPECTED_CUSTOM_MODEL_DATA} -> {EXPECTED_MODEL}",
     ]
 
@@ -77,12 +84,12 @@ def main() -> int:
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Verify ChristmasGift integration and the remaining ornament model."
+        description="Verify ChristmasGift item flow and the remaining ornament model."
     )
     parser.add_argument(
         "--java",
         default="src/main/java/cz/vanocni/features/HolidayEventManager.java",
-        help="Path to the legacy class that still contains the ornament model.",
+        help="Path to the class that creates the ornament item.",
     )
     parser.add_argument(
         "--gifts-java",
