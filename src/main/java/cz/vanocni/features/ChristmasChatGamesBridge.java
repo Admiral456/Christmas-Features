@@ -210,7 +210,8 @@ public final class ChristmasChatGamesBridge implements Listener {
         aliases.put(normalizeAnswer("česká mše vánoční"), Set.of(
                 normalizeAnswer("missa pastoralis bohemica"), normalizeAnswer("hej mistře")));
         aliases.put(normalizeAnswer("jakub jan ryba"), Set.of(
-                normalizeAnswer("jakub ryba"), normalizeAnswer("ryba")));
+                normalizeAnswer("jakub ryba"), normalizeAnswer("jan jakub ryba"),
+                normalizeAnswer("ryba")));
         aliases.put(normalizeAnswer("starý rožmitál"), Set.of(
                 normalizeAnswer("rozmital"), normalizeAnswer("starý rozmital")));
         aliases.put(normalizeAnswer("kostel povýšení svatého kříže"), Set.of(
@@ -240,11 +241,12 @@ public final class ChristmasChatGamesBridge implements Listener {
         aliases.put(normalizeAnswer("1796"), Set.of(
                 normalizeAnswer("rok 1796")));
         aliases.put(normalizeAnswer("čtyři"), Set.of(
-                normalizeAnswer("4"), normalizeAnswer("čtyři svíčky")));
-        aliases.put(normalizeAnswer("čtyři"), Set.of(
-                normalizeAnswer("4"), normalizeAnswer("čtyři adventní neděle")));
+                normalizeAnswer("4"), normalizeAnswer("čtyři svíčky"),
+                normalizeAnswer("čtyři adventní neděle")));
         aliases.put(normalizeAnswer("advent"), Set.of(
                 normalizeAnswer("adventní období")));
+        aliases.put(normalizeAnswer("svatá lucie"), Set.of(
+                normalizeAnswer("lucie")));
         return Map.copyOf(aliases);
     }
 
@@ -270,7 +272,14 @@ public final class ChristmasChatGamesBridge implements Listener {
                 continue;
             }
 
-            if (Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint)) {
+            boolean punctuation = type == Character.CONNECTOR_PUNCTUATION
+                    || type == Character.DASH_PUNCTUATION
+                    || type == Character.START_PUNCTUATION
+                    || type == Character.END_PUNCTUATION
+                    || type == Character.INITIAL_QUOTE_PUNCTUATION
+                    || type == Character.FINAL_QUOTE_PUNCTUATION
+                    || type == Character.OTHER_PUNCTUATION;
+            if (Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint) || punctuation) {
                 if (!previousWhitespace) normalized.append(' ');
                 previousWhitespace = true;
             } else {
@@ -279,9 +288,7 @@ public final class ChristmasChatGamesBridge implements Listener {
             }
         }
 
-        return normalized.toString().strip()
-                .replaceAll("^[\\p{Punct}]+|[\\p{Punct}]+$", "")
-                .strip();
+        return normalized.toString().strip();
     }
 
     /**
