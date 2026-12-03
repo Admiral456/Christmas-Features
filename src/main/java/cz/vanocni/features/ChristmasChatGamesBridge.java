@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
@@ -43,6 +44,7 @@ public final class ChristmasChatGamesBridge implements Listener {
     private static final Pattern LEGACY_COLOR = Pattern.compile("(?i)[&§][0-9A-FK-ORX]");
     private static final Pattern MINI_MESSAGE_TAG = Pattern.compile("<[^>]*>");
     private static final Pattern SAFE_KEY_ID = Pattern.compile("[\\p{L}0-9][\\p{L}0-9_-]{0,63}");
+    private static final Map<String, Set<String>> ANSWER_ALIASES = createAnswerAliases();
 
     private final ChristmasFeaturesPlugin plugin;
     private volatile Plugin cachedChatGamesPlugin;
@@ -99,7 +101,7 @@ public final class ChristmasChatGamesBridge implements Listener {
     private String matchingCanonicalAnswer(String message) {
         String expected = cachedCorrectAnswer;
         if (expected == null || expected.isBlank()) return null;
-        return normalizeAnswer(message).equals(normalizeAnswer(expected)) ? expected : null;
+        return isAcceptedAnswer(message, expected) ? expected : null;
     }
 
     private String activeCorrectAnswer() {
@@ -163,6 +165,87 @@ public final class ChristmasChatGamesBridge implements Listener {
             }
         }
         throw new NoSuchFieldException(type.getName() + "." + name);
+    }
+
+    static boolean isAcceptedAnswer(String raw, String expected) {
+        String normalized = normalizeAnswer(raw);
+        String canonical = normalizeAnswer(expected);
+        if (canonical.isEmpty()) return false;
+        return normalized.equals(canonical)
+                || ANSWER_ALIASES.getOrDefault(canonical, Set.of()).contains(normalized);
+    }
+
+    private static Map<String, Set<String>> createAnswerAliases() {
+        Map<String, Set<String>> aliases = new LinkedHashMap<>();
+        aliases.put(normalizeAnswer("svatá barbora"), Set.of(normalizeAnswer("barbora")));
+        aliases.put(normalizeAnswer("26. prosince"), Set.of(
+                normalizeAnswer("26 prosince"), normalizeAnswer("dvacátého šestého prosince")));
+        aliases.put(normalizeAnswer("cesta do světa"), Set.of(
+                normalizeAnswer("do světa"), normalizeAnswer("cestování")));
+        aliases.put(normalizeAnswer("zůstane doma"), Set.of(
+                normalizeAnswer("zůstává doma"), normalizeAnswer("zůstat doma")));
+        aliases.put(normalizeAnswer("zdraví a štěstí"), Set.of(
+                normalizeAnswer("zdraví"), normalizeAnswer("šťastný rok")));
+        aliases.put(normalizeAnswer("rybí šupina"), Set.of(
+                normalizeAnswer("šupina"), normalizeAnswer("kapří šupina")));
+        aliases.put(normalizeAnswer("sudý počet"), Set.of(
+                normalizeAnswer("sudý"), normalizeAnswer("sudý počet lidí")));
+        aliases.put(normalizeAnswer("pro nečekaného hosta"), Set.of(
+                normalizeAnswer("pro hosta"), normalizeAnswer("pro pocestného")));
+        aliases.put(normalizeAnswer("vstávat od stolu"), Set.of(
+                normalizeAnswer("vstát od stolu"), normalizeAnswer("odcházet od stolu"),
+                normalizeAnswer("odejít od stolu")));
+        aliases.put(normalizeAnswer("zlaté prasátko"), Set.of(
+                normalizeAnswer("zlaté prase")));
+        aliases.put(normalizeAnswer("házení střevícem"), Set.of(
+                normalizeAnswer("házení botou"), normalizeAnswer("hod střevícem")));
+        aliases.put(normalizeAnswer("ke dveřím"), Set.of(
+                normalizeAnswer("špičkou ke dveřím"), normalizeAnswer("špička ke dveřím")));
+        aliases.put(normalizeAnswer("vánoční kuba"), Set.of(
+                normalizeAnswer("kuba"), normalizeAnswer("černý kuba")));
+        aliases.put(normalizeAnswer("sušené houby"), Set.of(
+                normalizeAnswer("houby"), normalizeAnswer("sušené hřiby")));
+        aliases.put(normalizeAnswer("štědrovečerní půst"), Set.of(
+                normalizeAnswer("půst"), normalizeAnswer("vánoční půst")));
+        aliases.put(normalizeAnswer("česká mše vánoční"), Set.of(
+                normalizeAnswer("missa pastoralis bohemica"), normalizeAnswer("hej mistře")));
+        aliases.put(normalizeAnswer("jakub jan ryba"), Set.of(
+                normalizeAnswer("jakub ryba"), normalizeAnswer("ryba")));
+        aliases.put(normalizeAnswer("starý rožmitál"), Set.of(
+                normalizeAnswer("rozmital"), normalizeAnswer("starý rozmital")));
+        aliases.put(normalizeAnswer("kostel povýšení svatého kříže"), Set.of(
+                normalizeAnswer("povýšení svatého kříže"), normalizeAnswer("kostel ve starém rožmitále")));
+        aliases.put(normalizeAnswer("varhany"), Set.of(
+                normalizeAnswer("varhany v kostele")));
+        aliases.put(normalizeAnswer("narodil se kristus pán"), Set.of(
+                normalizeAnswer("narodil se kristus pan")));
+        aliases.put(normalizeAnswer("kašpar melichar baltazar"), Set.of(
+                normalizeAnswer("kašpar melichar a baltazar"),
+                normalizeAnswer("kašpar, melichar, baltazar")));
+        aliases.put(normalizeAnswer("více než dva tisíce"), Set.of(
+                normalizeAnswer("více než 2000"), normalizeAnswer("přes 2000"),
+                normalizeAnswer("více jak dva tisíce")));
+        aliases.put(normalizeAnswer("třebechovice pod orebem"), Set.of(
+                normalizeAnswer("trebechovice pod orebem"), normalizeAnswer("třebechovice")));
+        aliases.put(normalizeAnswer("třebechovické muzeum betlémů"), Set.of(
+                normalizeAnswer("muzeum betlémů"), normalizeAnswer("muzeum v třebechovicích")));
+        aliases.put(normalizeAnswer("expo 67"), Set.of(
+                normalizeAnswer("expo"), normalizeAnswer("světová výstava expo 67")));
+        aliases.put(normalizeAnswer("1999"), Set.of(
+                normalizeAnswer("rok 1999")));
+        aliases.put(normalizeAnswer("1906"), Set.of(
+                normalizeAnswer("rok 1906")));
+        aliases.put(normalizeAnswer("1505"), Set.of(
+                normalizeAnswer("rok 1505")));
+        aliases.put(normalizeAnswer("1796"), Set.of(
+                normalizeAnswer("rok 1796")));
+        aliases.put(normalizeAnswer("čtyři"), Set.of(
+                normalizeAnswer("4"), normalizeAnswer("čtyři svíčky")));
+        aliases.put(normalizeAnswer("čtyři"), Set.of(
+                normalizeAnswer("4"), normalizeAnswer("čtyři adventní neděle")));
+        aliases.put(normalizeAnswer("advent"), Set.of(
+                normalizeAnswer("adventní období")));
+        return Map.copyOf(aliases);
     }
 
     /**
