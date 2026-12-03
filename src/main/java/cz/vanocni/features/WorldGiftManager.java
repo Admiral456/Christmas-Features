@@ -329,7 +329,7 @@ public final class WorldGiftManager implements Listener {
         ItemStack stack = new ItemStack(Material.CHEST);
         ItemMeta meta = stack.getItemMeta();
         if (meta == null) return null;
-        meta.displayName(RewardCommands.component("§c§lChristmas Gift"));
+        meta.displayName(RewardCommands.component("§c§lVánoční dárek §8(Christmas Gift)"));
         meta.lore(List.of(
                 RewardCommands.component("§7Pravým tlačítkem otevřeš dárek."),
                 RewardCommands.component("§7✦ Obsahuje speciální odměny."),
