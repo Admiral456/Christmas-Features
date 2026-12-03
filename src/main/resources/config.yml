@@ -56,7 +56,7 @@ gifts:
 
 integrations:
   chatgames:
-    diamond-key-name: "Diamond Key"
+    diamond-key-name: "Diamond key"
     # Přesné ID existujícího klíče podle souboru plugins/ExcellentCrates/keys/diamond_klíč.yml.
     diamond-key-id: "diamond_klíč"
 
