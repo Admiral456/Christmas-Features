@@ -8,7 +8,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConfigMigrationTest {
-    private static final String PREFIX = "<#F2142B>Vánoce &8•";
+    private static final String PREFIX = "<#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•";
     private static final String GRADIENT = "&#F2142BV&#D7263Dá&#D4AF37n&#0F7B3Ao&#2E8B57c&#F2142Be";
 
     @Test
