@@ -43,6 +43,7 @@ class ChristmasChatGamesBridgeTest {
     void loadsACompleteCzechChristmasQuestionSetWithAnswers() {
         var questions = ChristmasChatGamesBridge.christmasQuestions();
         assertEquals(50, questions.size());
+        assertTrue(questions.stream().noneMatch(pair -> pair.get(1).contains(",")));
         for (var pair : questions) {
             assertEquals(2, pair.size());
             assertFalse(ChristmasChatGamesBridge.normalizeAnswer(pair.get(0)).isBlank());
