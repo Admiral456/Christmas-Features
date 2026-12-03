@@ -271,7 +271,6 @@ def validate_pack(
 
     if strict_layout:
         expected = {
-            "assets/minecraft/items/paper.json",
             "assets/minecraft/items/amethyst_shard.json",
         }
         missing = expected.difference(vanilla_overrides)
@@ -300,7 +299,6 @@ def validate_pack(
                 )
 
     if strict_layout:
-        _extract_dispatch(files, "assets/minecraft/items/paper.json", 12022)
         _extract_dispatch(files, "assets/minecraft/items/amethyst_shard.json", 12023)
 
     return {
