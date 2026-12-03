@@ -111,22 +111,7 @@ public final class ChristmasChatGamesBridge implements Listener {
         }
 
         try {
-            Field coreField = findField(chatGames.getClass(), "core");
-            coreField.setAccessible(true);
-            Object core = coreField.get(chatGames);
-            if (core == null) return null;
-
-            Object gameManager = core.getClass().getMethod("gameManager").invoke(core);
-            if (gameManager == null) return null;
-            Object activeGame = gameManager.getClass().getMethod("getActiveGame").invoke(gameManager);
-            if (activeGame == null) return null;
-
-            Object result = activeGame.getClass().getMethod("getCorrectAnswer").invoke(activeGame);
-            if (result instanceof Optional<?> optional && optional.isPresent()) {
-                Object answer = optional.get();
-                return answer instanceof String value ? value : null;
-            }
-            return result instanceof String value ? value : null;
+            return readActiveCorrectAnswer(chatGames);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
             if (!chatGamesWarningLogged) {
                 plugin.getLogger().log(Level.WARNING,
@@ -136,6 +121,36 @@ public final class ChristmasChatGamesBridge implements Listener {
             }
             return null;
         }
+    }
+
+    static String diamondKeyGiveCommand(String playerName, String keyId, int amount) {
+        if (playerName == null || !playerName.matches("[A-Za-z0-9_]{1,16}")) {
+            throw new IllegalArgumentException("Neplatné jméno hráče pro příkaz ExcellentCrates.");
+        }
+        if (keyId == null || !SAFE_KEY_ID.matcher(keyId.toLowerCase(Locale.ROOT)).matches()) {
+            throw new IllegalArgumentException("Neplatné ID klíče ExcellentCrates.");
+        }
+        int safeAmount = Math.max(1, Math.min(5, amount));
+        return "cratekey give " + playerName + " " + keyId + " " + safeAmount;
+    }
+
+    static String readActiveCorrectAnswer(Object chatGamesPlugin) throws ReflectiveOperationException {
+        Field coreField = findField(chatGamesPlugin.getClass(), "core");
+        coreField.setAccessible(true);
+        Object core = coreField.get(chatGamesPlugin);
+        if (core == null) return null;
+
+        Object gameManager = core.getClass().getMethod("gameManager").invoke(core);
+        if (gameManager == null) return null;
+        Object activeGame = gameManager.getClass().getMethod("getActiveGame").invoke(gameManager);
+        if (activeGame == null) return null;
+
+        Object result = activeGame.getClass().getMethod("getCorrectAnswer").invoke(activeGame);
+        if (result instanceof Optional<?> optional && optional.isPresent()) {
+            Object answer = optional.get();
+            return answer instanceof String value ? value : null;
+        }
+        return result instanceof String value ? value : null;
     }
 
     private static Field findField(Class<?> type, String name) throws NoSuchFieldException {
@@ -233,7 +248,7 @@ public final class ChristmasChatGamesBridge implements Listener {
 
         int amount = Math.max(1, Math.min(5,
                 plugin.getConfig().getInt("integrations.chatgames.diamond-key-amount", 1)));
-        String command = "crate key give " + player.getName() + " " + keyId.get() + " " + amount;
+        String command = diamondKeyGiveCommand(player.getName(), keyId.get(), amount);
         boolean dispatched = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
         if (!dispatched) {
             plugin.getLogger().warning("ExcellentCrates nepřijal příkaz pro existující Diamond Key: " + command);
@@ -320,7 +335,7 @@ public final class ChristmasChatGamesBridge implements Listener {
         game.set("name", "trivia");
         game.set("display-name", "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>");
         game.set("timeout", 60);
-        game.set("reward-commands", List.of("crate key give {player} " + keyId.get() + " 1"));
+        game.set("reward-commands", List.of("cratekey give {player} " + keyId.get() + " 1"));
         game.set("messages.start", "\n<gradient:#F2142B:#D4AF37:#0F7B3A><bold>VÁNOČNÍ ZNALOSTNÍ VÝZVA</bold></gradient>\n<gray>Jen opravdový znalec českých Vánoc zná odpověď.</gray>\n\n{question}");
         game.set("messages.win", "\n<green><bold>✦ Správně!</bold></green> <white>{player}</white> zvládl/a vánoční otázku.\n<gold>Odměna: 1× Diamond Key</gold>");
         game.set("messages.timeout", "\n<red>Čas vypršel.</red> <gray>Správná odpověď: <white>{answer}</white></gray>");
@@ -337,44 +352,58 @@ public final class ChristmasChatGamesBridge implements Listener {
         }
     }
 
-    private List<List<String>> christmasQuestions() {
+    static List<List<String>> christmasQuestions() {
         return List.of(
-                List.of("<yellow>Který světec má svátek 4. prosince a podle tradice se toho dne řežou větvičky třešně?</yellow>", "svatá barbora"),
-                List.of("<yellow>Jak se nazývá obchůzka dívek s ozdobenými větvičkami, která se v některých regionech konala na svatou Barboru?</yellow>", "barborky"),
+                List.of("<yellow>Která světice má svátek 4. prosince a podle tradice se v tento den řežou třešňové větvičky?</yellow>", "svatá barbora"),
+                List.of("<yellow>Jak se nazývají třešňové větvičky řezané na svatou Barboru?</yellow>", "barborky"),
+                List.of("<yellow>Co podle pověry znamená, když barborka vykvete do Štědrého dne?</yellow>", "svatba v příštím roce"),
                 List.of("<yellow>Na který den připadá svátek svatého Štěpána?</yellow>", "26. prosince"),
-                List.of("<yellow>Jak se nazývá tradiční česká vánoční věštba, při níž se pouštějí skořápky se svíčkami po vodě?</yellow>", "pouštění lodiček"),
-                List.of("<yellow>Co podle lidové tradice předpovídá rozkrojené jablko s hvězdičkou z jadřince?</yellow>", "zdraví"),
-                List.of("<yellow>Co se podle české štědrovečerní tradice vkládá pod talíř jako symbol hojnosti?</yellow>", "rybí šupina"),
-                List.of("<yellow>Jak se jmenuje postava, která v české tradici obdarovává děti na Mikuláše spolu s čertem?</yellow>", "anděl"),
-                List.of("<yellow>Který český světec je spojován s tradicí mikulášské nadílky 5. prosince?</yellow>", "svatý mikuláš"),
+                List.of("<yellow>Jak se nazývá vánoční věštba s polovinami skořápek vlašských ořechů a malými svíčkami?</yellow>", "pouštění lodiček"),
+                List.of("<yellow>Co podle tradice znamená, když ořechová lodička dopluje do středu nádoby?</yellow>", "cesta do světa"),
+                List.of("<yellow>Co podle jedné z výkladových tradic znamená lodička, která zůstane u kraje nádoby?</yellow>", "zůstane doma"),
+                List.of("<yellow>Co podle lidové tradice předpovídá hvězdička z jadřince po rozkrojení jablka napříč?</yellow>", "zdraví a štěstí"),
+                List.of("<yellow>Co se podle české štědrovečerní tradice vkládá pod talíř pro přivolání peněz?</yellow>", "rybí šupina"),
+                List.of("<yellow>Jaký počet osob měl podle jedné štědrovečerní pověry sedět u stolu?</yellow>", "sudý počet"),
+                List.of("<yellow>Pro koho se podle tradice prostírá u štědrovečerního stolu talíř navíc?</yellow>", "pro nečekaného hosta"),
+                List.of("<yellow>Co podle pověry hrozilo tomu, kdo během štědrovečerní večeře vstal od stolu?</yellow>", "nemoc nebo smrt"),
+                List.of("<yellow>Jaké zvíře měl podle známé české vánoční pověry spatřit ten, kdo vydržel celý Štědrý den půst?</yellow>", "zlaté prasátko"),
+                List.of("<yellow>Jak se nazývá věštění budoucnosti z roztaveného kovu nalitého do vody?</yellow>", "lití olova"),
                 List.of("<yellow>Jak se nazývá zvyk, při němž svobodná dívka na Štědrý den hází střevícem přes hlavu?</yellow>", "házení střevícem"),
-                List.of("<yellow>Kam má podle tradice ukazovat špička hozeného střevíce, aby se dívka v příštím roce vdala?</yellow>", "ke dveřím"),
-                List.of("<yellow>Jak se nazývá tradiční pečivo ve tvaru spleteného copu, které se peče na Vánoce?</yellow>", "vánočka"),
-                List.of("<yellow>Kolik pramenů má klasická vánočka v nejčastěji uváděném tradičním pletení?</yellow>", "devět"),
-                List.of("<yellow>Jak se jmenuje staročeský vánoční pokrm z krup, hub a česneku?</yellow>", "kuba"),
-                List.of("<yellow>Jaká houba se tradičně používá do vánočního kuby?</yellow>", "sušené houby"),
-                List.of("<yellow>Jak se nazývá půst, který se podle tradice drží do štědrovečerní večeře?</yellow>", "štědrovečerní půst"),
-                List.of("<yellow>Jaké zvíře má podle známé české vánoční pověry spatřit ten, kdo vydrží celý Štědrý den půst?</yellow>", "zlaté prasátko"),
-                List.of("<yellow>Jak se jmenuje česká mše, jejíž původní název je Missa pastoralis bohemica?</yellow>", "česká mše vánoční"),
-                List.of("<yellow>Kdo je autorem České mše vánoční známé jako Hej mistře?</yellow>", "jakub jan ryba"),
+                List.of("<yellow>Kam má podle tradice ukazovat špička hozeného střevíce, aby se dívka do roka vdala?</yellow>", "ke dveřím"),
+                List.of("<yellow>Jak se nazývá tradiční české vánoční pečivo z kynutého těsta pletené do copů?</yellow>", "vánočka"),
+                List.of("<yellow>Jak se jmenuje staročeský vánoční pokrm připravovaný z krup, hub a česneku?</yellow>", "vánoční kuba"),
+                List.of("<yellow>Jaký druh hub se obvykle používá do tradičního vánočního kuby?</yellow>", "sušené houby"),
+                List.of("<yellow>Jak se nazývá půst dodržovaný podle tradice až do štědrovečerní večeře?</yellow>", "štědrovečerní půst"),
+                List.of("<yellow>Jaký druh ryby se stal nejběžnější součástí české štědrovečerní večeře?</yellow>", "kapr"),
+                List.of("<yellow>Jak se jmenuje česká mše Jakuba Jana Ryby známá pod zvoláním Hej, mistře?</yellow>", "česká mše vánoční"),
+                List.of("<yellow>Kdo složil Českou mši vánoční?</yellow>", "jakub jan ryba"),
                 List.of("<yellow>Ve kterém roce byla poprvé provedena Česká mše vánoční Jakuba Jana Ryby?</yellow>", "1796"),
-                List.of("<yellow>Ve kterém městě působil Jakub Jan Ryba jako učitel a varhaník, když složil svou slavnou mši?</yellow>", "rožmitál pod třemšínem"),
-                List.of("<yellow>Jak se jmenuje česká koleda začínající slovy „Narodil se Kristus Pán“ v nejstarším známém zápisu z 15. století?</yellow>", "narodil se kristus pán"),
-                List.of("<yellow>Jak se nazývá tradiční betlémská hra, která dramatizuje narození Ježíše a příchod pastýřů?</yellow>", "živý betlém"),
-                List.of("<yellow>Kdo je autorem známého Proboštova betléma vystaveného v Třebechovicích pod Orebem?</yellow>", "josef probošt"),
-                List.of("<yellow>Jak se jmenuje muzeum, které uchovává Proboštův betlém?</yellow>", "třebechovické muzeum betlémů"),
-                List.of("<yellow>Jak se podle české tradice nazývá období dvanácti dnů mezi Vánocemi a Třemi králi?</yellow>", "vánoční dvanáctidenní"),
+                List.of("<yellow>V jaké části Rožmitálu pod Třemšínem zazněla podle tradice poprvé Rybova Česká mše vánoční?</yellow>", "starý rožmitál"),
+                List.of("<yellow>Ve kterém kostele ve Starém Rožmitále měla být poprvé provedena Rybova Česká mše vánoční?</yellow>", "kostel povýšení svatého kříže"),
+                List.of("<yellow>Na jaký hudební nástroj hrál Jakub Jan Ryba v rožmitálském kostele jako regenschori?</yellow>", "varhany"),
+                List.of("<yellow>Jaká česká koleda je známá latinským incipitem En virgo parit filium?</yellow>", "narodil se kristus pán"),
+                List.of("<yellow>Ve kterém roce byl ve Franusově kancionálu zaznamenán notový incipit koledy Narodil se Kristus Pán?</yellow>", "1505"),
+                List.of("<yellow>Jak se jmenuje kancionál z Hradce Králové, v němž je roku 1505 doložen incipit koledy Narodil se Kristus Pán?</yellow>", "franusův kancionál"),
+                List.of("<yellow>Jak se nazývá tradiční česká betlémská hra s postavami pastýřů a narozením Ježíše?</yellow>", "živý betlém"),
+                List.of("<yellow>S kterým lidovým řezbářem je nejčastěji spojován Třebechovický Proboštův betlém?</yellow>", "josef probošt"),
+                List.of("<yellow>Kteří tři Josefové jsou spojeni s vytvořením Třebechovického Proboštova betléma a jeho mechanismu?</yellow>", "josef probošt josef kapucián josef friml"),
+                List.of("<yellow>Kdo vytvořil mechanismus Třebechovického Proboštova betléma?</yellow>", "josef friml"),
+                List.of("<yellow>Ve kterém roce byl Třebechovický Proboštův betlém poprvé vystaven?</yellow>", "1906"),
+                List.of("<yellow>Ve kterém městě byl Třebechovický Proboštův betlém poprvé vystaven?</yellow>", "chrast"),
+                List.of("<yellow>V kterém roce byl Třebechovický Proboštův betlém prohlášen národní kulturní památkou?</yellow>", "1999"),
+                List.of("<yellow>Ve kterém městě sídlí muzeum, které uchovává Proboštův betlém?</yellow>", "třebechovice pod orebem"),
+                List.of("<yellow>Jak se jmenuje instituce, která spravuje Třebechovický Proboštův betlém?</yellow>", "třebechovické muzeum betlémů"),
+                List.of("<yellow>Jak se jmenovala světová výstava v Montrealu, na níž betlém zaznamenal velký úspěch?</yellow>", "expo 67"),
+                List.of("<yellow>Kolik vyřezávaných dílů obsahuje Třebechovický Proboštův betlém přibližně?</yellow>", "více než dva tisíce"),
                 List.of("<yellow>Na který den připadá svátek Tří králů?</yellow>", "6. ledna"),
                 List.of("<yellow>Jaká tři jména tradičně nesou Tři králové?</yellow>", "kašpar melichar baltazar"),
-                List.of("<yellow>Jak se jmenuje tradiční koleda, při níž koledníci píší křídou na dveře nápis K+M+B?</yellow>", "tříkrálová koleda"),
-                List.of("<yellow>Co v původním liturgickém výkladu znamenají písmena C+M+B, která se někdy zapisují místo K+M+B?</yellow>", "christus mansionem benedicat"),
-                List.of("<yellow>Jak se nazývá věštění budoucnosti z roztaveného kovu nalitého do vody?</yellow>", "lití olova"),
-                List.of("<yellow>Který den se podle lidové tradice nemělo na Štědrý den vstávat od stolu před ostatními?</yellow>", "štědrý den"),
-                List.of("<yellow>Proč se podle tradičního zvyku prostírá u štědrovečerního stolu jeden talíř navíc?</yellow>", "pro nečekaného hosta"),
-                List.of("<yellow>Jak se nazývá tradiční česká vánoční píseň, jejíž refrén obsahuje „štědrej večer nastal“?</yellow>", "štědrej večer nastal"),
-                List.of("<yellow>Jaký druh ryby se stal nejběžnější součástí české štědrovečerní večeře až v novější době?</yellow>", "kapr"),
-                List.of("<yellow>Jak se jmenuje tradiční sladké pečivo z kynutého těsta, které se v některých regionech připravuje na svátek svaté Lucie?</yellow>", "lucky"),
-                List.of("<yellow>Která světice má svátek 13. prosince a je spojena s pranostikou o nejdelší noci?</yellow>", "svatá lucie")
+                List.of("<yellow>Jak se nazývá tradiční koleda, při níž koledníci píší křídou na dveře nápis K+M+B?</yellow>", "tříkrálová koleda"),
+                List.of("<yellow>Co znamenají písmena C+M+B v tradičním liturgickém výkladu nápisu na dveřích?</yellow>", "christus mansionem benedicat"),
+                List.of("<yellow>Jaká světice má svátek 13. prosince?</yellow>", "svatá lucie"),
+                List.of("<yellow>Jak zní známá pranostika spojená se svátkem svaté Lucie?</yellow>", "lucie noci upije a dne nepřidá"),
+                List.of("<yellow>Kolik svíček mívá tradiční adventní věnec?</yellow>", "čtyři"),
+                List.of("<yellow>Kolik nedělí zahrnuje adventní období?</yellow>", "čtyři"),
+                List.of("<yellow>Jak se nazývá období čtyř neděl před Vánocemi?</yellow>", "advent")
         );
     }
 
