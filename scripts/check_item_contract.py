@@ -57,7 +57,10 @@ def verify_contract(ornament_java: str, gifts_java: str, pack_root: Path) -> lis
 
     if "Material.CHEST" not in gifts_java:
         raise ContractError("WorldGiftManager musí předávat skutečný ChristmasGift předmět typu CHEST.")
-    if '"Christmas Gift"' not in gifts_java or "isPluginEnabled(CHRISTMAS_GIFT_PLUGIN)" not in gifts_java:
+    if ('"Christmas Gift"' not in gifts_java
+            or "isChristmasGiftAvailable()" not in gifts_java
+            or "isPluginEnabled(" not in gifts_java
+            or "ChristmasGift" not in gifts_java):
         raise ContractError("Chybí rozpoznávací název nebo kontrola pluginu ChristmasGift.")
     if "Material.PAPER" in gifts_java or "12022" in gifts_java:
         raise ContractError("WorldGiftManager nesmí vytvářet vlastní papírové dárky.")
