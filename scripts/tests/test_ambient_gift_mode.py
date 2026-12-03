@@ -35,6 +35,14 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn("queuedChunks", source)
         self.assertIn("resolveChunkRoll(chunk)", source)
 
+    def test_world_gift_limit_uses_persistent_world_counter(self):
+        source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
+        self.assertIn("worldGiftCount", source)
+        self.assertIn("PersistentDataType.INTEGER", source)
+        self.assertIn("registerGiftCount(display)", source)
+        self.assertIn("unregisterGiftCount(display)", source)
+        self.assertIn("world.getPersistentDataContainer()", source)
+
     def test_full_inventory_notice_is_rate_limited(self):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
         self.assertIn("fullInventoryNoticeAt", source)
