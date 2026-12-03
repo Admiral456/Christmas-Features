@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cz.vanocni</groupId>
     <artifactId>christmas-features</artifactId>
-    <version>1.6.1</version>
+    <version>1.6.2</version>
     <name>Christmas Features</name>
     <description>Vánoční dárky ChristmasGift, kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.</description>
     <properties>
