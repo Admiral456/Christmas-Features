@@ -1,5 +1,6 @@
 package cz.vanocni.features;
 
+import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -418,13 +419,19 @@ public final class WorldGiftManager implements Listener {
             return null;
         }
 
-        if (giftPlugin.getDescription().getVersion() == null
-                || giftPlugin.getDescription().getVersion().isBlank()) {
-            warnGiftFactoryOnce("ChristmasGift nevrátil platné informace o verzi. Vytváření dárků je pozastaveno.");
+        // ChristmasGift 1.4.0 adds a private persistent tag to genuine gifts.
+        // Its public command also sends a receipt message to the temporary carrier,
+        // so we use the plugin's own item factory rather than spamming players.
+        PluginCommand command = giftPlugin.getServer().getPluginCommand("christmasgift");
+        CommandExecutor executor = command == null ? null : command.getExecutor();
+        if (executor == null) {
+            warnGiftFactoryOnce("ChristmasGift neregistroval executor příkazu christmasgift. Nelze bezpečně vytvořit pravý dárek.");
             return null;
         }
-        if (giftPlugin.getServer().getPluginCommand("christmasgift") == null) {
-            warnGiftFactoryOnce("ChristmasGift neregistroval dokumentovaný příkaz /christmasgift. Nelze bezpečně vytvořit pravý dárek.");
+
+        Method giveMethod = findGiftGrantMethod(executor.getClass()).orElse(null);
+        if (giveMethod == null) {
+            warnGiftFactoryOnce("Nainstalovaná verze ChristmasGift neposkytuje očekávanou metodu giveGift(Player, int). Automatické dárky jsou pozastavené, aby se netvořily nefunkční napodobeniny.");
             return null;
         }
 
@@ -439,26 +446,36 @@ public final class WorldGiftManager implements Listener {
         }
 
         ItemStack[] before = cloneStorageContents(carrier.getInventory().getStorageContents());
-        String command = "christmasgift give 1 " + carrier.getName();
-        boolean accepted;
         try {
-            accepted = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
-        } catch (RuntimeException | LinkageError error) {
-            warnGiftFactoryOnce("ChristmasGift odmítl dokumentovaný příkaz pro vytvoření dárku: "
+            giveMethod.setAccessible(true);
+            giveMethod.invoke(executor, carrier, 1);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            warnGiftFactoryOnce("ChristmasGift odmítl vytvořit skutečný dárek: "
                     + error.getClass().getSimpleName() + ": " + error.getMessage());
-            return null;
-        }
-        if (!accepted) {
-            warnGiftFactoryOnce("ChristmasGift nepřijal příkaz /christmasgift give 1 <hráč>. Automatické dárky jsou pozastavené.");
             return null;
         }
 
         ItemStack[] after = carrier.getInventory().getStorageContents();
         ItemStack extracted = extractSingleAddedItem(before, after, carrier);
         if (extracted == null) {
-            warnGiftFactoryOnce("ChristmasGift příkaz proběhl, ale nově vytvořený předmět nešlo bezpečně oddělit z inventáře. Dárek nebyl umístěn.");
+            warnGiftFactoryOnce("ChristmasGift metodu giveGift(Player, int) sice spustil, ale nově vytvořený předmět nešlo bezpečně oddělit z inventáře. Dárek nebyl umístěn.");
         }
         return extracted;
+    }
+
+    static java.util.Optional<Method> findGiftGrantMethod(Class<?> executorType) {
+        if (executorType == null) return java.util.Optional.empty();
+        for (Method method : executorType.getDeclaredMethods()) {
+            Class<?>[] parameters = method.getParameterTypes();
+            if (method.getName().equalsIgnoreCase("giveGift")
+                    && method.getParameterCount() == 2
+                    && Player.class.isAssignableFrom(parameters[0])
+                    && (parameters[1] == int.class || parameters[1] == Integer.class)
+                    && method.getReturnType() == void.class) {
+                return java.util.Optional.of(method);
+            }
+        }
+        return java.util.Optional.empty();
     }
 
     private static ItemStack[] cloneStorageContents(ItemStack[] contents) {
