@@ -10,7 +10,7 @@ Christmas Features 1.6.1 používá původní dárky z pluginu ChristmasGift. Ne
 - Výsledek se zapíše do persistentních dat chunku. Návrat hráče, opětovné načtení ani restart další pravděpodobnostní hod nespustí.
 - Při neúspěšném hodu se chunk označí jako vyhodnocený. Při úspěšném hodu se samostatně uloží čekající stav; pokud není bezpečné místo nebo je dosažen limit dárků, systém může později zkusit pouze umístění, nikoli novou pravděpodobnost.
 - Po úspěšném umístění nebo zjištění již existujícího dárku se chunk označí jako dokončený.
-- Výchozí limit je 256 aktivních dárků na svět, aby se zabránilo neomezenému hromadění.
+- Výchozí limit je 256 aktivních dárků na svět, aby se zabránilo neomezenému hromadění. Počet se ukládá do persistentních dat světa, takže se neztratí při odpojení chunku ani po restartu.
 
 ## Předmět a otevření
 
