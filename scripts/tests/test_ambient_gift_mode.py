@@ -31,7 +31,7 @@ class AmbientGiftModeTests(unittest.TestCase):
         source = self.read("src/main/java/cz/vanocni/features/WorldGiftManager.java")
         self.assertIn("Material.CHEST", source)
         self.assertIn('"Christmas Gift"', source)
-        self.assertIn("isPluginEnabled(CHRISTMAS_GIFT_PLUGIN)", source)
+        self.assertIn('isPluginEnabled("ChristmasGift")', source)
         self.assertIn("Pravým tlačítkem otevřeš dárek.", source)
         self.assertNotIn("Material.PAPER", source)
         self.assertNotIn("12022", source)

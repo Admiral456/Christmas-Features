@@ -12,32 +12,36 @@ from check_item_contract import ContractError, verify_contract
 class ItemContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.java_source = (
+        cls.ornament_java = (
             ROOT / "src/main/java/cz/vanocni/features/HolidayEventManager.java"
+        ).read_text(encoding="utf-8")
+        cls.gifts_java = (
+            ROOT / "src/main/java/cz/vanocni/features/WorldGiftManager.java"
         ).read_text(encoding="utf-8")
         cls.pack_root = ROOT / "resourcepack"
 
-    def test_current_java_items_match_resource_pack(self):
-        summaries = verify_contract(self.java_source, self.pack_root)
+    def test_christmasgift_and_ornament_contracts_match(self):
+        summaries = verify_contract(self.ornament_java, self.gifts_java, self.pack_root)
         self.assertEqual(len(summaries), 2)
-        self.assertTrue(any("CustomModelData 12022" in line for line in summaries))
+        self.assertTrue(any("ChristmasGift listener" in line for line in summaries))
         self.assertTrue(any("CustomModelData 12023" in line for line in summaries))
 
-    def test_custom_model_data_mismatch_fails(self):
-        changed = self.java_source.replace(
-            "setCustomModelData(12022)", "setCustomModelData(12024)", 1
+    def test_ornament_custom_model_data_mismatch_fails(self):
+        changed = self.ornament_java.replace(
+            "setCustomModelData(12023)", "setCustomModelData(12024)", 1
         )
-        with self.assertRaisesRegex(ContractError, "Java používá CustomModelData 12024"):
-            verify_contract(changed, self.pack_root)
+        with self.assertRaisesRegex(ContractError, "CustomModelData 12023"):
+            verify_contract(changed, self.gifts_java, self.pack_root)
 
-    def test_base_material_mismatch_fails(self):
-        changed = self.java_source.replace(
-            "Material.PAPER : Material.AMETHYST_SHARD",
-            "Material.BOOK : Material.AMETHYST_SHARD",
-            1,
-        )
-        with self.assertRaisesRegex(ContractError, "Material.BOOK"):
-            verify_contract(changed, self.pack_root)
+    def test_world_gift_must_use_chest_item(self):
+        changed = self.gifts_java.replace("Material.CHEST", "Material.BOOK", 1)
+        with self.assertRaisesRegex(ContractError, "Material.CHEST"):
+            verify_contract(self.ornament_java, changed, self.pack_root)
+
+    def test_old_paper_gift_model_is_absent(self):
+        self.assertFalse((self.pack_root / "assets/minecraft/items/paper.json").exists())
+        self.assertNotIn("Material.PAPER", self.gifts_java)
+        self.assertNotIn("12022", self.gifts_java)
 
 
 if __name__ == "__main__":
