@@ -55,7 +55,7 @@ public final class CosmeticsManager implements Listener {
                     "Červená s teplým zlatým a bílým odleskem"),
             new Cosmetic("elf_royalty", "&#064E3DS&#167D4Cm&#35A66Da&#7BCB9Dr&#B6E3C0a&#E8F7EAg&#35A66Dd", false, Material.GREEN_WOOL,
                     "Smaragdově zelená s jemným červeným akcentem"),
-            new Cosmetic("snowflake", "&#A5F3FCV&#D9F9FFl&#FFFFFFo&#CFFAFEč&#9BDCECa", false, Material.SNOWBALL,
+            new Cosmetic("snowflake", "&#A5F3FCV&#D9F9FFl&#FFFFFFo&#CFFAFEč&#BDEDF7k&#9BDCECa", false, Material.SNOWBALL,
                     "Ledově modrá přecházející do čistě bílé"),
             new Cosmetic("gift_master", "&#9A6700Z&#C99700l&#F5C542a&#FFF0B3t&#D4A017o", false, Material.GOLD_INGOT,
                     "Zlatý přechod s jemným champagne leskem"),
