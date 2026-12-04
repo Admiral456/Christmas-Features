@@ -61,16 +61,14 @@ class ConfigMigrationTest {
     }
 
     @Test
-    void removesObsoleteGiftTimingAndAddsChunkProbability() {
+    void removesRetiredWorldGiftConfiguration() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("gifts.spawn-interval-minutes", 8);
-        config.set("gifts.spawn-per-cycle", 2);
-        assertTrue(ConfigMigration.removeIfPresent(config, "gifts.spawn-interval-minutes"));
-        assertTrue(ConfigMigration.removeIfPresent(config, "gifts.spawn-per-cycle"));
-        assertTrue(ConfigMigration.setDefaultIfMissing(config, "gifts.spawn-chance-percent", 5.0));
-        assertTrue(ConfigMigration.setDefaultIfMissing(config, "gifts.max-active-per-world", 256));
-        assertEquals(5.0, config.getDouble("gifts.spawn-chance-percent"));
-        assertEquals(256, config.getInt("gifts.max-active-per-world"));
+        config.set("gifts.enabled", true);
+        config.set("gifts.spawn-chance-percent", 5.0);
+        config.set("gifts.max-active-per-world", 256);
+
+        assertTrue(ConfigMigration.removeIfPresent(config, "gifts"));
+        assertFalse(config.contains("gifts"));
     }
 
     @Test
