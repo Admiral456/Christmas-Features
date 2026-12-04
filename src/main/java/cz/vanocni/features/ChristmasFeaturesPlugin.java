@@ -214,6 +214,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                     getConfig(), "winter.force-snow-weather", true, false
             );
         }
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.force-snow-weather", false);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.worlds", List.of());
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.preserve-biomes", List.of());
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.enabled", true);
