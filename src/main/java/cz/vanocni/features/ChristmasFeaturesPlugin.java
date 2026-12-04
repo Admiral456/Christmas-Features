@@ -224,26 +224,15 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.height", 7.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.outdoor-only", true);
 
-        // Remove legacy timed-event settings; current releases use persistent ambient gifts.
+        // Remove configuration belonging to retired timed events and world gift spawning.
         changed |= ConfigMigration.removeIfPresent(getConfig(), "events");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "hud");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.events");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch.menu.gift-start-cooldown-seconds");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch");
 
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.enabled", true);
-        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts.spawn-interval-minutes");
-        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts.spawn-per-cycle");
-        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts.spawn-radius");
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-chance-percent", 5.0);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-active-per-world", 256);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.admin-spawn-radius", 40);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.min-distance-between-gifts", 24);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-min-depth", 8);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-max-depth", 48);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.pickup-radius", 2.0);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-age-hours", 48);
+        // World gift spawning is owned by the separate ChristmasGift plugin.
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts");
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-name", "Diamond key");
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-id", "diamond_klíč");
 
