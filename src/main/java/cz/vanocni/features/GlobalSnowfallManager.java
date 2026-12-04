@@ -9,6 +9,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
@@ -26,7 +29,7 @@ import java.util.UUID;
  * V běžných (Overworld) světech se současně vynucuje déšť/sněžení bez bouřky.
  * Původní počasí se ukládá na disk, aby šlo bezpečně obnovit i po pádu serveru.
  */
-public final class GlobalSnowfallManager {
+public final class GlobalSnowfallManager implements Listener {
     private static final int FORCED_WEATHER_DURATION = 1_000_000;
     private static final long WEATHER_REFRESH_TICKS = 1_200L;
 
@@ -108,6 +111,19 @@ public final class GlobalSnowfallManager {
     }
 
     /** Vynucuje počasí ve všech běžných světech, které nespravuje zimní integrace. */
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
+        World world = event.getWorld();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!plugin.isEnabled()) return;
+            if (!isEnabled()) {
+                restoreWorldIfPresent(world);
+            } else {
+                forceWeather();
+            }
+        });
+    }
+
     private void forceWeather() {
         if (!isEnabled()) return;
 
