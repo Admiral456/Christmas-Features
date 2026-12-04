@@ -1,13 +1,9 @@
-# Christmas Features 1.6.5 — Paper/Purpur 1.21.10
+# Christmas Features 1.6.6 — Paper/Purpur 1.21.10
 
-Vánoční atmosféra, autentické dárky ChristmasGift, 50 českých ChatGames otázek, barevné kosmetické štítky a globální zimní režim pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
+Vánoční atmosféra, 50 českých ChatGames otázek, barevné kosmetické štítky a globální zimní režim pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
 ## Funkce
 
-- **Náhodné dárky po světě:** při prvním načtení každého chunku proběhne jediný hod s výchozí šancí 5 %. Při úspěchu se umístí originální předmět vytvořený pluginem ChristmasGift, nikoliv přejmenovaná náhradní truhla.
-- **Autentický předmět:** ChristmasFeatures si vyžádá skutečný ItemStack z interní továrny ChristmasGift 1.4.0 a zachová jeho skrytá data. Pokud očekávaná metoda není dostupná, dárek nevytvoří a zapíše varování.
-- **Dárky v jeskyních:** část úspěšných hodů hledá bezpečné místo pod zemí. Kontroluje se pevný podklad, volný prostor, nebezpečné bloky a ochrana WorldGuard/Residence.
-- **Čekající dárky:** úspěšný hod se uloží. Pokud zatím není bezpečné místo, je dosažen limit nebo není online hráč s volným inventářem pro vytvoření originálního předmětu, systém každou minutu zkusí umístění znovu — bez nového pravděpodobnostního hodu.
 - **ChatGames:** 50 náročnějších otázek o českých Vánocích, tradicích, hudbě a betlémech. Odpovědi se normalizují bez ohledu na velikost písmen, diakritiku a opakované mezery. Opravená odpověď se předá standardní hře `trivia`.
 - **Odměna ChatGames:** za správnou odpověď se vydá 1× existující ExcellentCrates klíč `diamond_klíč`. Žádný nový klíč se nevytváří.
 - **TrailStudio:** vánoční nabídka otevírá nativní kolekci Trails a přiděluje oprávnění `trailstudio.category.trail`.
@@ -21,7 +17,6 @@ Vánoční atmosféra, autentické dárky ChristmasGift, 50 českých ChatGames 
 
 - Paper nebo kompatibilní Purpur **1.21.10**
 - **Java 21**
-- **ChristmasGift 1.4.0 nebo novější** pro originální dárky
 - ExcellentCrates pro odměnu Diamond key
 - ChatGames pro vánoční znalostní hru
 - WorldGuard, Residence, TrailStudio, PlaceholderAPI a LuckPerms jsou volitelné integrace
@@ -39,7 +34,7 @@ GitHub Actions ověřuje Java/Python testy, soubory resource packu, ItemsAdder o
 
 1. Vytvoř zálohu serveru a pluginů.
 2. Vlož `plugins/ChristmasFeatures-1.21.10.jar` do složky serveru `plugins/`.
-3. Ověř, že máš ChristmasGift 1.4.0 nebo novější, ChatGames a ExcellentCrates.
+3. Ověř, že máš ChatGames a ExcellentCrates.
 4. Restartuj server.
 5. Zkontroluj `plugins/ChristmasFeatures/config.yml`.
 
@@ -55,22 +50,16 @@ Zkopíruj složku `christmasfeatures` do:
 
 Potom spusť `/iazip`. **Nekopíruj samostatný ZIP resource packu do ItemsAdder** a nepřidávej do overlay vlastní `pack.mcmeta`; výsledná metadata vytváří ItemsAdder. Pokud jiný plugin nebo obsah ItemsAdder upravuje také `assets/minecraft/items/amethyst_shard.json`, je nutné zkontrolovat prioritu nebo definici bezpečně sloučit. Bez exportu tvého skutečného ItemsAdder packu nelze vyloučit kolizi s cizím obsahem.
 
-### Vánoční dárek ChristmasGift
-
-ChristmasFeatures zachovává originální předmět ChristmasGift. Český název a popis dárku nastav v `plugins/ChristmasGift/config.yml` podle souboru `ChristmasGift-CZ-snippet.yml` v instalačním balíčku. Ostatní hlášení a GUI ChristmasGift spravuje samostatný jazykový systém tohoto externího pluginu.
-
 ## Příkazy
 
 | Příkaz | Co provede |
 |---|---|
 | /vanoce pomoc nebo /vanoce příkazy | Zobrazí úplný přehled příkazů Christmas Features |
-| /vanoce stav | Stav dárků, globální zimy a integrací |
+| /vanoce stav | Stav globální zimy a integrací |
 | /vanoce zima zapnout | Zapne zimu ve všech biomech a světech Overworldu |
 | /vanoce zima vypnout | Vypne sněžení a obnoví původní počasí; biomy zůstanou zimní |
 | /vanoce zima stav | Zobrazí stav globálního zimního režimu |
 | /vanoce zima aplikovat | Znovu zařadí všechny právě načtené chunky Overworldu k převodu |
-| /vanoce darky spawn [počet] | Rozmístí 1 až 40 dárků na bezpečná místa v okolí hráče |
-| /vanoce darky schovat | Odstraní dárky z načtených chunků |
 | /vanoce traily nebo /traily | Otevře kolekci Trails v TrailStudio |
 | /vanoce stopa odemknout <hráč> <id-efektu> | Odemkne efekt TrailStudio hráči |
 | /vanoce kosmetika | Otevře vlastní nabídku kosmetiky |
@@ -97,20 +86,6 @@ Chunky se zpracovávají postupně podle `winter.chunks-per-tick` (výchozí 1, 
 
 **Pozor na externí ChristmasSeason:** pokud je tento plugin aktivní, ChristmasFeatures mu záměrně předává správu biomů a počasí, aby dva převodníky současně nepřepisovaly svět. V takovém případě se úplné převedení všech biomů musí nastavit v ChristmasSeason; vlastní převodník ChristmasFeatures běží až tehdy, když ChristmasSeason aktivní není.
 
-## Nastavení dárků
-
-V `plugins/ChristmasFeatures/config.yml`:
-
-- `gifts.enabled` – zapnutí systému.
-- `gifts.spawn-chance-percent` – pravděpodobnost na první vyhodnocení chunku, výchozí 5.0.
-- `gifts.max-active-per-world` – limit aktivních dárků na svět, výchozí 256.
-- `gifts.min-distance-between-gifts` – minimální vzdálenost mezi dárky.
-- `gifts.cave-chance`, `gifts.cave-min-depth`, `gifts.cave-max-depth` – jeskynní umístění.
-- `gifts.pickup-radius` – vzdálenost automatického sebrání.
-- `gifts.max-age-hours` – životnost nevyzvednutého dárku.
-
-Každý chunk dostane pouze jeden pravděpodobnostní hod uložený v datech chunku. Neúspěšný hod se uzavře. Úspěšný hod se může později pokusit jen o umístění, nikoliv o nové losování. Plugin nevynucuje načítání ani generování vzdálených chunků.
-
 ## Prefix
 
 Výchozí prefix zpráv je bílý s jemnými stříbrnými odlesky:
@@ -121,7 +96,7 @@ Vánoční paleta dalších prvků zůstává červená, zelená, zlatá a sněh
 
 ## Oprávnění
 
-- `christmas.admin` – správa dárků, reload a zimní systém; ve výchozím stavu OP.
+- `christmas.admin` – správa reloadu a zimního systému; ve výchozím stavu OP.
 - `christmas.cosmetics.vip` – prémiové štítky; ve výchozím stavu vypnuto.
 
 Před každou aktualizací vytvoř zálohu světa a složky pluginu.
