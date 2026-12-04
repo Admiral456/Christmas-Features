@@ -120,7 +120,7 @@ if ! grep -Fq "Plugin Christmas Features byl úspěšně spuštěn pro Paper/Pur
   exit 1
 fi
 
-if ! grep -Fq "Trvalé sněžení je zapnuté pro všechny světy a biomy." "$LOG"; then
+if ! grep -Fq "Trvalé sněžení je zapnuté ve všech světech Overworldu." "$LOG"; then
   echo "Global snowfall manager did not start." >&2
   tail -n 160 "$LOG" >&2
   exit 1
