@@ -50,6 +50,7 @@ class PluginReloadLifecycleTests(unittest.TestCase):
         self.assertIn('case "reload" -> {', COMMAND_SOURCE)
         self.assertIn("plugin.reloadConfigSafely()", COMMAND_SOURCE)
         self.assertNotIn("plugin.gifts()", COMMAND_SOURCE)
+        self.assertNotIn("plugin.gifts()", COMMAND_SOURCE)
         for refresh_call in (
             "plugin.winter().refresh()",
             "plugin.snowfall().refresh()",
