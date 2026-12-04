@@ -92,6 +92,7 @@ public final class GlobalSnowfallManager implements Listener {
             if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR) continue;
 
             World world = player.getWorld();
+            if (!WinterManager.isOverworldEnvironment(world.getEnvironment())) continue;
             Location feet = player.getLocation();
             if (outdoorOnly
                     && world.getHighestBlockYAt(feet.getBlockX(), feet.getBlockZ()) > feet.getBlockY() + 1) {
@@ -161,7 +162,8 @@ public final class GlobalSnowfallManager implements Listener {
             return false;
         }
 
-        return isConfiguredWinterWorld(world.getName(),
+        return WinterManager.isOverworldEnvironment(world.getEnvironment())
+                && isConfiguredWinterWorld(world.getName(),
                 plugin.getConfig().getStringList("winter.worlds"), true);
     }
 
