@@ -1,4 +1,4 @@
-# Christmas Features 1.6.4 — Paper/Purpur 1.21.10
+# Christmas Features 1.6.5 — Paper/Purpur 1.21.10
 
 Vánoční atmosféra, autentické dárky ChristmasGift, 50 českých ChatGames otázek, barevné kosmetické štítky a globální zimní režim pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
