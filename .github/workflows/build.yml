@@ -62,7 +62,7 @@ jobs:
             --source resourcepack/assets \
             --output "$BUNDLE/ItemsAdder/contents/christmasfeatures/resourcepack/assets"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          CHRISTMAS FEATURES 1.6.3 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.6.4 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
