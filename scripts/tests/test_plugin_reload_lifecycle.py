@@ -33,7 +33,6 @@ class PluginReloadLifecycleTests(unittest.TestCase):
         on_disable = PLUGIN_SOURCE[start:end]
 
         for subsystem in (
-            "náhodné vánoční dárky",
             "zimní systém",
             "trvalé sněžení",
             "TrailStudio integrace",
@@ -50,8 +49,8 @@ class PluginReloadLifecycleTests(unittest.TestCase):
     def test_in_plugin_reload_command_refreshes_all_config_driven_managers(self):
         self.assertIn('case "reload" -> {', COMMAND_SOURCE)
         self.assertIn("plugin.reloadConfigSafely()", COMMAND_SOURCE)
+        self.assertNotIn("plugin.gifts()", COMMAND_SOURCE)
         for refresh_call in (
-            "plugin.gifts().refresh()",
             "plugin.winter().refresh()",
             "plugin.snowfall().refresh()",
             "plugin.cosmetics().refresh()",
