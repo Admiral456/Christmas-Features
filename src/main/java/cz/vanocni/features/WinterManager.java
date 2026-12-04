@@ -39,8 +39,6 @@ public final class WinterManager implements Listener {
     private final Set<String> queued = new HashSet<>();
     private final Map<UUID, WeatherState> originalWeather = new HashMap<>();
     private final Random random = new Random();
-    private List<String> cachedPreservedBiomeNames = List.of();
-    private Set<Biome> cachedPreservedBiomes = Set.of();
     private BukkitTask workerTask;
     private BukkitTask weatherTask;
     private BukkitTask ambienceTask;
@@ -139,6 +137,10 @@ public final class WinterManager implements Listener {
                 interval, interval);
     }
 
+    static boolean isOverworldEnvironment(World.Environment environment) {
+        return environment == World.Environment.NORMAL;
+    }
+
     /** True when the dedicated ChristmasSeason plugin owns winter biomes and weather. */
     public boolean isManagedExternally() {
         return Bukkit.getPluginManager().isPluginEnabled("christmas-season");
@@ -210,8 +212,9 @@ public final class WinterManager implements Listener {
 
     private boolean isSelectedWinterWorld(World world) {
         if (world == null) return false;
+        if (!isOverworldEnvironment(world.getEnvironment())) return false;
         List<String> worlds = plugin.getConfig().getStringList("winter.worlds");
-        if (worlds.isEmpty()) return world.getEnvironment() == World.Environment.NORMAL;
+        if (worlds.isEmpty()) return true;
         return worlds.stream().anyMatch(name -> name.equalsIgnoreCase(world.getName()));
     }
 
@@ -367,16 +370,13 @@ public final class WinterManager implements Listener {
         World world = chunk.getWorld();
         int baseX = chunk.getX() << 4;
         int baseZ = chunk.getZ() << 4;
-        Set<Biome> preservedBiomes = getPreservedBiomes();
-
         // Biomes are stored as 4x4x4 quart cells. One write per quart is enough.
-        // Preserve selected mountain biomes so mob spawn filters and regional identity survive.
+        // Every biome cell is converted, including mountains, oceans and caves.
         for (int y = world.getMinHeight(); y < world.getMaxHeight(); y += 4) {
             for (int x = 0; x < 16; x += 4) {
                 for (int z = 0; z < 16; z += 4) {
                     int blockX = baseX + x;
                     int blockZ = baseZ + z;
-                    if (preservedBiomes.contains(world.getBiome(blockX, y, blockZ))) continue;
                     world.setBiome(blockX, y, blockZ, winterBiome);
                 }
             }
@@ -394,36 +394,6 @@ public final class WinterManager implements Listener {
         } catch (IllegalArgumentException exception) {
             return null;
         }
-    }
-
-    private Set<Biome> getPreservedBiomes() {
-        List<String> configured = plugin.getConfig().getStringList("winter.preserve-biomes")
-                .stream()
-                .map(String::trim)
-                .filter(name -> !name.isEmpty())
-                .toList();
-        if (configured.equals(cachedPreservedBiomeNames)) return cachedPreservedBiomes;
-
-        Set<Biome> resolved = new HashSet<>();
-        var biomeRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
-        for (String configuredName : configured) {
-            NamespacedKey key = parseBiomeKey(configuredName);
-            if (key == null) {
-                plugin.getLogger().warning("Neplatný klíč chráněného biomu: " + configuredName);
-                continue;
-            }
-
-            Biome biome = biomeRegistry.get(key);
-            if (biome == null) {
-                plugin.getLogger().warning("Chráněný biome nebyl nalezen v registru: " + configuredName);
-                continue;
-            }
-            resolved.add(biome);
-        }
-
-        cachedPreservedBiomeNames = List.copyOf(configured);
-        cachedPreservedBiomes = Set.copyOf(resolved);
-        return cachedPreservedBiomes;
     }
 
     private void applyWeather() {
