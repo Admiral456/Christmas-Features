@@ -95,6 +95,8 @@ Chunky se zpracovávají postupně podle `winter.chunks-per-tick` (výchozí 1, 
 
 Částice se zobrazují kolem online hráčů pouze v Overworldu. Při `snowfall.outdoor-only: true` se nezobrazují pod střechou ani v jeskyních; při `false` se budou zobrazovat i uvnitř. Počasí Overworldu se ukládá do `plugins/ChristmasFeatures/snowfall-weather.yml` a příkaz vypnutí obnoví původní počasí. Již převedené biomy se po vypnutí nevracejí, zůstávají zasněžené.
 
+**Pozor na externí ChristmasSeason:** pokud je tento plugin aktivní, ChristmasFeatures mu záměrně předává správu biomů a počasí, aby dva převodníky současně nepřepisovaly svět. V takovém případě se úplné převedení všech biomů musí nastavit v ChristmasSeason; vlastní převodník ChristmasFeatures běží až tehdy, když ChristmasSeason aktivní není.
+
 ## Nastavení dárků
 
 V `plugins/ChristmasFeatures/config.yml`:
