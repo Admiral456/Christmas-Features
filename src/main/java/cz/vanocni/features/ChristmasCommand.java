@@ -32,7 +32,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         boolean publicCosmetics = args[0].equalsIgnoreCase("cosmetics") && args.length == 1;
         boolean publicStatus = args[0].equalsIgnoreCase("status");
         boolean publicTrailAction = args[0].equalsIgnoreCase("trail") && args.length >= 2
-                && List.of("equip", "preview", "clear", "open").contains(args[1].toLowerCase(Locale.ROOT));
+                && args[1].equalsIgnoreCase("open");
         if (!publicCosmetics && !publicStatus && !publicTrailAction
                 && !sender.hasPermission("christmas.admin")) {
             RewardCommands.send(plugin, sender, "§cNa tento příkaz nemáš oprávnění.");
@@ -76,6 +76,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             case "on", "off" -> {
                 boolean enabled = args[1].equals("on");
                 plugin.getConfig().set("snowfall.enabled", enabled);
+                plugin.getConfig().set("winter.enabled", enabled);
                 plugin.getConfig().set("winter.force-snow-weather", enabled);
                 try {
                     plugin.saveConfig();
@@ -89,7 +90,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 plugin.snowfall().refresh();
                 RewardCommands.send(plugin, sender, enabled
                         ? "§aGlobální zimní režim byl zapnut. Vločky se zobrazují ve všech světech a biomech; počasí je vynuceno ve všech běžných světech."
-                        : "§aGlobální sněžení bylo vypnuto a původní počasí bylo obnoveno všude, kde ho spravoval Christmas Features.");
+                        : "§aGlobální zima byla vypnuta a původní počasí obnoveno. Již převedené zimní biomy zůstávají beze změny.");
 
                 if (plugin.winter().isManagedExternally()) {
                     RewardCommands.send(plugin, sender,
@@ -97,10 +98,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 }
             }
             case "status" -> RewardCommands.send(plugin, sender,
-                    plugin.snowfall().isEnabled()
+                    plugin.snowfall().isEnabled() && plugin.getConfig().getBoolean("winter.enabled", true)
                             ? "§aGlobální zimní režim je zapnutý."
-                            : "§cGlobální zimní režim je vypnutý.")
-            ;
+                            : "§cGlobální zimní režim je vypnutý.");
             case "apply" -> {
                 if (plugin.winter().isManagedExternally()) {
                     RewardCommands.send(plugin, sender, "§eZimní biomy spravuje ChristmasSeason. Použij /xmas biome convert-all <radius> <world> confirm.");
@@ -259,7 +259,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/vanoce příkazy &7— stejný přehled všech příkazů pluginu");
         RewardCommands.send(plugin, sender, "&f/vanoce stav &7— stav dárků, zimy a volitelných integrací");
         RewardCommands.send(plugin, sender, "&f/vanoce zima zapnout &7— zapne trvalé vločky a zimní počasí");
-        RewardCommands.send(plugin, sender, "&f/vanoce zima vypnout &7— vypne sněžení a obnoví původní počasí");
+        RewardCommands.send(plugin, sender, "&f/vanoce zima vypnout &7— vypne globální zimu a obnoví původní počasí");
         RewardCommands.send(plugin, sender, "&f/vanoce zima stav &7— zobrazí stav globální zimy");
         RewardCommands.send(plugin, sender, "&f/vanoce zima aplikovat &7— znovu zpracuje právě načtené chunky vybraných světů");
         RewardCommands.send(plugin, sender, "&f/vanoce dárky spawn [počet] &7— rozmístí 1 až 40 dárků v okolí");
