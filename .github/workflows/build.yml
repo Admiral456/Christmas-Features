@@ -56,18 +56,16 @@ jobs:
           cp target/ChristmasFeatures-1.21.10.jar "$BUNDLE/plugins/"
           cp target/ChristmasFeatures-ResourcePack-1.21.10.zip "$BUNDLE/resourcepack/"
           cp -R resourcepack/assets "$BUNDLE/ItemsAdder/contents/christmasfeatures/resourcepack/"
-          cp ChristmasGift-CZ-snippet.yml "$BUNDLE/ChristmasGift-CZ-snippet.yml"
           cp README.md "$BUNDLE/README.md"
           python scripts/check_itemsadder_overlay.py \
             --source resourcepack/assets \
             --output "$BUNDLE/ItemsAdder/contents/christmasfeatures/resourcepack/assets"
           cat > "$BUNDLE/INSTALACE.txt" <<'EOF'
-          CHRISTMAS FEATURES 1.6.5 — PAPER/PURPUR 1.21.10
+          CHRISTMAS FEATURES 1.6.6 — PAPER/PURPUR 1.21.10
 
           POŽADAVKY
           - Minecraft Paper/Purpur 1.21.10
           - Java 21
-          - ChristmasGift 1.4.0 nebo novější
           - ChatGames a ExcellentCrates pro vánoční znalostní hru a klíč
 
           INSTALACE PLUGINU
@@ -88,15 +86,6 @@ jobs:
           - Pro ItemsAdder použij pouze výše uvedený obsah v ItemsAdder/contents/.
           - Pro ruční sloučení nejprve pracuj s kopií finálního packu.
 
-          CHRISTMASGIFT – ČESKÝ NÁZEV DÁRKU
-          - Soubor ChristmasGift-CZ-snippet.yml obsahuje české display-name a lore.
-          - Vlož pouze sekci gift do plugins/ChristmasGift/config.yml.
-          - Ostatní nastavení ChristmasGift ponech beze změny. Pro další GUI a hlášení ChristmasGift použij jeho vlastní jazykový systém.
-
-          TRAILSTUDIO
-          - Vánoční traily se otevírají v nativní kolekci Trails přes /trails nebo /vanoce traily.
-          - ChristmasFeatures přiděluje oprávnění trailstudio.category.trail.
-
           PREFIX A BARVY
           - Prefix: <#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•
           - Prefix používá bílou s ledově stříbrnými odlesky podle config.yml.
@@ -107,7 +96,7 @@ jobs:
           EOF
           (
             cd "$BUNDLE"
-            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip ChristmasGift-CZ-snippet.yml > CHECKSUMS-SHA256.txt
+            sha256sum plugins/ChristmasFeatures-1.21.10.jar resourcepack/ChristmasFeatures-ResourcePack-1.21.10.zip > CHECKSUMS-SHA256.txt
             find ItemsAdder -type f -print0 | sort -z | xargs -0 sha256sum >> CHECKSUMS-SHA256.txt
             zip -qr ../Christmas-Features-1.21.10.zip .
           )
