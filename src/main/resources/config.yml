@@ -33,20 +33,6 @@ snowfall:
   # true = částice se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
-# Originální dárky ChristmasGift: jedna šance při prvním vygenerování chunku.
-gifts:
-  enabled: true
-  spawn-chance-percent: 5.0
-  max-active-per-world: 256
-  admin-spawn-radius: 40
-  min-distance-between-gifts: 24
-  # Část dárků se může objevit v jeskyních; nebezpečné či nevhodné místo se přeskočí.
-  cave-chance: 0.25
-  cave-min-depth: 8
-  cave-max-depth: 48
-  pickup-radius: 2.0
-  max-age-hours: 48
-
 integrations:
   chatgames:
     diamond-key-name: "Diamond key"
