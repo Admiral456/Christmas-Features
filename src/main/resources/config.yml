@@ -30,7 +30,9 @@ winter:
     particles-per-player: 2
     radius: 8
 
-# Vizuální sněžení ve všech dimenzích a biomech; terén ani biomy se tím nemění.
+# Globální zimní režim: příkazy zima zapnout/vypnout řídí vločky i trvalé počasí.
+# Vločky se zobrazují u online hráčů ve všech světech a biomech; počasí se vynucuje v běžných světech.
+# Změna biomů se samostatně řídí sekcí winter.worlds.
 snowfall:
   enabled: true
   interval-ticks: 4
