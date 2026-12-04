@@ -8,21 +8,13 @@ messages:
 
 winter:
   enabled: true
-  worlds:
-    - world
+  # Prázdný seznam = všechny světy Overworldu; Nether a End jsou vždy vynechány.
+  worlds: []
+  # Každý biome se převede na zasněžené pláně.
   biome: SNOWY_PLAINS
-  preserve-biomes:
-    - MEADOW
-    - GROVE
-    - SNOWY_SLOPES
-    - FROZEN_PEAKS
-    - JAGGED_PEAKS
-    - STONY_PEAKS
-    - WINDSWEPT_HILLS
-    - WINDSWEPT_GRAVELLY_HILLS
-    - WINDSWEPT_FOREST
-    - WINDSWEPT_SAVANNA
-  force-snow-weather: true
+  preserve-biomes: []
+  # Počasí a jeho bezpečné obnovení spravuje GlobalSnowfallManager.
+  force-snow-weather: false
   chunks-per-tick: 1
   ambience:
     enabled: true
@@ -30,16 +22,15 @@ winter:
     particles-per-player: 2
     radius: 8
 
-# Globální zimní režim: příkazy zima zapnout/vypnout řídí vločky i trvalé počasí.
-# Vločky se zobrazují u online hráčů ve všech světech a biomech; počasí se vynucuje v běžných světech.
-# Změna biomů se samostatně řídí sekcí winter.worlds.
+# Sněžení je omezeno výhradně na světy Overworldu.
+# Při outdoor-only: true se vločky zobrazují pouze venku; skutečné sněhové počasí řídí biome SNOWY_PLAINS.
 snowfall:
   enabled: true
   interval-ticks: 4
   particles-per-player: 16
   radius: 10
   height: 7
-  # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
+  # true = částice se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
 # Originální dárky ChristmasGift: jedna šance při prvním vygenerování chunku.
