@@ -11,19 +11,6 @@ import java.nio.file.Files;
 import java.util.List;
 
 public final class ChristmasFeaturesPlugin extends JavaPlugin {
-    private static final List<String> DEFAULT_PRESERVED_WINTER_BIOMES = List.of(
-            "MEADOW",
-            "GROVE",
-            "SNOWY_SLOPES",
-            "FROZEN_PEAKS",
-            "JAGGED_PEAKS",
-            "STONY_PEAKS",
-            "WINDSWEPT_HILLS",
-            "WINDSWEPT_GRAVELLY_HILLS",
-            "WINDSWEPT_FOREST",
-            "WINDSWEPT_SAVANNA"
-    );
-
     private NamespacedKey eventItemToken;
     private NamespacedKey eventItemUniqueToken;
     private NamespacedKey eventItemTypeToken;
@@ -211,9 +198,24 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "cosmetics.trails.interval-ticks", 4
         );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES
-        );
+        // Winter is intentionally global across every Overworld world and biome.
+        // Empty world/preservation lists mean all Overworld worlds and no biome exceptions.
+        if (!getConfig().getStringList("winter.worlds").isEmpty()) {
+            getConfig().set("winter.worlds", List.of());
+            changed = true;
+        }
+        if (!getConfig().getStringList("winter.preserve-biomes").isEmpty()) {
+            getConfig().set("winter.preserve-biomes", List.of());
+            changed = true;
+        }
+        if (getConfig().getBoolean("winter.force-snow-weather", true)) {
+            // GlobalSnowfallManager owns persistent weather save/restore.
+            changed |= ConfigMigration.replaceIfEquals(
+                    getConfig(), "winter.force-snow-weather", true, false
+            );
+        }
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.worlds", List.of());
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.preserve-biomes", List.of());
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.enabled", true);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.interval-ticks", 4);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.particles-per-player", 16);
