@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
-import java.util.TreeSet;
 
 /**
  * Stable marker for the biome-transforming parts of the winter configuration.
@@ -17,11 +16,10 @@ final class WinterBiomeSignature {
     private WinterBiomeSignature() {
     }
 
-    static String create(String targetBiome, String worldId, List<String> preservedBiomes) {
+    static String create(String targetBiome, String worldId) {
         StringBuilder canonical = new StringBuilder(VERSION).append('\n');
         appendValue(canonical, normalize(targetBiome));
         appendValue(canonical, normalize(worldId));
-        appendList(canonical, preservedBiomes);
 
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
