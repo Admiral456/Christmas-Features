@@ -19,7 +19,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
-    private WorldGiftManager giftManager;
+    private WorldGiftCleanup worldGiftCleanup;
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
@@ -48,7 +48,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
-        giftManager = new WorldGiftManager(this);
+        worldGiftCleanup = new WorldGiftCleanup(this);
         trailStudioBridge = new TrailStudioBridge(this);
         legacyGrinchCleanup = new LegacyGrinchCleanup(this);
         chatGamesBridge = new ChristmasChatGamesBridge(this);
@@ -56,7 +56,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(winterManager, this);
         getServer().getPluginManager().registerEvents(snowfallManager, this);
-        getServer().getPluginManager().registerEvents(giftManager, this);
+        getServer().getPluginManager().registerEvents(worldGiftCleanup, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
         getServer().getPluginManager().registerEvents(legacyGrinchCleanup, this);
         getServer().getPluginManager().registerEvents(chatGamesBridge, this);
@@ -76,7 +76,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager.start();
         snowfallManager.start();
-        giftManager.start();
+        worldGiftCleanup.start();
         cosmeticsManager.start();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
@@ -274,9 +274,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     public void onDisable() {
         // Keep cleanup independent: one failing optional integration must not
         // prevent the remaining managers from releasing tasks and player state.
-        shutdownSafely("náhodné vánoční dárky", () -> {
-            if (giftManager != null) giftManager.shutdown();
-        });
         shutdownSafely("zimní systém", () -> {
             if (winterManager != null) winterManager.shutdown();
         });
@@ -325,10 +322,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public NamespacedKey winterAppliedToken() {
         return winterAppliedToken;
-    }
-
-    public WorldGiftManager gifts() {
-        return giftManager;
     }
 
     public ActivityHud hud() {
