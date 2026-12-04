@@ -59,21 +59,61 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             case "gifts" -> handleGifts(sender, args);
             case "trail" -> handleTrail(sender, args);
             case "cosmetics" -> handleCosmetics(sender, args);
-            case "winter" -> {
-                if (args.length > 1 && args[1].equalsIgnoreCase("apply")) {
-                    if (plugin.winter().isManagedExternally()) {
-                        RewardCommands.send(plugin, sender, "§eZimní biomy spravuje ChristmasSeason. Použij /xmas biome convert-all <radius> <world> confirm.");
-                    } else if (!plugin.getConfig().getBoolean("winter.enabled", true)) {
-                        RewardCommands.send(plugin, sender, "§eZimní systém je vypnutý v config.yml. Nejprve nastav winter.enabled: true a bezpečně načti konfiguraci.");
-                    } else {
-                        plugin.winter().applyNow();
-                        RewardCommands.send(plugin, sender, "§aByly znovu zpracovány všechny právě načtené části světa. Nové oblasti se upraví automaticky.");
-                    }
-                } else RewardCommands.send(plugin, sender, "§ePoužití: /vanoce zima aplikovat");
-            }
+            case "winter" -> handleWinter(sender, args);
             default -> help(sender);
         }
         return true;
+    }
+
+    private void handleWinter(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            RewardCommands.send(plugin, sender,
+                    "§ePoužití: /vanoce zima zapnout|vypnout|stav|aplikovat");
+            return;
+        }
+
+        switch (args[1]) {
+            case "on", "off" -> {
+                boolean enabled = args[1].equals("on");
+                plugin.getConfig().set("snowfall.enabled", enabled);
+                plugin.getConfig().set("winter.force-snow-weather", enabled);
+                try {
+                    plugin.saveConfig();
+                } catch (RuntimeException exception) {
+                    RewardCommands.send(plugin, sender,
+                            "§cNastavení zimního režimu se nepodařilo uložit: " + exception.getMessage());
+                    return;
+                }
+
+                plugin.winter().refresh();
+                plugin.snowfall().refresh();
+                RewardCommands.send(plugin, sender, enabled
+                        ? "§aGlobální zimní režim byl zapnut. Vločky se zobrazují ve všech světech a biomech; počasí je vynuceno ve všech běžných světech."
+                        : "§aGlobální sněžení bylo vypnuto a původní počasí bylo obnoveno všude, kde ho spravoval Christmas Features.");
+
+                if (plugin.winter().isManagedExternally()) {
+                    RewardCommands.send(plugin, sender,
+                            "§ePoznámka: světy spravované pluginem ChristmasSeason zůstávají pod jeho správou. Jejich počasí vypni také v ChristmasSeason.");
+                }
+            }
+            case "status" -> RewardCommands.send(plugin, sender,
+                    plugin.snowfall().isEnabled()
+                            ? "§aGlobální zimní režim je zapnutý."
+                            : "§cGlobální zimní režim je vypnutý.")
+            ;
+            case "apply" -> {
+                if (plugin.winter().isManagedExternally()) {
+                    RewardCommands.send(plugin, sender, "§eZimní biomy spravuje ChristmasSeason. Použij /xmas biome convert-all <radius> <world> confirm.");
+                } else if (!plugin.getConfig().getBoolean("winter.enabled", true)) {
+                    RewardCommands.send(plugin, sender, "§eZimní systém biomů je vypnutý v config.yml. Nejprve nastav winter.enabled: true a bezpečně načti konfiguraci.");
+                } else {
+                    plugin.winter().applyNow();
+                    RewardCommands.send(plugin, sender, "§aByly znovu zpracovány všechny právě načtené části vybraných světů. Nové oblasti se upraví automaticky.");
+                }
+            }
+            default -> RewardCommands.send(plugin, sender,
+                    "§ePoužití: /vanoce zima zapnout|vypnout|stav|aplikovat");
+        }
     }
 
     private void handleGifts(CommandSender sender, String[] args) {
@@ -206,38 +246,43 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "§7ChristmasGift: "
                 + (giftPlugin ? "§aNačtený – původní loot a otevírání zapojené" : "§cNení načtený"));
         RewardCommands.send(plugin, sender, "§7Zimní svět: " + winterStatus);
-        RewardCommands.send(plugin, sender, "§7Sněžení: "
-                + (plugin.snowfall().isEnabled() ? "§aTrvalé ve všech světech a biomech" : "§cVypnuto"));
+        RewardCommands.send(plugin, sender, "§7Globální zima: "
+                + (plugin.snowfall().isEnabled() ? "§aZapnutá – vločky ve všech světech a počasí v běžných světech"
+                : "§cVypnutá"));
         RewardCommands.send(plugin, sender, "§7PlaceholderAPI: " + (papi ? "§aAno" : "§eNe")
                 + " §8| §7TrailStudio: " + trailStatus);
     }
 
     private void help(CommandSender sender) {
-        RewardCommands.send(plugin, sender, RewardCommands.brand(plugin) + " &8• &fPřehled příkazů");
-        RewardCommands.send(plugin, sender, "&f/vanoce stav &7— zobrazí stav vánočních funkcí");
-        RewardCommands.send(plugin, sender, "&f/vanoce dárky spawn [počet] &7— rozmístí dárky na bezpečná místa v okolí");
+        RewardCommands.send(plugin, sender, RewardCommands.brand(plugin) + " &8• &fPřehled příkazů Christmas Features");
+        RewardCommands.send(plugin, sender, "&f/vanoce pomoc &7— zobrazí tuto nápovědu");
+        RewardCommands.send(plugin, sender, "&f/vanoce příkazy &7— stejný přehled všech příkazů pluginu");
+        RewardCommands.send(plugin, sender, "&f/vanoce stav &7— stav dárků, zimy a volitelných integrací");
+        RewardCommands.send(plugin, sender, "&f/vanoce zima zapnout &7— zapne trvalé vločky a zimní počasí");
+        RewardCommands.send(plugin, sender, "&f/vanoce zima vypnout &7— vypne sněžení a obnoví původní počasí");
+        RewardCommands.send(plugin, sender, "&f/vanoce zima stav &7— zobrazí stav globální zimy");
+        RewardCommands.send(plugin, sender, "&f/vanoce zima aplikovat &7— znovu zpracuje právě načtené chunky vybraných světů");
+        RewardCommands.send(plugin, sender, "&f/vanoce dárky spawn [počet] &7— rozmístí 1 až 40 dárků v okolí");
         RewardCommands.send(plugin, sender, "&f/vanoce dárky schovat &7— odstraní dárky z načtených chunků");
-        RewardCommands.send(plugin, sender, "&f/traily &7— otevře nativní nabídku TrailStudio");
-        RewardCommands.send(plugin, sender, "&f/vanoce traily &7— otevře kolekci Trails v TrailStudio");
-        RewardCommands.send(plugin, sender, "&7Balíčky se náhodně objevují na povrchu i v jeskyních.");
-        RewardCommands.send(plugin, sender, "&f/vanoce kosmetika &7— otevře nabídku kosmetiky");
-        RewardCommands.send(plugin, sender, "&f/vanoce zima aplikovat &7— znovu zpracuje načtené části světa");
-        RewardCommands.send(plugin, sender, "&f/vanoce reload &7— bezpečně znovu načte nastavení pluginu");
-        RewardCommands.send(plugin, sender, "&f/vanoce obnovit &7— česká varianta příkazu reload");
-        RewardCommands.send(plugin, sender, "&8Příkazy pro správu vyžadují oprávnění christmas.admin.");
+        RewardCommands.send(plugin, sender, "&f/vanoce traily &7nebo &f/traily &7— otevře kolekci Trails v TrailStudio");
+        RewardCommands.send(plugin, sender, "&f/vanoce stopa odemknout <hráč> <id-efektu> &7— odemkne efekt TrailStudio hráči");
+        RewardCommands.send(plugin, sender, "&f/vanoce kosmetika &7— otevře vlastní nabídku kosmetiky");
+        RewardCommands.send(plugin, sender, "&f/vanoce kosmetika <hráč> [štítek|stopa|čepice] &7— otevře nabídku jinému hráči");
+        RewardCommands.send(plugin, sender, "&f/vanoce reload &7nebo &f/vanoce obnovit &7— bezpečně znovu načte konfiguraci");
+        RewardCommands.send(plugin, sender, "&8Správní příkazy vyžadují oprávnění christmas.admin.");
     }
 
     private String[] normalizeArguments(String[] input) {
         if (input == null || input.length == 0) return input == null ? new String[0] : input;
         String[] args = input.clone();
         args[0] = switch (args[0].toLowerCase(Locale.ROOT)) {
-            case "pomoc", "napoveda", "nápověda" -> "help";
+            case "pomoc", "napoveda", "nápověda", "prikazy", "příkazy", "commands" -> "help";
             case "stav" -> "status";
             case "darky", "dárky", "gift", "gifts" -> "gifts";
             case "kosmetika" -> "cosmetics";
             case "stopa", "stopy", "trail" -> "trail";
             case "obnovit", "reload" -> "reload";
-            case "zima" -> "winter";
+            case "zima", "winter", "snih", "sníh", "snow" -> "winter";
             default -> args[0].toLowerCase(Locale.ROOT);
         };
         if (args.length > 1) {
@@ -257,6 +302,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 };
                 case "winter" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
                     case "aplikovat", "pouzit", "použít", "apply" -> "apply";
+                    case "zapnout", "start", "on" -> "on";
+                    case "vypnout", "stop", "off" -> "off";
+                    case "stav", "status" -> "status";
                     default -> args[1].toLowerCase(Locale.ROOT);
                 };
                 case "cosmetics" -> {
@@ -277,9 +325,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String[] normalized = normalizeArguments(args);
         List<String> suggestions = new ArrayList<>();
         if (args.length == 1) {
-            return filter(List.of("pomoc", "stav", "dárky", "traily", "kosmetika", "stopa",
-                    "zima", "obnovit", "help", "status",
-                    "gifts", "trail", "cosmetics", "winter", "reload"), args[0]);
+            return filter(List.of("pomoc", "příkazy", "prikazy", "commands", "stav", "dárky", "traily", "kosmetika", "stopa",
+                    "zima", "sníh", "snih", "obnovit", "help", "status",
+                    "gifts", "trail", "cosmetics", "winter", "snow", "reload"), args[0]);
         }
         if (args.length == 2) {
             return switch (normalized[0]) {
@@ -287,7 +335,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 case "trail" -> filter(List.of("otevřít", "open"), args[1]);
                 case "cosmetics" -> Bukkit.getOnlinePlayers().stream().map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
-                case "winter" -> filter(List.of("aplikovat", "apply"), args[1]);
+                case "winter" -> filter(List.of("zapnout", "vypnout", "stav", "aplikovat",
+                        "on", "off", "status", "apply"), args[1]);
                 default -> suggestions;
             };
         }
