@@ -1,6 +1,6 @@
-# Christmas Features 1.6.3 — Paper/Purpur 1.21.10
+# Christmas Features 1.6.4 — Paper/Purpur 1.21.10
 
-Vánoční atmosféra, autentické dárky ChristmasGift, 50 českých ChatGames otázek, barevné kosmetické štítky a nepřetržité vizuální sněžení pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
+Vánoční atmosféra, autentické dárky ChristmasGift, 50 českých ChatGames otázek, barevné kosmetické štítky a globální zimní režim pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
 ## Funkce
 
@@ -12,7 +12,9 @@ Vánoční atmosféra, autentické dárky ChristmasGift, 50 českých ChatGames 
 - **Odměna ChatGames:** za správnou odpověď se vydá 1× existující ExcellentCrates klíč `diamond_klíč`. Žádný nový klíč se nevytváří.
 - **TrailStudio:** vánoční nabídka otevírá nativní kolekci Trails a přiděluje oprávnění `trailstudio.category.trail`.
 - **Kosmetické štítky:** krátké názvy s odpovídající barvou a jemnými přechody: Vánoce, Smaragd, Vločka, Zlato, Rubín, Jantar, Hvězda, Polární záře, Led a Půlnoc. Prémiové varianty zůstávají označené oprávněním VIP.
-- **Trvalé sněžení:** vločky se zobrazují kolem online hráčů ve všech světech a biomech. Výchozí hustota je 16 částic na hráče každé 4 ticků. V interiérech a jeskyních se efekt při zapnuté volbě `outdoor-only` nezobrazuje.
+- **Globální zimní režim:** vločky se zobrazují kolem online hráčů ve všech světech a biomech. Ve všech běžných (Overworld) světech se vynucuje trvalé počasí bez bouřky; vločky vytvářejí zimní vzhled i v teplých biomech. Výchozí hustota je 16 částic na hráče každé 4 ticků. V interiérech a jeskyních se efekt při `outdoor-only: true` nezobrazuje.
+- **Bezpečné vypnutí:** původní počasí každého světa spravovaného globálním režimem se uloží do `snowfall-weather.yml` a při vypnutí obnoví. Záloha přežije i neočekávaný pád serveru.
+- **Zimní biomy:** převod biomů je samostatný a řídí se seznamem `winter.worlds`. Příkaz `/vanoce zima aplikovat` zpracuje pouze načtené chunky vybraných světů; nevynucuje načítání vzdálených oblastí.
 - **Zimní svět:** volitelně upravuje biomy ve vybraných světech; pokud biomy spravuje ChristmasSeason, vlastní úpravy se automaticky nepoužijí.
 
 ## Požadavky
@@ -61,15 +63,33 @@ ChristmasFeatures zachovává originální předmět ChristmasGift. Český náz
 
 | Příkaz | Co provede |
 |---|---|
-| /vanoce pomoc | Přehled příkazů |
-| /vanoce stav | Stav dárků, sněžení, zimního světa a integrací |
-| /vanoce darky spawn [počet] | Rozmístí dárky na bezpečná místa (1–40) |
+| /vanoce pomoc nebo /vanoce příkazy | Zobrazí úplný přehled příkazů Christmas Features |
+| /vanoce stav | Stav dárků, globální zimy a integrací |
+| /vanoce zima zapnout | Zapne vločky ve všech světech a zimní počasí ve všech běžných světech |
+| /vanoce zima vypnout | Vypne globální sněžení a obnoví původní počasí, které plugin spravoval |
+| /vanoce zima stav | Zobrazí stav globálního zimního režimu |
+| /vanoce zima aplikovat | Znovu zpracuje načtené chunky světů uvedených v `winter.worlds` |
+| /vanoce darky spawn [počet] | Rozmístí 1 až 40 dárků na bezpečná místa v okolí hráče |
 | /vanoce darky schovat | Odstraní dárky z načtených chunků |
-| /vanoce traily | Otevře kolekci Trails v TrailStudio |
-| /trails | Nativní nabídka TrailStudio |
-| /vanoce kosmetika | Nabídka kosmetiky |
-| /vanoce zima aplikovat | Znovu zpracuje právě načtené chunky |
-| /vanoce reload | Bezpečně znovu načte nastavení |
+| /vanoce traily nebo /traily | Otevře kolekci Trails v TrailStudio |
+| /vanoce stopa odemknout <hráč> <id-efektu> | Odemkne efekt TrailStudio hráči |
+| /vanoce kosmetika | Otevře vlastní nabídku kosmetiky |
+| /vanoce kosmetika <hráč> [štítek|stopa|čepice] | Otevře nabídku kosmetiky jinému hráči |
+| /vanoce reload nebo /vanoce obnovit | Bezpečně znovu načte konfiguraci |
+
+## Globální zimní režim
+
+Režim je po instalaci ve výchozím stavu zapnutý. Stav se ukládá do `config.yml`, takže zůstane zachovaný i po restartu serveru. V chatu nebo konzoli použij:
+
+- `/vanoce zima zapnout` – aktivuje padající vločky a trvalé zimní počasí.
+- `/vanoce zima vypnout` – zastaví efekt a obnoví počasí, které bylo před aktivací.
+- `/vanoce zima stav` – ukáže, zda je režim aktivní.
+
+Vločky se vykreslují u online hráčů ve všech dimenzích a biomech. Skutečné počasí se vynucuje v běžných světech (Overworld); Nether a End nemají standardní systém deště. V teplých biomech se může počasí projevit jako déšť, ale částice pluginu kolem hráčů vytvářejí sněžení. Volba `snowfall.outdoor-only` určuje, zda se vločky zobrazují také v interiérech a jeskyních.
+
+Původní počasí světů, které přebírá globální režim, se ukládá do `plugins/ChristmasFeatures/snowfall-weather.yml`. Po vypnutí se obnoví. Pokud svět spravuje externí plugin ChristmasSeason, jeho počasí zůstává pod kontrolou ChristmasSeason.
+
+Změna biomů je oddělená od globálního sněžení. V `winter.worlds` jsou vyjmenované světy, jejichž načtené a nově načítané chunky může plugin převádět na zimní biome. Tato změna biomu sama o sobě není automaticky vrácena příkazem `/vanoce zima vypnout`.
 
 ## Nastavení dárků
 
