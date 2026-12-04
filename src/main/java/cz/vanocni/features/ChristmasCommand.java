@@ -33,7 +33,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         boolean publicStatus = args[0].equalsIgnoreCase("status");
         boolean publicTrailAction = args[0].equalsIgnoreCase("trail") && args.length >= 2
                 && args[1].equalsIgnoreCase("open");
-        if (!publicCosmetics && !publicStatus && !publicTrailAction
+        boolean publicWinterStatus = args[0].equalsIgnoreCase("winter") && args.length >= 2
+                && args[1].equalsIgnoreCase("status");
+        if (!publicCosmetics && !publicStatus && !publicTrailAction && !publicWinterStatus
                 && !sender.hasPermission("christmas.admin")) {
             RewardCommands.send(plugin, sender, "§cNa tento příkaz nemáš oprávnění.");
             return true;
@@ -255,6 +257,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
 
     private void help(CommandSender sender) {
         RewardCommands.send(plugin, sender, RewardCommands.brand(plugin) + " &8• &fPřehled příkazů Christmas Features");
+        RewardCommands.send(plugin, sender, "&7Základní aliasy: &f/christmas, /vanocni, /xfeatures &7= &f/vanoce");
         RewardCommands.send(plugin, sender, "&f/vanoce pomoc &7— zobrazí tuto nápovědu");
         RewardCommands.send(plugin, sender, "&f/vanoce příkazy &7— stejný přehled všech příkazů pluginu");
         RewardCommands.send(plugin, sender, "&f/vanoce stav &7— stav dárků, zimy a volitelných integrací");
@@ -265,6 +268,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/vanoce dárky spawn [počet] &7— rozmístí 1 až 40 dárků v okolí");
         RewardCommands.send(plugin, sender, "&f/vanoce dárky schovat &7— odstraní dárky z načtených chunků");
         RewardCommands.send(plugin, sender, "&f/vanoce traily &7nebo &f/traily &7— otevře kolekci Trails v TrailStudio");
+        RewardCommands.send(plugin, sender, "&7Alias pro /traily: &f/vanocni-traily");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa odemknout <hráč> <id-efektu> &7— odemkne efekt TrailStudio hráči");
         RewardCommands.send(plugin, sender, "&f/vanoce kosmetika &7— otevře vlastní nabídku kosmetiky");
         RewardCommands.send(plugin, sender, "&f/vanoce kosmetika <hráč> [štítek|stopa|čepice] &7— otevře nabídku jinému hráči");
@@ -332,7 +336,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2) {
             return switch (normalized[0]) {
                 case "gifts" -> filter(List.of("spawn", "schovat"), args[1]);
-                case "trail" -> filter(List.of("otevřít", "open"), args[1]);
+                case "trail" -> filter(List.of("otevřít", "open", "odemknout", "give"), args[1]);
                 case "cosmetics" -> Bukkit.getOnlinePlayers().stream().map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
                 case "winter" -> filter(List.of("zapnout", "vypnout", "stav", "aplikovat",
