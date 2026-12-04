@@ -28,7 +28,7 @@ Vánoční atmosféra, 50 českých ChatGames otázek, barevné kosmetické št�
     python scripts/check_item_contract.py
     python scripts/check_itemsadder_overlay.py --source resourcepack/assets --output target/Christmas-Features-1.21.10/ItemsAdder/contents/christmasfeatures/resourcepack/assets
 
-GitHub Actions ověřuje Java/Python testy, soubory resource packu, ItemsAdder overlay a start pluginu na čistém Paper 1.21.10. Čistý Paper smoke test neobsahuje skutečné JARy ChristmasGift, ChatGames ani ExcellentCrates; jejich živé propojení se proto musí potvrdit na tvé instalaci.
+GitHub Actions ověřuje Java/Python testy, soubory resource packu, ItemsAdder overlay a start pluginu na čistém Paper 1.21.10. Čistý Paper smoke test neobsahuje skutečné JARy ChatGames ani ExcellentCrates; jejich živé propojení se proto musí potvrdit na tvé instalaci.
 
 ## Instalace
 
