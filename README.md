@@ -12,10 +12,10 @@ Vánoční atmosféra, autentické dárky ChristmasGift, 50 českých ChatGames 
 - **Odměna ChatGames:** za správnou odpověď se vydá 1× existující ExcellentCrates klíč `diamond_klíč`. Žádný nový klíč se nevytváří.
 - **TrailStudio:** vánoční nabídka otevírá nativní kolekci Trails a přiděluje oprávnění `trailstudio.category.trail`.
 - **Kosmetické štítky:** krátké názvy s odpovídající barvou a jemnými přechody: Vánoce, Smaragd, Vločka, Zlato, Rubín, Jantar, Hvězda, Polární záře, Led a Půlnoc. Prémiové varianty zůstávají označené oprávněním VIP.
-- **Globální zimní režim:** vločky se zobrazují kolem online hráčů ve všech světech a biomech. Ve všech běžných (Overworld) světech se vynucuje trvalé počasí bez bouřky; vločky vytvářejí zimní vzhled i v teplých biomech. Výchozí hustota je 16 částic na hráče každé 4 ticků. V interiérech a jeskyních se efekt při `outdoor-only: true` nezobrazuje.
-- **Bezpečné vypnutí:** původní počasí každého světa spravovaného globálním režimem se uloží do `snowfall-weather.yml` a při vypnutí obnoví. Záloha přežije i neočekávaný pád serveru.
-- **Zimní biomy:** převod biomů je samostatný a řídí se seznamem `winter.worlds`. Příkaz `/vanoce zima aplikovat` zpracuje pouze načtené chunky vybraných světů; nevynucuje načítání vzdálených oblastí.
-- **Zimní svět:** volitelně upravuje biomy ve vybraných světech; pokud biomy spravuje ChristmasSeason, vlastní úpravy se automaticky nepoužijí.
+- **Kompletně zimní Overworld:** každý biome v každém světě Overworldu se převádí na `SNOWY_PLAINS`, včetně hor, oceánů, jeskyní a všech výškových úrovní. Výjimky pro žádný biome nezůstávají.
+- **Sněžení pouze v Overworldu:** částice se vykreslují kolem online hráčů pouze v Overworldu. Skutečné počasí se udržuje bez bouřek; protože jsou biomy studené, srážky se zobrazují jako sníh. Nether a End se nijak neupravují a částice se tam neposílají.
+- **Postupné zpracování chunků:** při zapnutí se zpracují všechny právě načtené chunky Overworldu a každý další chunk při prvním načtení. Plugin nenačítá vzdálené chunky násilím; tím se vyhne neřízenému zatížení serveru.
+- **Bezpečné vypnutí:** původní počasí Overworldu se uloží do `snowfall-weather.yml` a při vypnutí obnoví. Záloha přežije i neočekávaný pád serveru. Již převedené biomy zůstávají zimní i po vypnutí režimu.
 
 ## Požadavky
 
@@ -65,10 +65,10 @@ ChristmasFeatures zachovává originální předmět ChristmasGift. Český náz
 |---|---|
 | /vanoce pomoc nebo /vanoce příkazy | Zobrazí úplný přehled příkazů Christmas Features |
 | /vanoce stav | Stav dárků, globální zimy a integrací |
-| /vanoce zima zapnout | Zapne vločky ve všech světech a zimní počasí ve všech běžných světech |
-| /vanoce zima vypnout | Vypne globální sněžení a obnoví původní počasí, které plugin spravoval |
+| /vanoce zima zapnout | Zapne zimu ve všech biomech a světech Overworldu |
+| /vanoce zima vypnout | Vypne sněžení a obnoví původní počasí; biomy zůstanou zimní |
 | /vanoce zima stav | Zobrazí stav globálního zimního režimu |
-| /vanoce zima aplikovat | Znovu zpracuje načtené chunky světů uvedených v `winter.worlds` |
+| /vanoce zima aplikovat | Znovu zařadí všechny právě načtené chunky Overworldu k převodu |
 | /vanoce darky spawn [počet] | Rozmístí 1 až 40 dárků na bezpečná místa v okolí hráče |
 | /vanoce darky schovat | Odstraní dárky z načtených chunků |
 | /vanoce traily nebo /traily | Otevře kolekci Trails v TrailStudio |
@@ -85,11 +85,15 @@ Režim je po instalaci ve výchozím stavu zapnutý. Stav se ukládá do `config
 - `/vanoce zima vypnout` – zastaví efekt a obnoví počasí, které bylo před aktivací.
 - `/vanoce zima stav` – ukáže, zda je režim aktivní.
 
-Vločky se vykreslují u online hráčů ve všech dimenzích a biomech. Skutečné počasí se vynucuje v běžných světech (Overworld); Nether a End nemají standardní systém deště. V teplých biomech se může počasí projevit jako déšť, ale částice pluginu kolem hráčů vytvářejí sněžení. Volba `snowfall.outdoor-only` určuje, zda se vločky zobrazují také v interiérech a jeskyních.
+Zimní režim se týká výhradně Overworldu. Nether a End jsou zcela vynechány: nemění se jejich biomy ani počasí a plugin v nich nevytváří sněhové částice.
 
-Původní počasí světů, které přebírá globální režim, se ukládá do `plugins/ChristmasFeatures/snowfall-weather.yml`. Po vypnutí se obnoví. Pokud svět spravuje externí plugin ChristmasSeason, jeho počasí zůstává pod kontrolou ChristmasSeason.
+Každý 3D biome cell v Overworldu se přepíše na `minecraft:snowy_plains`. To platí i pro hory, oceány, podzemní jeskyně a všechny výškové úrovně. Terén a bloky se nemažou ani nepřestavují, ale původní identita biomu se změní; tím se mohou změnit také biome-dependentní vlastnosti, například spawn pravidla.
 
-Změna biomů je oddělená od globálního sněžení. V `winter.worlds` jsou vyjmenované světy, jejichž načtené a nově načítané chunky může plugin převádět na zimní biome. Tato změna biomu sama o sobě není automaticky vrácena příkazem `/vanoce zima vypnout`.
+V konfiguraci `winter.worlds: []` znamená všechny světy prostředí Overworld. `winter.preserve-biomes: []` znamená, že žádný biome není chráněný před převodem. Při migraci starší konfigurace plugin tyto volby automaticky upraví. Nová verze značky biomu vynutí opětovné zpracování starších načtených chunků.
+
+Chunky se zpracovávají postupně podle `winter.chunks-per-tick` (výchozí 1, maximum 4). Po startu se zařadí všechny již načtené chunky a každý další chunk se převede při načtení. Plugin záměrně nenačítá celý svět násilím; dosud nenačtené oblasti se stanou zimními, až se poprvé načtou. `/vanoce zima aplikovat` znovu zařadí právě načtené chunky.
+
+Částice se zobrazují kolem online hráčů pouze v Overworldu. Při `snowfall.outdoor-only: true` se nezobrazují pod střechou ani v jeskyních; při `false` se budou zobrazovat i uvnitř. Počasí Overworldu se ukládá do `plugins/ChristmasFeatures/snowfall-weather.yml` a příkaz vypnutí obnoví původní počasí. Již převedené biomy se po vypnutí nevracejí, zůstávají zasněžené.
 
 ## Nastavení dárků
 
