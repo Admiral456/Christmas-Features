@@ -1,5 +1,6 @@
 package cz.vanocni.features;
 
+import org.bukkit.World;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,6 +20,13 @@ class GlobalSnowfallManagerTest {
     void emptyWorldListSelectsOnlyNormalEnvironmentWorlds() {
         assertTrue(GlobalSnowfallManager.isConfiguredWinterWorld("world", List.of(), true));
         assertFalse(GlobalSnowfallManager.isConfiguredWinterWorld("world_the_end", List.of(), false));
+    }
+
+    @Test
+    void snowfallEnvironmentIsRestrictedToOverworld() {
+        assertTrue(WinterManager.isOverworldEnvironment(World.Environment.NORMAL));
+        assertFalse(WinterManager.isOverworldEnvironment(World.Environment.NETHER));
+        assertFalse(WinterManager.isOverworldEnvironment(World.Environment.THE_END));
     }
 
     @Test
