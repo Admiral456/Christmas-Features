@@ -263,7 +263,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String[] normalized = normalizeArguments(args);
         List<String> suggestions = new ArrayList<>();
         if (args.length == 1) {
-            return filter(List.of("pomoc", "příkazy", "prikazy", "commands", "stav", "traily", "kosmetika", "stopaร
+            return filter(List.of("pomoc", "příkazy", "prikazy", "commands", "stav", "traily", "kosmetika", "stopa",
                     "zima", "sníh", "snih", "obnovit", "help", "status",
                     "trail", "cosmetics", "winter", "snow", "reload"), args[0]);
         }
