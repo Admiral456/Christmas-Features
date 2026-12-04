@@ -68,6 +68,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         cosmeticsManager = new CosmeticsManager(this);
 
         getServer().getPluginManager().registerEvents(winterManager, this);
+        getServer().getPluginManager().registerEvents(snowfallManager, this);
         getServer().getPluginManager().registerEvents(giftManager, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
         getServer().getPluginManager().registerEvents(legacyGrinchCleanup, this);
