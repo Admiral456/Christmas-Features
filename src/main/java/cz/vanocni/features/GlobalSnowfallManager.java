@@ -64,7 +64,8 @@ public final class GlobalSnowfallManager implements Listener {
         particleTask = Bukkit.getScheduler().runTaskTimer(plugin, this::spawnSnowfall, 1L, interval);
         weatherTask = Bukkit.getScheduler().runTaskTimer(plugin, this::forceWeather,
                 WEATHER_REFRESH_TICKS, WEATHER_REFRESH_TICKS);
-        plugin.getLogger().info("Trvalé sněžení je zapnuté pro všechny světy a biomy; zimní počasí je vynuceno ve všech běžných světech.");
+        plugin.getLogger().info("Trvalé sněžení je zapnuté pro všechny světy a biomy.");
+        plugin.getLogger().info("Zimní počasí je vynuceno ve všech běžných světech.");
     }
 
     public boolean isEnabled() {
