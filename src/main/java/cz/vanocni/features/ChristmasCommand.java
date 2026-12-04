@@ -79,7 +79,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 boolean enabled = args[1].equals("on");
                 plugin.getConfig().set("snowfall.enabled", enabled);
                 plugin.getConfig().set("winter.enabled", enabled);
-                plugin.getConfig().set("winter.force-snow-weather", enabled);
+                // GlobalSnowfallManager owns persistent weather save/restore.
+                plugin.getConfig().set("winter.force-snow-weather", false);
                 try {
                     plugin.saveConfig();
                 } catch (RuntimeException exception) {
@@ -91,7 +92,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 plugin.winter().refresh();
                 plugin.snowfall().refresh();
                 RewardCommands.send(plugin, sender, enabled
-                        ? "§aGlobální zimní režim byl zapnut. Vločky se zobrazují ve všech světech a biomech; počasí je vynuceno ve všech běžných světech."
+                        ? "§aZimní režim Overworldu byl zapnut. Všechny biomy se převádějí na zasněžené pláně a sněží pouze v Overworldu."
                         : "§aGlobální zima byla vypnuta a původní počasí obnoveno. Již převedené zimní biomy zůstávají beze změny.");
 
                 if (plugin.winter().isManagedExternally()) {
@@ -249,7 +250,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 + (giftPlugin ? "§aNačtený – původní loot a otevírání zapojené" : "§cNení načtený"));
         RewardCommands.send(plugin, sender, "§7Zimní svět: " + winterStatus);
         RewardCommands.send(plugin, sender, "§7Globální zima: "
-                + (plugin.snowfall().isEnabled() ? "§aZapnutá – vločky ve všech světech a počasí v běžných světech"
+                + (plugin.snowfall().isEnabled() ? "§aZapnutá – pouze Overworld, všechny biomy zimní"
                 : "§cVypnutá"));
         RewardCommands.send(plugin, sender, "§7PlaceholderAPI: " + (papi ? "§aAno" : "§eNe")
                 + " §8| §7TrailStudio: " + trailStatus);
@@ -261,7 +262,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         RewardCommands.send(plugin, sender, "&f/vanoce pomoc &7— zobrazí tuto nápovědu");
         RewardCommands.send(plugin, sender, "&f/vanoce příkazy &7— stejný přehled všech příkazů pluginu");
         RewardCommands.send(plugin, sender, "&f/vanoce stav &7— stav dárků, zimy a volitelných integrací");
-        RewardCommands.send(plugin, sender, "&f/vanoce zima zapnout &7— zapne trvalé vločky a zimní počasí");
+        RewardCommands.send(plugin, sender, "&f/vanoce zima zapnout &7— zapne zimu ve všech biomech Overworldu");
         RewardCommands.send(plugin, sender, "&f/vanoce zima vypnout &7— vypne globální zimu a obnoví původní počasí");
         RewardCommands.send(plugin, sender, "&f/vanoce zima stav &7— zobrazí stav globální zimy");
         RewardCommands.send(plugin, sender, "&f/vanoce zima aplikovat &7— znovu zpracuje právě načtené chunky vybraných světů");
