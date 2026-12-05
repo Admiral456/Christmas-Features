@@ -5,7 +5,7 @@ Vánoční atmosféra, vánoční ChatGames, Grinchovo NPC, kosmetické efekty a
 ## Funkce
 
 - **Grinch NPC a menu:** Grinch informuje hráče o náhodných dárcích, kosmetice a trailech.
-- **Vánoční ChatGames:** 26 připravených těžších otázek z matematiky, Minecraftu a Vánoc; první správná odpověď získá Diamond Key.
+- **Vánoční ChatGames:** 50 původních otázek o českých vánočních tradicích, koledách, osobnostech a betlémech. Kola i vyhodnocení zajišťuje externí plugin ChatGames; vítěz získá jeden Diamond Key.
 - **Vánoční traily:** 7 běžných a 10 VIP efektů; částice se vykreslují na serveru, bez OptiFine a klientských modů.
 - **Trvalé sněžení:** vizuální vločky pro online hráče ve všech světech a biomech. Samotný efekt nemění terén.
 - **Zimní svět:** volitelně upravuje biomy ve vybraných světech; pokud biomy spravuje ChristmasSeason, vlastní úpravy se automaticky nepoužijí.
@@ -55,9 +55,20 @@ Soutěžní systém s časovačem, ozdobami a event HUD byl z aktivní verze ods
 
 ## ChatGames
 
-V `plugins/ChristmasFeatures/config.yml` upravíš `chatgames.auto-start.enabled`, `chatgames.auto-start.interval-minutes` (1 minuta až 7 dní), `chatgames.duration-seconds` (15 sekund až 1 hodina) a otázky v `chatgames.tasks`. Výchozí banka obsahuje 26 otázek: matematické úlohy, Minecraft znalosti a několik vánočních otázek.
+ChristmasFeatures navazuje na původní integraci s externím pluginem **ChatGames**. Při načtení připraví hru `trivia` do `plugins/ChatGames/games/trivia.yml`; samotné spouštění kol, časovač a vyhodnocení odpovědí zůstává na pluginu ChatGames.
 
-Odměna se nastavuje v `cosmetics.chatgames.winner-commands`. Výchozí příkaz udělí vítězi jeden klíč ExcellentCrates `diamond_key`. Prefix ChatGames vychází z `messages.prefix`. Při aktualizaci se vlastní otázky, odpovědi a aliasy zachovají.
+V `plugins/ChristmasFeatures/config.yml` upravíš:
+
+- `chatgames.enabled` – automatické spouštění soutěže
+- `chatgames.interval-minutes` – interval automatického kola v minutách
+- `chatgames.minimum-players` – minimální počet hráčů
+- `chatgames.duration-seconds` – délku na zodpovězení otázky
+- `chatgames.reward-commands` – příkaz odměny; placeholdery `{player}` a `{key}`
+- `chatgames.questions` – všech 50 původních dvojic `[otázka, odpověď]`
+
+Výchozí banka je převzatá z původního JARu a zachovává původní české vánoční otázky i varianty správných odpovědí (například „zlaté prase“ pro „zlaté prasátko“). Výchozí odměnou je pouze jeden existující klíč ExcellentCrates `diamond_key`. Plugin žádný nový klíč nevytváří. Pokud už v `plugins/ChatGames/games/trivia.yml` existuje jiná hra, ChristmasFeatures ji před převzetím názvu `trivia` zazálohuje.
+
+Správu manuálního spuštění a zastavení lze provést přes `/vanoce chat spustit` a `/vanoce chat zastavit`. Prefix zpráv se řídí existujícím `messages.prefix`.
 
 ChristmasFeatures už negeneruje ani nesbírá dárky. Tuto funkci zajišťuje samostatný plugin.
 
