@@ -37,7 +37,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
-    private ChatGameManager chatGameManager;
+    private ChristmasChatGamesBridge chatGamesBridge;
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
@@ -68,14 +68,14 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
         trailStudioBridge = new TrailStudioBridge(this);
-        chatGameManager = new ChatGameManager(this);
+        chatGamesBridge = new ChristmasChatGamesBridge(this);
         grinchMenuManager = new GrinchMenuManager(this);
         grinchNpcManager = new GrinchNpcManager(this);
         cosmeticsManager = new CosmeticsManager(this);
 
         getServer().getPluginManager().registerEvents(winterManager, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
-        getServer().getPluginManager().registerEvents(chatGameManager, this);
+        getServer().getPluginManager().registerEvents(chatGamesBridge, this);
         getServer().getPluginManager().registerEvents(grinchMenuManager, this);
         getServer().getPluginManager().registerEvents(grinchNpcManager, this);
         getServer().getPluginManager().registerEvents(cosmeticsManager, this);
@@ -94,7 +94,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         winterManager.start();
         snowfallManager.start();
         cosmeticsManager.start();
-        chatGameManager.startScheduler();
+        chatGamesBridge.startScheduler();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
         } else {
@@ -200,28 +200,34 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "cosmetics.trails.interval-ticks", 4
         );
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.auto-start.enabled", true);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.auto-start.interval-minutes", 20);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.duration-seconds", 75);
-        changed |= ConfigMigration.replaceIfEquals(
-                getConfig(), "cosmetics.chatgames.winner-commands",
-                List.of("give %player% emerald 3", "experience add %player% 12 points"),
-                List.of("crate key give %player% diamond_key 1")
+        if (!getConfig().isSet("chatgames.enabled")) {
+            getConfig().set("chatgames.enabled", getConfig().getBoolean("chatgames.auto-start.enabled", true));
+            changed = true;
+        }
+        if (!getConfig().isSet("chatgames.interval-minutes")) {
+            getConfig().set("chatgames.interval-minutes",
+                    getConfig().getInt("chatgames.auto-start.interval-minutes", 20));
+            changed = true;
+        }
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.minimum-players", 1);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.duration-seconds", 60);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "chatgames.reward-commands",
+                List.of("crate key give {player} diamond_key 1")
         );
         changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "cosmetics.chatgames.winner-commands",
-                List.of("crate key give %player% diamond_key 1")
+                getConfig(), "integrations.chatgames.diamond-key-name", "Diamond Key"
         );
-        changed |= ConfigMigration.removeIfEquals(
-                getConfig(), "cosmetics.chatgames.vip-winner-commands",
-                List.of("give %player% emerald 2", "give %player% gold_ingot 2")
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.diamond-key-id", "diamond_key"
         );
-        changed |= ConfigMigration.removeIfEquals(
-                getConfig(), "cosmetics.chatgames.trailstudio-effect", "wings-ice-dragon"
+        changed |= ConfigMigration.replaceIfEquals(
+                getConfig(), "integrations.chatgames.diamond-key-id", "diamond_klíč", "diamond_key"
         );
-        changed |= ConfigMigration.removeIfEquals(
-                getConfig(), "cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star"
-        );
+        // Remove the assistant-added native question bank and old reward paths.
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "chatgames.tasks");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "chatgames.auto-start");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.chatgames");
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES
         );
@@ -263,11 +269,11 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         if (defaultsStream != null) {
             try (Reader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
                 YamlConfiguration defaults = YamlConfiguration.loadConfiguration(reader);
-                changed |= ConfigMigration.replaceKnownIncorrectChatGameBank(getConfig(), defaults);
-                changed |= ConfigMigration.removeKnownIncorrectChatGameAdditions(getConfig());
-                changed |= ConfigMigration.mergeMissingChatGameTasks(getConfig(), defaults);
+                changed |= ConfigMigration.setDefaultIfMissing(
+                        getConfig(), "chatgames.questions", defaults.get("chatgames.questions")
+                );
             } catch (Exception exception) {
-                getLogger().warning("Výchozí otázky ChatGames se nepodařilo sloučit: " + exception.getMessage());
+                getLogger().warning("Výchozí otázky ChatGames se nepodařilo načíst: " + exception.getMessage());
             }
         }
         if (changed) {
@@ -298,7 +304,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
             if (cosmeticsManager != null) cosmeticsManager.shutdown();
         });
         shutdownSafely("vánoční ChatGames", () -> {
-            if (chatGameManager != null) chatGameManager.shutdown();
+            if (chatGamesBridge != null) chatGamesBridge.shutdown();
         });
         shutdownSafely("PlaceholderAPI integrace", () -> {
             if (placeholderExpansion != null && placeholderExpansion.isRegistered()) {
@@ -355,8 +361,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         return eventManager;
     }
 
-    public ChatGameManager chatGames() {
-        return chatGameManager;
+    public ChristmasChatGamesBridge chatGames() {
+        return chatGamesBridge;
     }
 
     public TrailStudioBridge trailStudio() {
