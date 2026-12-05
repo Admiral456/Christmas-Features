@@ -1,11 +1,11 @@
-# Christmas Features 1.6.6 — Paper/Purpur 1.21.10
+# Christmas Features 1.6.7 — Paper/Purpur 1.21.10
 
 Vánoční atmosféra, 50 českých ChatGames otázek, barevné kosmetické štítky a globální zimní režim pro Minecraft Java 1.21.10. Plugin se sestavuje pro **Java 21**.
 
 ## Funkce
 
-- **ChatGames:** 50 náročnějších otázek o českých Vánocích, tradicích, hudbě a betlémech. Odpovědi se normalizují bez ohledu na velikost písmen, diakritiku a opakované mezery. Opravená odpověď se předá standardní hře `trivia`.
-- **Odměna ChatGames:** za správnou odpověď se vydá 1× existující ExcellentCrates klíč `diamond_klíč`. Žádný nový klíč se nevytváří.
+- **ChatGames:** 50 českých vánočních otázek je přímo v `config.yml` a lze je upravovat. Nastavuje se interval automatických kol, minimální počet hráčů, čas na odpověď, zprávy i konzolové odměny. Odpovědi se normalizují bez ohledu na velikost písmen, diakritiku a opakované mezery.
+- **Odměny ChatGames:** výchozí odměna je 1× existující ExcellentCrates klíč `diamond_klíč`. V `integrations.chatgames.reward-commands` lze přidat nebo nahradit libovolné příkazy používající placeholder `{player}`.
 - **TrailStudio:** vánoční nabídka otevírá nativní kolekci Trails a přiděluje oprávnění `trailstudio.category.trail`.
 - **Kosmetické štítky:** krátké názvy s odpovídající barvou a jemnými přechody: Vánoce, Smaragd, Vločka, Zlato, Rubín, Jantar, Hvězda, Polární záře, Led a Půlnoc. Prémiové varianty zůstávají označené oprávněním VIP.
 - **Kompletně zimní Overworld:** každý biome v každém světě Overworldu se převádí na `SNOWY_PLAINS`, včetně hor, oceánů, jeskyní a všech výškových úrovní. Výjimky pro žádný biome nezůstávají.
@@ -17,8 +17,8 @@ Vánoční atmosféra, 50 českých ChatGames otázek, barevné kosmetické št�
 
 - Paper nebo kompatibilní Purpur **1.21.10**
 - **Java 21**
-- ExcellentCrates pro odměnu Diamond key
 - ChatGames pro vánoční znalostní hru
+- ExcellentCrates je potřeba pouze pro výchozí odměnu `cratekey`; při použití vlastních reward příkazů lze použít i jiný plugin
 - WorldGuard, Residence, TrailStudio, PlaceholderAPI a LuckPerms jsou volitelné integrace
 
 ## Sestavení a kontrola
@@ -65,6 +65,19 @@ Potom spusť `/iazip`. **Nekopíruj samostatný ZIP resource packu do ItemsAdder
 | /vanoce kosmetika | Otevře vlastní nabídku kosmetiky |
 | /vanoce kosmetika <hráč> [štítek|stopa|čepice] | Otevře nabídku kosmetiky jinému hráči |
 | /vanoce reload nebo /vanoce obnovit | Bezpečně znovu načte konfiguraci |
+
+### Nastavení ChatGames
+
+Všechny otázky a odpovědi jsou přímo v `plugins/ChristmasFeatures/config.yml` pod `integrations.chatgames.questions`. Důležité volby:
+
+- `game-interval-seconds` – odstup mezi automatickými koly v sekundách (výchozí 300).
+- `minimum-players` – minimální počet hráčů online.
+- `automatic-games` – zapnutí automatického spouštění.
+- `answer-timeout-seconds` – čas na odpověď.
+- `reward-commands` – jeden či více příkazů konzole spuštěných při výhře; placeholder je `{player}`.
+- `questions` – seznam dvojic `question` / `answer`; při startu se bezpečně zkopíruje do `plugins/ChatGames/games/trivia.yml`.
+
+Christmas Features synchronizuje pouze `game-interval`, `minimum-players` a `automatic-games` v hlavním `ChatGames/config.yml`; ostatní nastavení ChatGames ponechá. Před první úpravou vytvoří zálohu `config.yml.pre-christmasfeatures.bak`.
 
 ## Globální zimní režim
 
