@@ -72,7 +72,7 @@ class SeasonalFeaturesTests(unittest.TestCase):
         self.assertIn('game-interval-seconds: 300', config)
         self.assertIn('answer-timeout-seconds: 60', config)
         self.assertIn('cratekey give {player} diamond_klíč 1', config)
-        self.assertEqual(50, len(re.findall(r"^\\s+- question:", config, re.MULTILINE)))
+        self.assertEqual(50, len(re.findall(r"^\s+- question:", config, re.MULTILINE)))
         self.assertIn("jakub jan ryba", config)
         self.assertIn("1796", config)
         self.assertIn("josef probošt", config)
