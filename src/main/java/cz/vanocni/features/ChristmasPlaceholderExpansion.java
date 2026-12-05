@@ -38,8 +38,6 @@ public final class ChristmasPlaceholderExpansion extends PlaceholderExpansion {
         String key = params.toLowerCase(Locale.ROOT);
         return switch (key) {
             case "tag" -> player == null ? "" : plugin.cosmetics().tagPlaceholder(player.getUniqueId());
-            case "gifts_count", "gift_count" -> Integer.toString(plugin.gifts().activeCount());
-            case "gifts_enabled" -> Boolean.toString(plugin.getConfig().getBoolean("gifts.enabled", true));
             // Retain legacy placeholder names for external menus, but event hunts no longer exist.
             case "event_active" -> "false";
             case "event_name", "event_score", "event_time" -> "";

@@ -2,26 +2,19 @@
 # Před hromadnými změnami biomů vždy vytvoř zálohu světa.
 
 messages:
-  prefix: '<#FFFFFF>Vánoce &8•'
-  brand-gradient: '&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe'
+  prefix: '<#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•'
+  # Prefix používá ledově bílý odstín s jemnými stříbrnými odlesky.
+  brand-gradient: '&#F2142BV&#D7263Dá&#D4AF37n&#0F7B3Ao&#2E8B57c&#F2142Be'
 
 winter:
   enabled: true
-  worlds:
-    - world
+  # Prázdný seznam = všechny světy Overworldu; Nether a End jsou vždy vynechány.
+  worlds: []
+  # Každý biome se převede na zasněžené pláně.
   biome: SNOWY_PLAINS
-  preserve-biomes:
-    - MEADOW
-    - GROVE
-    - SNOWY_SLOPES
-    - FROZEN_PEAKS
-    - JAGGED_PEAKS
-    - STONY_PEAKS
-    - WINDSWEPT_HILLS
-    - WINDSWEPT_GRAVELLY_HILLS
-    - WINDSWEPT_FOREST
-    - WINDSWEPT_SAVANNA
-  force-snow-weather: true
+  preserve-biomes: []
+  # Počasí a jeho bezpečné obnovení spravuje GlobalSnowfallManager.
+  force-snow-weather: false
   chunks-per-tick: 1
   ambience:
     enabled: true
@@ -29,37 +22,147 @@ winter:
     particles-per-player: 2
     radius: 8
 
-# Vizuální sněžení ve všech dimenzích a biomech; terén ani biomy se tím nemění.
+# Sněžení je omezeno výhradně na světy Overworldu.
+# Při outdoor-only: true se vločky zobrazují pouze venku; skutečné sněhové počasí řídí biome SNOWY_PLAINS.
 snowfall:
   enabled: true
   interval-ticks: 4
-  particles-per-player: 9
+  particles-per-player: 16
   radius: 10
   height: 7
-  # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
+  # true = částice se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
-# Náhodné balíčky se objevují poblíž hráčů, na bezpečných površích.
-gifts:
-  enabled: true
-  spawn-interval-minutes: 8
-  spawn-per-cycle: 2
-  max-active-per-world: 24
-  spawn-radius: 128
-  admin-spawn-radius: 40
-  min-distance-between-gifts: 24
-  # Část dárků se může objevit v jeskyních; nebezpečné či nevhodné místo se přeskočí.
-  cave-chance: 0.25
-  cave-min-depth: 8
-  cave-max-depth: 48
-  pickup-radius: 2.0
-  max-age-hours: 48
+integrations:
+  chatgames:
+    # Vánoční trivia se zapisuje do ChatGames/games/trivia.yml.
+    enabled: true
+    # Interval mezi automatickými koly ChatGames (sekundy).
+    game-interval-seconds: 300
+    # Minimální počet hráčů online pro automatické spuštění.
+    minimum-players: 1
+    automatic-games: true
+    # Čas na odpověď v jednom kole (sekundy).
+    answer-timeout-seconds: 60
+    # Příkazy spuštěné z konzole při správné odpovědi. Lze přidat více odměn.
+    # Placeholder ChatGames: {player}
+    reward-commands:
+      - "cratekey give {player} diamond_klíč 1"
+    messages:
+      display-name: "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>"
+      start: |-
+        <gradient:#F2142B:#D4AF37:#0F7B3A><bold>VÁNOČNÍ ZNALOSTNÍ VÝZVA</bold></gradient>
+        <gray>Jen opravdový znalec českých Vánoc zná odpověď.</gray>
 
-grinch:
-  menu:
-    tags-command: "christmas cosmetics %player% tag"
-    quests-command: ""
-    trails-command: "dm open christmas_trails %player%"
+        {question}
+      win: |-
+        <green><bold>✦ Správně!</bold></green> <white>{player}</white> zvládl/a vánoční otázku.
+        <gold>Vánoční odměna byla připsána.</gold>
+      timeout: |-
+        <red>Čas vypršel.</red> <gray>Správná odpověď: <white>{answer}</white></gray>
+    # Celý seznam otázek je zde upravitelný; každá položka má question + answer.
+    questions:
+    - question: "<yellow>Která světice má svátek 4. prosince a podle tradice se v tento den řežou třešňové větvičky?</yellow>"
+      answer: "svatá barbora"
+    - question: "<yellow>Jak se nazývají třešňové větvičky řezané na svatou Barboru?</yellow>"
+      answer: "barborky"
+    - question: "<yellow>Co podle pověry znamená, když barborka vykvete do Štědrého dne?</yellow>"
+      answer: "svatba v příštím roce"
+    - question: "<yellow>Na který den připadá svátek svatého Štěpána?</yellow>"
+      answer: "26. prosince"
+    - question: "<yellow>Jak se nazývá vánoční věštba s polovinami skořápek vlašských ořechů a malými svíčkami?</yellow>"
+      answer: "pouštění lodiček"
+    - question: "<yellow>Co podle tradice znamená, když ořechová lodička dopluje do středu nádoby?</yellow>"
+      answer: "cesta do světa"
+    - question: "<yellow>Co podle jedné z výkladových tradic znamená lodička, která zůstane u kraje nádoby?</yellow>"
+      answer: "zůstane doma"
+    - question: "<yellow>Co podle lidové tradice předpovídá hvězdička z jadřince po rozkrojení jablka napříč?</yellow>"
+      answer: "zdraví a štěstí"
+    - question: "<yellow>Co se podle české štědrovečerní tradice vkládá pod talíř pro přivolání peněz?</yellow>"
+      answer: "rybí šupina"
+    - question: "<yellow>Jaký počet osob měl podle jedné štědrovečerní pověry sedět u stolu?</yellow>"
+      answer: "sudý počet"
+    - question: "<yellow>Pro koho se podle tradice prostírá u štědrovečerního stolu talíř navíc?</yellow>"
+      answer: "pro nečekaného hosta"
+    - question: "<yellow>Co se podle staré štědrovečerní tradice nesmělo během večeře dělat?</yellow>"
+      answer: "vstávat od stolu"
+    - question: "<yellow>Jaké zvíře měl podle známé české vánoční pověry spatřit ten, kdo vydržel celý Štědrý den půst?</yellow>"
+      answer: "zlaté prasátko"
+    - question: "<yellow>Jak se nazývá věštění budoucnosti z roztaveného kovu nalitého do vody?</yellow>"
+      answer: "lití olova"
+    - question: "<yellow>Jak se nazývá zvyk, při němž svobodná dívka na Štědrý den hází střevícem přes hlavu?</yellow>"
+      answer: "házení střevícem"
+    - question: "<yellow>Kam má podle tradice ukazovat špička hozeného střevíce, aby se dívka do roka vdala?</yellow>"
+      answer: "ke dveřím"
+    - question: "<yellow>Jak se nazývá tradiční české vánoční pečivo z kynutého těsta pletené do copů?</yellow>"
+      answer: "vánočka"
+    - question: "<yellow>Jak se jmenuje staročeský vánoční pokrm připravovaný z krup, hub a česneku?</yellow>"
+      answer: "vánoční kuba"
+    - question: "<yellow>Jaký druh hub se obvykle používá do tradičního vánočního kuby?</yellow>"
+      answer: "sušené houby"
+    - question: "<yellow>Jak se nazývá půst dodržovaný podle tradice až do štědrovečerní večeře?</yellow>"
+      answer: "štědrovečerní půst"
+    - question: "<yellow>Jaký druh ryby se stal nejběžnější součástí české štědrovečerní večeře?</yellow>"
+      answer: "kapr"
+    - question: "<yellow>Jak se jmenuje česká mše Jakuba Jana Ryby známá pod zvoláním Hej, mistře?</yellow>"
+      answer: "česká mše vánoční"
+    - question: "<yellow>Kdo složil Českou mši vánoční?</yellow>"
+      answer: "jakub jan ryba"
+    - question: "<yellow>Ve kterém roce byla poprvé provedena Česká mše vánoční Jakuba Jana Ryby?</yellow>"
+      answer: "1796"
+    - question: "<yellow>V jaké části Rožmitálu pod Třemšínem zazněla podle tradice poprvé Rybova Česká mše vánoční?</yellow>"
+      answer: "starý rožmitál"
+    - question: "<yellow>Ve kterém kostele ve Starém Rožmitále měla být poprvé provedena Rybova Česká mše vánoční?</yellow>"
+      answer: "kostel povýšení svatého kříže"
+    - question: "<yellow>Na jaký hudební nástroj hrál Jakub Jan Ryba v rožmitálském kostele jako regenschori?</yellow>"
+      answer: "varhany"
+    - question: "<yellow>Jaká česká koleda je známá latinským incipitem En virgo parit filium?</yellow>"
+      answer: "narodil se kristus pán"
+    - question: "<yellow>Ve kterém roce byl ve Franusově kancionálu zaznamenán notový incipit koledy Narodil se Kristus Pán?</yellow>"
+      answer: "1505"
+    - question: "<yellow>Jak se jmenuje kancionál z Hradce Králové, v němž je roku 1505 doložen incipit koledy Narodil se Kristus Pán?</yellow>"
+      answer: "franusův kancionál"
+    - question: "<yellow>Jak se nazývá tradiční česká betlémská hra s postavami pastýřů a narozením Ježíše?</yellow>"
+      answer: "živý betlém"
+    - question: "<yellow>S kterým lidovým řezbářem je nejčastěji spojován Třebechovický Proboštův betlém?</yellow>"
+      answer: "josef probošt"
+    - question: "<yellow>S kým Josef Probošt na betlému spolupracoval kromě Josefa Frimla?</yellow>"
+      answer: "josef kapucián"
+    - question: "<yellow>Kdo vytvořil mechanismus Třebechovického Proboštova betléma?</yellow>"
+      answer: "josef friml"
+    - question: "<yellow>Ve kterém roce byl Třebechovický Proboštův betlém poprvé vystaven?</yellow>"
+      answer: "1906"
+    - question: "<yellow>Ve kterém městě byl Třebechovický Proboštův betlém poprvé vystaven?</yellow>"
+      answer: "chrast"
+    - question: "<yellow>V kterém roce byl Třebechovický Proboštův betlém prohlášen národní kulturní památkou?</yellow>"
+      answer: "1999"
+    - question: "<yellow>Ve kterém městě sídlí muzeum, které uchovává Proboštův betlém?</yellow>"
+      answer: "třebechovice pod orebem"
+    - question: "<yellow>Jak se jmenuje instituce, která spravuje Třebechovický Proboštův betlém?</yellow>"
+      answer: "třebechovické muzeum betlémů"
+    - question: "<yellow>Jak se jmenovala světová výstava v Montrealu, na níž betlém zaznamenal velký úspěch?</yellow>"
+      answer: "expo 67"
+    - question: "<yellow>Kolik vyřezávaných dílů obsahuje Třebechovický Proboštův betlém přibližně?</yellow>"
+      answer: "více než dva tisíce"
+    - question: "<yellow>Na který den připadá svátek Tří králů?</yellow>"
+      answer: "6. ledna"
+    - question: "<yellow>Jaká tři jména tradičně nesou Tři králové?</yellow>"
+      answer: "kašpar melichar baltazar"
+    - question: "<yellow>Jak se nazývá tradiční koleda, při níž koledníci píší křídou na dveře nápis K+M+B?</yellow>"
+      answer: "tříkrálová koleda"
+    - question: "<yellow>Co znamenají písmena C+M+B v tradičním liturgickém výkladu nápisu na dveřích?</yellow>"
+      answer: "christus mansionem benedicat"
+    - question: "<yellow>Jaká světice má svátek 13. prosince?</yellow>"
+      answer: "svatá lucie"
+    - question: "<yellow>Jak zní známá pranostika spojená se svátkem svaté Lucie?</yellow>"
+      answer: "lucie noci upije ale dne nepřidá"
+    - question: "<yellow>Kolik svíček mívá tradiční adventní věnec?</yellow>"
+      answer: "čtyři"
+    - question: "<yellow>Kolik nedělí zahrnuje adventní období?</yellow>"
+      answer: "čtyři"
+    - question: "<yellow>Jak se nazývá období čtyř neděl před Vánocemi?</yellow>"
+      answer: "advent"
+
 
 cosmetics:
   trails:

@@ -11,34 +11,20 @@ import java.nio.file.Files;
 import java.util.List;
 
 public final class ChristmasFeaturesPlugin extends JavaPlugin {
-    private static final List<String> DEFAULT_PRESERVED_WINTER_BIOMES = List.of(
-            "MEADOW",
-            "GROVE",
-            "SNOWY_SLOPES",
-            "FROZEN_PEAKS",
-            "JAGGED_PEAKS",
-            "STONY_PEAKS",
-            "WINDSWEPT_HILLS",
-            "WINDSWEPT_GRAVELLY_HILLS",
-            "WINDSWEPT_FOREST",
-            "WINDSWEPT_SAVANNA"
-    );
-
     private NamespacedKey eventItemToken;
     private NamespacedKey eventItemUniqueToken;
     private NamespacedKey eventItemTypeToken;
     private NamespacedKey winterAppliedToken;
-    private NamespacedKey grinchNpcToken;
 
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
-    private WorldGiftManager giftManager;
+    private WorldGiftCleanup worldGiftCleanup;
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
-    private GrinchMenuManager grinchMenuManager;
-    private GrinchNpcManager grinchNpcManager;
+    private LegacyGrinchCleanup legacyGrinchCleanup;
+    private ChristmasChatGamesBridge chatGamesBridge;
     private CosmeticsManager cosmeticsManager;
     private ChristmasPlaceholderExpansion placeholderExpansion;
 
@@ -59,23 +45,24 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         eventItemUniqueToken = new NamespacedKey(this, "christmas_event_item_id");
         eventItemTypeToken = new NamespacedKey(this, "christmas_event_item_type");
         winterAppliedToken = new NamespacedKey(this, "winter_biome_applied");
-        grinchNpcToken = new NamespacedKey(this, "grinch_npc");
 
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
-        giftManager = new WorldGiftManager(this);
+        worldGiftCleanup = new WorldGiftCleanup(this);
         trailStudioBridge = new TrailStudioBridge(this);
-        grinchMenuManager = new GrinchMenuManager(this);
-        grinchNpcManager = new GrinchNpcManager(this);
+        legacyGrinchCleanup = new LegacyGrinchCleanup(this);
+        chatGamesBridge = new ChristmasChatGamesBridge(this);
         cosmeticsManager = new CosmeticsManager(this);
 
         getServer().getPluginManager().registerEvents(winterManager, this);
-        getServer().getPluginManager().registerEvents(giftManager, this);
+        getServer().getPluginManager().registerEvents(snowfallManager, this);
+        getServer().getPluginManager().registerEvents(worldGiftCleanup, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
-        getServer().getPluginManager().registerEvents(grinchMenuManager, this);
-        getServer().getPluginManager().registerEvents(grinchNpcManager, this);
+        getServer().getPluginManager().registerEvents(legacyGrinchCleanup, this);
+        getServer().getPluginManager().registerEvents(chatGamesBridge, this);
         getServer().getPluginManager().registerEvents(cosmeticsManager, this);
-        grinchNpcManager.start();
+        legacyGrinchCleanup.start();
+        chatGamesBridge.start();
 
         ChristmasCommand command = new ChristmasCommand(this);
         if (getCommand("christmas") != null) {
@@ -89,7 +76,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager.start();
         snowfallManager.start();
-        giftManager.start();
+        worldGiftCleanup.start();
         cosmeticsManager.start();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
@@ -178,20 +165,30 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private void migrateConfig() {
         boolean changed = false;
 
+        final String festivePrefix = "<#FFFFFF>V<#F2F5FA>á<#E6EDF5>n<#FFFFFF>o<#EEF2F8>c<#FFFFFF>e &8•";
+        final String festiveGradient = "&#F2142BV&#D7263Dá&#D4AF37n&#0F7B3Ao&#2E8B57c&#F2142Be";
+
         changed |= ConfigMigration.replaceRetiredPrefixBrand(
-                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•"
+                getConfig(), "messages.prefix", festivePrefix
+        );
+        changed |= ConfigMigration.replaceIfEquals(
+                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•", festivePrefix
         );
         changed |= ConfigMigration.replaceIfEquals(
                 getConfig(), "messages.brand-gradient",
                 "&#F2142BV&#E7A63Dá&#B39F42n&#2B9650o&#D7A13Bc&#F2142Be",
-                "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe"
+                festiveGradient
         );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "messages.prefix", "<#FFFFFF>Vánoce &8•"
-        );
-        changed |= ConfigMigration.setDefaultIfMissing(
+        changed |= ConfigMigration.replaceIfEquals(
                 getConfig(), "messages.brand-gradient",
-                "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe"
+                "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe",
+                festiveGradient
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "messages.prefix", festivePrefix
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "messages.brand-gradient", festiveGradient
         );
         changed |= ConfigMigration.removeIfPresent(getConfig(), "chatgames");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.chatgames");
@@ -201,40 +198,82 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "cosmetics.trails.interval-ticks", 4
         );
-        changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES
-        );
+        // Winter is intentionally global across every Overworld world and biome.
+        // Empty world/preservation lists mean all Overworld worlds and no biome exceptions.
+        if (!getConfig().getStringList("winter.worlds").isEmpty()) {
+            getConfig().set("winter.worlds", List.of());
+            changed = true;
+        }
+        if (!getConfig().getStringList("winter.preserve-biomes").isEmpty()) {
+            getConfig().set("winter.preserve-biomes", List.of());
+            changed = true;
+        }
+        if (getConfig().getBoolean("winter.force-snow-weather", true)) {
+            // GlobalSnowfallManager owns persistent weather save/restore.
+            changed |= ConfigMigration.replaceIfEquals(
+                    getConfig(), "winter.force-snow-weather", true, false
+            );
+        }
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.force-snow-weather", false);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.worlds", List.of());
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "winter.preserve-biomes", List.of());
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.enabled", true);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.interval-ticks", 4);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.particles-per-player", 9);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.particles-per-player", 16);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.radius", 10.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.height", 7.0);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "snowfall.outdoor-only", true);
 
-        // Remove legacy timed-event settings; current releases use persistent ambient gifts.
+        // Remove configuration belonging to retired timed events and world gift spawning.
         changed |= ConfigMigration.removeIfPresent(getConfig(), "events");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "hud");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.events");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch.menu.gift-start-cooldown-seconds");
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch");
 
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.enabled", true);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-interval-minutes", 8);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-per-cycle", 2);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-active-per-world", 24);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-radius", 128);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.admin-spawn-radius", 40);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.min-distance-between-gifts", 24);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-min-depth", 8);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-max-depth", 48);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.pickup-radius", 2.0);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-age-hours", 48);
+        // World gift spawning is owned by the separate ChristmasGift plugin.
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts");
+        String legacyDiamondKeyId = getConfig().getString(
+                "integrations.chatgames.diamond-key-id", "diamond_klíč");
+        if (legacyDiamondKeyId == null
+                || !legacyDiamondKeyId.matches("[\\p{L}0-9][\\p{L}0-9_-]{0,63}")) {
+            legacyDiamondKeyId = "diamond_klíč";
+        }
+        int legacyDiamondAmount = Math.max(1, Math.min(5,
+                getConfig().getInt("integrations.chatgames.diamond-key-amount", 1)));
         changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.trails-command", "dm open christmas_trails %player%"
-        );
+                getConfig(), "integrations.chatgames.reward-commands",
+                List.of("cratekey give {player} " + legacyDiamondKeyId + " " + legacyDiamondAmount));
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.enabled", true);
         changed |= ConfigMigration.setDefaultIfMissing(
-                getConfig(), "grinch.menu.tags-command", "christmas cosmetics %player% tag"
-        );
+                getConfig(), "integrations.chatgames.game-interval-seconds", 300);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.minimum-players", 1);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.automatic-games", true);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.answer-timeout-seconds", 60);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.display-name",
+                "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.start",
+                "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>VÁNOČNÍ ZNALOSTNÍ VÝZVA</bold></gradient>\\n<gray>Jen opravdový znalec českých Vánoc zná odpověď.</gray>\\n\\n{question}");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.win",
+                "<green><bold>✦ Správně!</bold></green> <white>{player}</white> zvládl/a vánoční otázku.\\n<gold>Vánoční odměna byla připsána.</gold>");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.timeout",
+                "<red>Čas vypršel.</red> <gray>Správná odpověď: <white>{answer}</white></gray>");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.questions",
+                ChristmasChatGamesBridge.defaultQuestionConfig());
+        changed |= ConfigMigration.removeIfPresent(
+                getConfig(), "integrations.chatgames.diamond-key-name");
+        changed |= ConfigMigration.removeIfPresent(
+                getConfig(), "integrations.chatgames.diamond-key-id");
+        changed |= ConfigMigration.removeIfPresent(
+                getConfig(), "integrations.chatgames.diamond-key-amount");
 
         List<String> retainedLegacyPaths = List.of(
                 "bosses.frost_emperor",
@@ -263,14 +302,14 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     public void onDisable() {
         // Keep cleanup independent: one failing optional integration must not
         // prevent the remaining managers from releasing tasks and player state.
-        shutdownSafely("náhodné vánoční dárky", () -> {
-            if (giftManager != null) giftManager.shutdown();
-        });
         shutdownSafely("zimní systém", () -> {
             if (winterManager != null) winterManager.shutdown();
         });
         shutdownSafely("trvalé sněžení", () -> {
             if (snowfallManager != null) snowfallManager.shutdown();
+        });
+        shutdownSafely("ChatGames integrace", () -> {
+            if (chatGamesBridge != null) chatGamesBridge.shutdown();
         });
         shutdownSafely("TrailStudio integrace", () -> {
             if (trailStudioBridge != null) trailStudioBridge.shutdown();
@@ -313,14 +352,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         return winterAppliedToken;
     }
 
-    public NamespacedKey grinchNpcToken() {
-        return grinchNpcToken;
-    }
-
-    public WorldGiftManager gifts() {
-        return giftManager;
-    }
-
     public ActivityHud hud() {
         return activityHud;
     }
@@ -345,12 +376,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         return betterHudBridge;
     }
 
-    public GrinchMenuManager grinchMenu() {
-        return grinchMenuManager;
-    }
-
-    public GrinchNpcManager grinchNpc() {
-        return grinchNpcManager;
+    public ChristmasChatGamesBridge chatGames() {
+        return chatGamesBridge;
     }
 
     public CosmeticsManager cosmetics() {

@@ -3,9 +3,7 @@ package cz.vanocni.features;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.List;
 import java.util.Locale;
-import java.util.TreeSet;
 
 /**
  * Stable marker for the biome-transforming parts of the winter configuration.
@@ -13,16 +11,15 @@ import java.util.TreeSet;
  */
 final class WinterBiomeSignature {
     static final String EXTERNAL_MANAGED = "winter-external-managed-v1";
-    private static final String VERSION = "winter-biome-v4";
+    private static final String VERSION = "winter-biome-v5-all-biomes";
 
     private WinterBiomeSignature() {
     }
 
-    static String create(String targetBiome, String worldId, List<String> preservedBiomes) {
+    static String create(String targetBiome, String worldId) {
         StringBuilder canonical = new StringBuilder(VERSION).append('\n');
         appendValue(canonical, normalize(targetBiome));
         appendValue(canonical, normalize(worldId));
-        appendList(canonical, preservedBiomes);
 
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
@@ -30,20 +27,6 @@ final class WinterBiomeSignature {
             return VERSION + ":" + java.util.HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is required by the Java runtime.", exception);
-        }
-    }
-
-    private static void appendList(StringBuilder canonical, List<String> values) {
-        TreeSet<String> normalized = new TreeSet<>();
-        if (values != null) {
-            for (String value : values) {
-                String item = normalize(value);
-                if (!item.isEmpty()) normalized.add(item);
-            }
-        }
-        canonical.append(normalized.size()).append('\n');
-        for (String value : normalized) {
-            appendValue(canonical, value);
         }
     }
 

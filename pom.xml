@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cz.vanocni</groupId>
     <artifactId>christmas-features</artifactId>
-    <version>1.6.0</version>
+    <version>1.6.7</version>
     <name>Christmas Features</name>
-    <description>Christmas events, collectibles, native cosmetics and global snowfall for Paper/Purpur 1.21.10.</description>
+    <description>Vánoční kosmetika a trvalé sněžení pro Paper/Purpur 1.21.10.</description>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <paper.version>1.21.10-R0.1-SNAPSHOT</paper.version>

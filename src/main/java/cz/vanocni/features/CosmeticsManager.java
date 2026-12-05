@@ -51,16 +51,26 @@ public final class CosmeticsManager implements Listener {
     private long particleIntervalTicks = 4L;
 
     private static final List<Cosmetic> TAGS = List.of(
-            new Cosmetic("winter_wanderer", "❄ Zimní poutník", false, Material.SNOWBALL,
-                    "Vánoční cestovatel"),
-            new Cosmetic("gift_hunter", "🎁 Lovec dárků", false, Material.CHEST_MINECART,
-                    "Sběratel vánočních překvapení"),
-            new Cosmetic("snow_guardian", "☃ Strážce sněhu", false, Material.PACKED_ICE,
-                    "Ochránce zimního světa"),
-            new Cosmetic("aurora_royal", "✦ Aurora VIP", true, Material.AMETHYST_SHARD,
-                    "Královský titul pro VIP"),
-            new Cosmetic("ice_sovereign", "♛ Ledový vládce", true, Material.BLUE_ICE,
-                    "Ultimátní titul pro VIP")
+            new Cosmetic("santa_spirit", "&#C62828V&#E53935á&#EF6C00n&#D4AF37o&#F2E6C7c&#FFFFFFe", false, Material.RED_WOOL,
+                    "Červená s teplým zlatým a bílým odleskem"),
+            new Cosmetic("elf_royalty", "&#064E3DS&#167D4Cm&#35A66Da&#7BCB9Dr&#B6E3C0a&#E8F7EAg&#35A66Dd", false, Material.GREEN_WOOL,
+                    "Smaragdově zelená s jemným červeným akcentem"),
+            new Cosmetic("snowflake", "&#A5F3FCV&#D9F9FFl&#FFFFFFo&#CFFAFEč&#BDEDF7k&#9BDCECa", false, Material.SNOWBALL,
+                    "Ledově modrá přecházející do čistě bílé"),
+            new Cosmetic("gift_master", "&#9A6700Z&#C99700l&#F5C542a&#FFF0B3t&#D4A017o", false, Material.GOLD_INGOT,
+                    "Zlatý přechod s jemným champagne leskem"),
+            new Cosmetic("candy_cane", "&#7F1D1DR&#B91C1Cub&#EF4444í&#FFE4E6n", false, Material.SUGAR,
+                    "Rubínově červená se světlým odleskem"),
+            new Cosmetic("reindeer", "&#78350FJ&#B45309a&#E69A36n&#FFE0A3t&#DDAA55a&#C17B2Ar", false, Material.LEATHER,
+                    "Teplý jantarový přechod"),
+            new Cosmetic("star_keeper", "&#A16207H&#D4AF37v&#FFF0B3ě&#F5C542z&#FFFFFFd&#D4AF37a", true, Material.NETHER_STAR,
+                    "VIP odstíny zlata s bílým zábleskem"),
+            new Cosmetic("aurora_crown_tag", "&#4C1D95P&#7C3AEDo&#38BDF8l&#A7F3D0á&#7C3EDBr&#C4B5FDn&#38BDF8í &#A7F3D0z&#7C3AEDá&#C4B5FDř&#A7F3D0e", true, Material.AMETHYST_SHARD,
+                    "VIP polární záře v tyrkysové a fialové"),
+            new Cosmetic("winter_legend", "&#7DD3FCL&#DFF6FFe&#FFFFFFd", true, Material.BLUE_ICE,
+                    "VIP ledově modrá a sněhově bílá"),
+            new Cosmetic("royal_christmas", "&#172554P&#334E68ů&#64748Bl&#CBD5E1n&#FFFFFFo&#94A3B8c", true, Material.GOLD_BLOCK,
+                    "VIP půlnoční modrá se stříbrným leskem")
     );
 
     private static final List<Cosmetic> TRAILS = List.of(
@@ -164,14 +174,13 @@ public final class CosmeticsManager implements Listener {
      * Higher intervals reduce particle work; lower intervals produce smoother animation.
      */
     public void refresh() {
+        // Trail rendering is now owned by TrailStudio's native Trails collection.
+        // Keep legacy selections on disk for a reversible migration, but do not
+        // run the retired custom particle renderer alongside TrailStudio.
         if (particleTask != null) {
             particleTask.cancel();
             particleTask = null;
         }
-        particleIntervalTicks = Math.max(2L, Math.min(10L,
-                plugin.getConfig().getLong("cosmetics.trails.interval-ticks", 4L)));
-        particleTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickTrails,
-                2L, particleIntervalTicks);
     }
 
     public void openMain(Player player) {
@@ -193,6 +202,16 @@ public final class CosmeticsManager implements Listener {
     }
 
     public void openCategory(Player player, String category) {
+        if ("trail".equalsIgnoreCase(category)) {
+            player.closeInventory();
+            if (plugin.trailStudio().isAvailable()) {
+                plugin.trailStudio().grantChristmasTrailCategory(player);
+                player.performCommand("trails");
+            } else {
+                RewardCommands.send(plugin, player, "§cTrailStudio není načtený. Vánoční traily jsou dostupné až po jeho zapnutí.");
+            }
+            return;
+        }
         openCategory(player, category, 0);
     }
 

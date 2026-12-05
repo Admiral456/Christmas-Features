@@ -52,7 +52,6 @@ class ResourcePackGuardTests(unittest.TestCase):
         )
         self.assertEqual(report["vanilla_overrides"], [
             "assets/minecraft/items/amethyst_shard.json",
-            "assets/minecraft/items/paper.json",
         ])
         self.assertEqual(report["format_min"], (69, 0))
         self.assertEqual(report["format_max"], (69, 0))
