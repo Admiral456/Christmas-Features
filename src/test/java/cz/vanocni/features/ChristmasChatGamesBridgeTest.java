@@ -28,6 +28,22 @@ class ChristmasChatGamesBridgeTest {
     }
 
     @Test
+    void resolvesOnlyOneExistingKeyWithTheRequestedDisplayName() {
+        assertEquals(java.util.Optional.of("diamond_key"),
+                ChristmasChatGamesBridge.findUniqueKeyId(
+                        java.util.Map.of("diamond_key", "<gold>Diamond Key</gold>"),
+                        "Diamond Key"
+                ));
+        assertTrue(ChristmasChatGamesBridge.findUniqueKeyId(
+                java.util.Map.of(
+                        "diamond_key", "Diamond Key",
+                        "diamond_key_alt", "Diamond Key"
+                ), "Diamond Key").isEmpty());
+        assertTrue(ChristmasChatGamesBridge.findUniqueKeyId(
+                java.util.Map.of("not valid", "Diamond Key"), "Diamond Key").isEmpty());
+    }
+
+    @Test
     void createsOnlySafeExcellentCratesCommands() {
         assertEquals("crate key give admiral147 diamond_key 1",
                 ChristmasChatGamesBridge.diamondKeyGiveCommand("admiral147", "diamond_key", 1));
