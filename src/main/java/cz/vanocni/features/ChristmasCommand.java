@@ -51,6 +51,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
                 plugin.winter().refresh();
                 plugin.snowfall().refresh();
                 plugin.cosmetics().refresh();
+                if (plugin.chatGames() != null) {
+                    plugin.chatGames().refresh();
+                }
                 plugin.getLogger().info("Konfigurace ChristmasFeatures byla bezpečně znovu načtena.");
                 RewardCommands.send(plugin, sender, "§aVánoční plugin: nastavení bylo úspěšně načteno.");
                 if (plugin.winter().isManagedExternally()) {
