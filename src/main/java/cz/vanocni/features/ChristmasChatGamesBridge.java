@@ -3,6 +3,7 @@ package cz.vanocni.features;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -386,16 +387,27 @@ public final class ChristmasChatGamesBridge implements Listener {
     }
 
     private void installChristmasTrivia() {
-        if (!Bukkit.getPluginManager().isPluginEnabled(CRATES_PLUGIN)) {
-            warnKeyOnce("ExcellentCrates není načten. Vánoční ChatGames hra zůstane pozastavená, dokud nebude dostupný existující Diamond Key.");
+        if (!plugin.getConfig().getBoolean("integrations.chatgames.enabled", true)) {
+            plugin.getLogger().info("Vánoční ChatGames integrace je vypnutá v config.yml.");
             return;
         }
-        String targetName = plugin.getConfig().getString("integrations.chatgames.diamond-key-name", "Diamond Key");
-        if (targetName == null || targetName.isBlank()) targetName = "Diamond Key";
-        String explicitId = plugin.getConfig().getString("integrations.chatgames.diamond-key-id", "").trim();
-        Optional<String> keyId = resolveExistingKeyId(targetName, explicitId);
-        if (keyId.isEmpty()) {
-            warnKeyOnce("Existující Diamond Key nebyl nalezen jednoznačně. Vánoční ChatGames hra nebyla vytvořena; žádný nový klíč se nevytváří.");
+
+        applyChatGamesSchedulerSettings();
+
+        List<List<String>> questions = parseQuestions(
+                plugin.getConfig().getMapList("integrations.chatgames.questions"));
+        if (questions.isEmpty()) {
+            plugin.getLogger().warning("Vánoční ChatGames nemá žádné platné otázky v config.yml; trivia.yml nebyla přepsána.");
+            return;
+        }
+
+        List<String> rewards = plugin.getConfig()
+                .getStringList("integrations.chatgames.reward-commands")
+                .stream()
+                .filter(command -> command != null && !command.isBlank())
+                .toList();
+        if (rewards.isEmpty()) {
+            plugin.getLogger().warning("Vánoční ChatGames nemá nastavené reward-commands; trivia.yml nebyla přepsána.");
             return;
         }
 
@@ -423,26 +435,112 @@ public final class ChristmasChatGamesBridge implements Listener {
                 }
             }
         }
+
+        int timeout = Math.max(10, Math.min(600,
+                plugin.getConfig().getInt("integrations.chatgames.answer-timeout-seconds", 60)));
         YamlConfiguration game = new YamlConfiguration();
         game.set("managed-by", "ChristmasFeatures");
         game.set("name", "trivia");
-        game.set("display-name", "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>");
-        game.set("timeout", 60);
-        game.set("reward-commands", List.of("cratekey give {player} " + keyId.get() + " 1"));
-        game.set("messages.start", "\n<gradient:#F2142B:#D4AF37:#0F7B3A><bold>VÁNOČNÍ ZNALOSTNÍ VÝZVA</bold></gradient>\n<gray>Jen opravdový znalec českých Vánoc zná odpověď.</gray>\n\n{question}");
-        game.set("messages.win", "\n<green><bold>✦ Správně!</bold></green> <white>{player}</white> zvládl/a vánoční otázku.\n<gold>Odměna: 1× Diamond Key</gold>");
-        game.set("messages.timeout", "\n<red>Čas vypršel.</red> <gray>Správná odpověď: <white>{answer}</white></gray>");
-        game.set("questions", christmasQuestions());
+        game.set("display-name", plugin.getConfig().getString(
+                "integrations.chatgames.messages.display-name",
+                "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>"));
+        game.set("timeout", timeout);
+        game.set("reward-commands", rewards);
+        game.set("messages.start", plugin.getConfig().getString(
+                "integrations.chatgames.messages.start", "{question}"));
+        game.set("messages.win", plugin.getConfig().getString(
+                "integrations.chatgames.messages.win", "<green>{player} vyhrál/a!"));
+        game.set("messages.timeout", plugin.getConfig().getString(
+                "integrations.chatgames.messages.timeout", "<red>Čas vypršel. Odpověď: {answer}"));
+        game.set("questions", questions);
         try {
             game.save(gameFile);
             boolean reloaded = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames reload");
             if (!reloaded) {
                 plugin.getLogger().warning("ChatGames nepřijal příkaz reload. Po ručním /chatgames reload se načte hra České Vánoce.");
             }
-            plugin.getLogger().info("ChatGames: hra České Vánoce byla nastavena s existujícím Diamond Key (ID: " + keyId.get() + ").");
+            plugin.getLogger().info("ChatGames: hra České Vánoce byla nastavena (" + questions.size()
+                    + " otázek, timeout " + timeout + " s, " + rewards.size() + " odměn).");
         } catch (IOException exception) {
             plugin.getLogger().log(Level.SEVERE, "Nelze uložit ChatGames/games/trivia.yml.", exception);
         }
+    }
+
+    /**
+     * Synchronize only the documented ChatGames scheduler keys. Other ChatGames
+     * settings are preserved, and the original file is backed up once.
+     */
+    private void applyChatGamesSchedulerSettings() {
+        File settingsFile = new File(cachedChatGamesPlugin.getDataFolder(), "config.yml");
+        if (!settingsFile.isFile()) {
+            plugin.getLogger().warning("ChatGames/config.yml nebyl nalezen; interval automatických kol nebyl změněn.");
+            return;
+        }
+
+        YamlConfiguration settings = new YamlConfiguration();
+        settings.options().parseComments(true);
+        try {
+            settings.load(settingsFile);
+        } catch (IOException | InvalidConfigurationException exception) {
+            plugin.getLogger().log(Level.SEVERE,
+                    "ChatGames/config.yml je neplatný; plánovač nebyl změněn a soubor zůstal zachován.",
+                    exception);
+            return;
+        }
+
+        int timeout = Math.max(10, Math.min(600,
+                plugin.getConfig().getInt("integrations.chatgames.answer-timeout-seconds", 60)));
+        int requestedInterval = Math.max(10, Math.min(86400,
+                plugin.getConfig().getInt("integrations.chatgames.game-interval-seconds", 300)));
+        int interval = Math.max(requestedInterval, timeout + 10);
+        if (interval != requestedInterval) {
+            plugin.getLogger().warning("ChatGames interval byl zvýšen na " + interval
+                    + " s, protože musí být delší než čas na odpověď (" + timeout + " s).");
+        }
+        int minimumPlayers = Math.max(0, Math.min(200,
+                plugin.getConfig().getInt("integrations.chatgames.minimum-players", 1)));
+
+        settings.set("game-interval", interval);
+        settings.set("minimum-players", minimumPlayers);
+        settings.set("automatic-games",
+                plugin.getConfig().getBoolean("integrations.chatgames.automatic-games", true));
+
+        File backup = new File(settingsFile.getParentFile(), "config.yml.pre-christmasfeatures.bak");
+        try {
+            if (!backup.exists()) {
+                Files.copy(settingsFile.toPath(), backup.toPath());
+            }
+            AtomicYamlFile.save(settings, settingsFile);
+        } catch (IOException | RuntimeException exception) {
+            plugin.getLogger().log(Level.SEVERE,
+                    "Nepodařilo se bezpečně uložit nastavení plánovače ChatGames; původní soubor je zachován.",
+                    exception);
+            return;
+        }
+        plugin.getLogger().info("ChatGames plánovač: interval " + interval + " s, minimum hráčů "
+                + minimumPlayers + ", automatická kola "
+                + settings.getBoolean("automatic-games") + ".");
+    }
+
+    static List<List<String>> parseQuestions(List<Map<?, ?>> entries) {
+        if (entries == null || entries.isEmpty()) return List.of();
+        List<List<String>> questions = new ArrayList<>();
+        for (Map<?, ?> entry : entries) {
+            if (entry == null) continue;
+            Object question = entry.get("question");
+            Object answer = entry.get("answer");
+            if (question instanceof String questionText && !questionText.isBlank()
+                    && answer instanceof String answerText && !answerText.isBlank()) {
+                questions.add(List.of(questionText, answerText));
+            }
+        }
+        return List.copyOf(questions);
+    }
+
+    static List<Map<String, String>> defaultQuestionConfig() {
+        return christmasQuestions().stream()
+                .map(pair -> Map.of("question", pair.get(0), "answer", pair.get(1)))
+                .toList();
     }
 
     static List<List<String>> christmasQuestions() {
