@@ -93,10 +93,9 @@ public final class ChristmasChatGamesBridge implements Listener {
     public void stop(String reason, boolean announce) {
         Plugin chatGames = Bukkit.getPluginManager().getPlugin(CHAT_GAMES_PLUGIN);
         if (chatGames == null || !chatGames.isEnabled()) return;
+        // ChatGames owns its message formatting and configured prefix.
+        // Do not emit a second, bridge-specific prefix here.
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames stop");
-        if (announce && reason != null && !reason.isBlank()) {
-            Bukkit.broadcastMessage("§d[ ChatGame ] §7" + reason);
-        }
     }
 
     public boolean isActive() {
