@@ -233,8 +233,47 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         // World gift spawning is owned by the separate ChristmasGift plugin.
         changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts");
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-name", "Diamond key");
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.diamond-key-id", "diamond_klíč");
+        String legacyDiamondKeyId = getConfig().getString(
+                "integrations.chatgames.diamond-key-id", "diamond_klíč");
+        if (legacyDiamondKeyId == null
+                || !legacyDiamondKeyId.matches("[\\p{L}0-9][\\p{L}0-9_-]{0,63}")) {
+            legacyDiamondKeyId = "diamond_klíč";
+        }
+        int legacyDiamondAmount = Math.max(1, Math.min(5,
+                getConfig().getInt("integrations.chatgames.diamond-key-amount", 1)));
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.reward-commands",
+                List.of("cratekey give {player} " + legacyDiamondKeyId + " " + legacyDiamondAmount));
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "integrations.chatgames.enabled", true);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.game-interval-seconds", 300);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.minimum-players", 1);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.automatic-games", true);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.answer-timeout-seconds", 60);
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.display-name",
+                "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>České Vánoce</bold></gradient>");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.start",
+                "<gradient:#F2142B:#D4AF37:#0F7B3A><bold>VÁNOČNÍ ZNALOSTNÍ VÝZVA</bold></gradient>\\n<gray>Jen opravdový znalec českých Vánoc zná odpověď.</gray>\\n\\n{question}");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.win",
+                "<green><bold>✦ Správně!</bold></green> <white>{player}</white> zvládl/a vánoční otázku.\\n<gold>Vánoční odměna byla připsána.</gold>");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.messages.timeout",
+                "<red>Čas vypršel.</red> <gray>Správná odpověď: <white>{answer}</white></gray>");
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "integrations.chatgames.questions",
+                ChristmasChatGamesBridge.defaultQuestionConfig());
+        changed |= ConfigMigration.removeIfPresent(
+                getConfig(), "integrations.chatgames.diamond-key-name");
+        changed |= ConfigMigration.removeIfPresent(
+                getConfig(), "integrations.chatgames.diamond-key-id");
+        changed |= ConfigMigration.removeIfPresent(
+                getConfig(), "integrations.chatgames.diamond-key-amount");
 
         List<String> retainedLegacyPaths = List.of(
                 "bosses.frost_emperor",
