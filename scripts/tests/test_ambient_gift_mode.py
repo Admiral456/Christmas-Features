@@ -69,7 +69,7 @@ class AmbientGiftModeTests(unittest.TestCase):
         self.assertIn('addAliases(aliases, "česká mše vánoční", "missa pastoralis bohemica", "hej mistře")', source)
         self.assertIn('Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames reload")', source)
         self.assertIn('Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames start trivia")', source)
-        self.assertIn('Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames stop trivia")', source)
+        self.assertIn('Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames stop")', source)
 
     def test_placeholder_expansion_does_not_access_removed_event_manager(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasPlaceholderExpansion.java")
