@@ -33,17 +33,18 @@ class PluginReloadLifecycleTests(unittest.TestCase):
         on_disable = PLUGIN_SOURCE[start:end]
 
         for subsystem in (
-            "náhodné vánoční dárky",
             "zimní systém",
             "trvalé sněžení",
             "TrailStudio integrace",
             "kosmetika",
+            "vánoční ChatGames",
             "PlaceholderAPI integrace",
             "plánované úlohy",
         ):
             with self.subTest(subsystem=subsystem):
                 self.assertIn(f'"{subsystem}"', on_disable)
 
+        self.assertNotIn("náhodné vánoční dárky", on_disable)
         self.assertIn("cancelTasks(this)", on_disable)
         self.assertIn("shutdownSafely(", on_disable)
 
@@ -51,13 +52,14 @@ class PluginReloadLifecycleTests(unittest.TestCase):
         self.assertIn('case "reload" -> {', COMMAND_SOURCE)
         self.assertIn("plugin.reloadConfigSafely()", COMMAND_SOURCE)
         for refresh_call in (
-            "plugin.gifts().refresh()",
             "plugin.winter().refresh()",
             "plugin.snowfall().refresh()",
             "plugin.cosmetics().refresh()",
+            "plugin.chatGames().refresh()",
         ):
             with self.subTest(refresh_call=refresh_call):
                 self.assertIn(refresh_call, COMMAND_SOURCE)
+        self.assertNotIn("plugin.gifts().refresh()", COMMAND_SOURCE)
 
 
 if __name__ == "__main__":
