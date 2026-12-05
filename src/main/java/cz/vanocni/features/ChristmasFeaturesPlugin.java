@@ -376,6 +376,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         return betterHudBridge;
     }
 
+    public ChristmasChatGamesBridge chatGames() {
+        return chatGamesBridge;
+    }
+
     public CosmeticsManager cosmetics() {
         return cosmeticsManager;
     }
