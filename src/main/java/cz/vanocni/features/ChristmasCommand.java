@@ -86,13 +86,13 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
             return;
         }
         switch (args[1]) {
-            case "start" -> {
+            case "start", "spustit" -> {
                 boolean started = plugin.chatGames().start();
                 RewardCommands.send(plugin, sender, started
                         ? "§aVánoční ChatGame byl spuštěn."
                         : "§cChatGame nelze spustit. Zkontroluj otázky nebo zda už neběží.");
             }
-            case "stop" -> {
+            case "stop", "zastavit" -> {
                 plugin.chatGames().stop("ChatGame byl ukončen správcem.", true);
                 RewardCommands.send(plugin, sender, "§aChatGame byl zastaven.");
             }
