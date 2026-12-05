@@ -99,6 +99,29 @@ public final class ChristmasChatGamesBridge implements Listener {
         }
     }
 
+    /**
+     * Rebuild the managed trivia game and scheduler after /vanoce reload.
+     * This keeps config.yml as the single source of truth for questions and rewards.
+     */
+    public void refresh() {
+        Plugin chatGames = cachedChatGamesPlugin;
+        if (chatGames == null || !chatGames.isEnabled()) {
+            chatGames = Bukkit.getPluginManager().getPlugin(CHAT_GAMES_PLUGIN);
+        }
+        if (chatGames == null || !chatGames.isEnabled()) {
+            cachedCorrectAnswer = null;
+            plugin.getLogger().info("ChatGames není načten; vánoční otázky budou synchronizovány při jeho zapnutí.");
+            return;
+        }
+
+        cachedChatGamesPlugin = chatGames;
+        chatGamesWarningLogged = false;
+        keyWarningLogged = false;
+        installChristmasTrivia();
+        String answer = activeCorrectAnswer();
+        cachedCorrectAnswer = answer == null || answer.isBlank() ? null : answer;
+    }
+
     private String matchingCanonicalAnswer(String message) {
         String expected = cachedCorrectAnswer;
         if (expected == null || expected.isBlank()) return null;
