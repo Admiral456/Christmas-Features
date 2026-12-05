@@ -1,0 +1,34 @@
+# Christmas Features cosmetics catalogue and player selections.
+format-version: 1
+catalogue:
+  tags:
+    - {id: winter_wanderer, label: "❄ Zimní poutník", vip-only: false, icon: SNOWBALL, description: "Vánoční cestovatel"}
+    - {id: gift_hunter, label: "🎁 Lovec dárků", vip-only: false, icon: CHEST_MINECART, description: "Sběratel vánočních překvapení"}
+    - {id: snow_guardian, label: "☃ Strážce sněhu", vip-only: false, icon: PACKED_ICE, description: "Ochránce zimního světa"}
+    - {id: aurora_royal, label: "✦ Aurora VIP", vip-only: true, icon: AMETHYST_SHARD, description: "Královský titul pro VIP"}
+    - {id: ice_sovereign, label: "♛ Ledový vládce", vip-only: true, icon: BLUE_ICE, description: "Ultimátní titul pro VIP"}
+  trails:
+    - {id: snow_orbit, label: "Sněhový prstenec", vip-only: false, icon: SNOW_BLOCK, description: "Bílé vločky obíhají kolem pasu spolu s drobnými červenými, zelenými a zlatými body"}
+    - {id: aurora_ribbon, label: "Dvojitá cukrová stuha", vip-only: false, icon: RED_DYE, description: "Dvě červeno-zelené stuhy se vlní za rameny a doplňují je zlaté a bílé vločky"}
+    - {id: stardust, label: "Zlatý prach", vip-only: false, icon: GOLD_NUGGET, description: "Jemný zlatý prach za hráčem, občas doplněný červenou jiskrou a vločkami"}
+    - {id: comet_wake, label: "Barevná světelná stopa", vip-only: false, icon: FIREWORK_STAR, description: "Krátká stopa červených, bílých, zelených a zlatých částic za hráčem"}
+    - {id: winter_fox, label: "Rudolfova stopa", vip-only: false, icon: SWEET_BERRIES, description: "Zlatobílé jiskry za hráčem a výrazná červená tečka u hlavy"}
+    - {id: crystal_heart, label: "Dárková mašle", vip-only: false, icon: RED_BANNER, description: "Dvě červené smyčky se zlatým středem na horní části zad"}
+    - {id: snow_globe, label: "Dvojitý sněhový prstenec", vip-only: false, icon: SNOWBALL, description: "Dva obíhající prstence kolem spodní části těla, bílé a červeno-zelené s vločkami"}
+    - {id: celestial_wings, label: "Zlatá vánoční křídla", vip-only: true, icon: PHANTOM_MEMBRANE, description: "Obrys dvou zlatých křídel za rameny s červeným a zeleným akcentem"}
+    - {id: holly_wreath, label: "Cesmínový věnec", vip-only: true, icon: FERN, description: "Zelený věnec za hlavou s červenými bobulemi a občasným zlatým třpytem"}
+    - {id: frost_phoenix, label: "Vánoční stromeček", vip-only: true, icon: SPRUCE_SAPLING, description: "Zelená silueta stromku za zády, barevné ozdoby a zlatá hvězda"}
+    - {id: prismatic_dragon, label: "Cukrová spirála", vip-only: true, icon: RED_DYE, description: "Dvě červeno-zelené stuhy se spirálovitě obtáčejí kolem postavy se zlatými a bílými body"}
+    - {id: celestial_tempest, label: "Vánoční orbitální prstence", vip-only: true, icon: COMPASS, description: "Dva úzké obíhající prstence v červené, zelené a zlaté barvě se sněhovými vločkami"}
+    - {id: eclipse_dragon, label: "Betlémská hvězda", vip-only: true, icon: NETHER_STAR, description: "Zlatá hvězda za rameny doplněná jemnými sněhovými vločkami"}
+    - {id: aurora_seraph, label: "Zelená křídla s aureolou", vip-only: true, icon: ELYTRA, description: "Zelený obrys křídel a úzká červeno-zlatá aureola za hlavou"}
+    - {id: astral_guardian, label: "Vánoční světelný řetěz", vip-only: true, icon: GLOW_BERRIES, description: "Červené, zlaté, zelené a bílé světelné body spirálovitě obíhají spodní část těla"}
+    - {id: frost_leviathan, label: "Omotaná vánoční girlanda", vip-only: true, icon: SPRUCE_LEAVES, description: "Zelená girlanda ve spirále kolem těla s červenými bobulemi, zlatými jiskrami a sněhem"}
+    - {id: snowfall_cloak, label: "Sněhový plášť", vip-only: true, icon: WHITE_BANNER, description: "Pravidelné řady vloček tvoří široký zúžený plášť za rameny s červenou a zelenou sponou"}
+  hats:
+    - {id: santa_cap, label: "Santova čepice", vip-only: false, icon: LEATHER_HELMET, description: "Červená vánoční čepice"}
+    - {id: elf_cap, label: "Skřítkova čepice", vip-only: false, icon: LEATHER_HELMET, description: "Zelená zimní čepice"}
+    - {id: snow_cap, label: "Sněhová čepice", vip-only: false, icon: LEATHER_HELMET, description: "Světlá čepice pro zimní počasí"}
+    - {id: frost_crown, label: "Koruna věčného ledu", vip-only: true, icon: DIAMOND_HELMET, description: "VIP koruna s ledovým leskem"}
+    - {id: aurora_crown, label: "Koruna polární záře", vip-only: true, icon: GOLDEN_HELMET, description: "Zlatá VIP koruna"}
+players: {}

@@ -27,6 +27,9 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,6 +43,9 @@ public final class CosmeticsManager implements Listener {
     private final ChristmasFeaturesPlugin plugin;
     private final File dataFile;
     private final YamlConfiguration data;
+    private final List<Cosmetic> tags;
+    private final List<Cosmetic> trails;
+    private final List<Cosmetic> hats;
     private final org.bukkit.NamespacedKey categoryKey;
     private final org.bukkit.NamespacedKey idKey;
     private final org.bukkit.NamespacedKey hatKey;
@@ -50,7 +56,7 @@ public final class CosmeticsManager implements Listener {
     private long animationTick;
     private long particleIntervalTicks = 4L;
 
-    private static final List<Cosmetic> TAGS = List.of(
+    private static final List<Cosmetic> DEFAULT_TAGS = List.of(
             new Cosmetic("winter_wanderer", "❄ Zimní poutník", false, Material.SNOWBALL,
                     "Vánoční cestovatel"),
             new Cosmetic("gift_hunter", "🎁 Lovec dárků", false, Material.CHEST_MINECART,
@@ -63,7 +69,7 @@ public final class CosmeticsManager implements Listener {
                     "Ultimátní titul pro VIP")
     );
 
-    private static final List<Cosmetic> TRAILS = List.of(
+    private static final List<Cosmetic> DEFAULT_TRAILS = List.of(
             // Základní efekty pro všechny hráče; názvy odpovídají vykresleným částicím.
             new Cosmetic("snow_orbit", "Sněhový prstenec", false, Material.SNOW_BLOCK,
                     "Bílé vločky obíhají kolem pasu spolu s drobnými červenými, zelenými a zlatými body"),
@@ -103,7 +109,7 @@ public final class CosmeticsManager implements Listener {
                     "Pravidelné řady vloček tvoří široký zúžený plášť za rameny s červenou a zelenou sponou")
     );
 
-    private static final List<Cosmetic> HATS = List.of(
+    private static final List<Cosmetic> DEFAULT_HATS = List.of(
             new Cosmetic("santa_cap", "Santova čepice", false, Material.LEATHER_HELMET,
                     "Červená vánoční čepice"),
             new Cosmetic("elf_cap", "Skřítkova čepice", false, Material.LEATHER_HELMET,
@@ -117,7 +123,7 @@ public final class CosmeticsManager implements Listener {
     );
 
     static List<String> registeredTrailIds() {
-        return TRAILS.stream().map(Cosmetic::id).toList();
+        return DEFAULT_TRAILS.stream().map(Cosmetic::id).toList();
     }
 
     static List<String> vipTrailIds() {
@@ -131,6 +137,10 @@ public final class CosmeticsManager implements Listener {
             plugin.getLogger().warning("Nelze vytvořit složku pro vánoční kosmetiku.");
         }
         this.data = loadDataSafely();
+        ensureCatalogueDefaults();
+        this.tags = loadCatalogue("catalogue.tags", DEFAULT_TAGS);
+        this.trails = loadCatalogue("catalogue.trails", DEFAULT_TRAILS);
+        this.hats = loadCatalogue("catalogue.hats", DEFAULT_HATS);
         migrateLegacyTrailSelections();
         this.categoryKey = new org.bukkit.NamespacedKey(plugin, "cosmetic_category");
         this.idKey = new org.bukkit.NamespacedKey(plugin, "cosmetic_id");
@@ -152,6 +162,49 @@ public final class CosmeticsManager implements Listener {
                     + exception.getMessage() + ". Ukládání kosmetiky bylo zablokováno. " + backupInfo);
         }
         return loaded;
+    }
+
+    private void ensureCatalogueDefaults() {
+        if (dataLoadFailed) return;
+        try (InputStream stream = plugin.getResource("cosmetics.yml")) {
+            if (stream == null) return;
+            YamlConfiguration defaults = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(stream, StandardCharsets.UTF_8));
+            boolean changed = false;
+            for (String path : List.of("catalogue.tags", "catalogue.trails", "catalogue.hats")) {
+                if (!data.isList(path) || data.getMapList(path).isEmpty()) {
+                    List<Map<?, ?>> entries = defaults.getMapList(path);
+                    if (!entries.isEmpty()) { data.set(path, entries); changed = true; }
+                }
+            }
+            if (!data.isSet("format-version")) { data.set("format-version", 1); changed = true; }
+            if (!data.isConfigurationSection("players")) { data.createSection("players"); changed = true; }
+            if (changed) save();
+        } catch (IOException | RuntimeException exception) {
+            plugin.getLogger().warning("Katalog kosmetiky nelze načíst: " + exception.getMessage());
+        }
+    }
+
+    private List<Cosmetic> loadCatalogue(String path, List<Cosmetic> fallback) {
+        if (!data.isList(path)) return fallback;
+        List<Cosmetic> loaded = new ArrayList<>();
+        for (Map<?, ?> row : data.getMapList(path)) {
+            String id = row.get("id") == null ? "" : String.valueOf(row.get("id")).trim();
+            String label = row.get("label") == null ? "" : String.valueOf(row.get("label")).trim();
+            String iconName = row.get("icon") == null ? "" : String.valueOf(row.get("icon")).trim();
+            Material icon = Material.matchMaterial(iconName);
+            Object vipValue = row.get("vip-only");
+            boolean vipOnly = vipValue instanceof Boolean value
+                    ? value : Boolean.parseBoolean(String.valueOf(vipValue));
+            String description = row.get("description") == null
+                    ? "" : String.valueOf(row.get("description")).trim();
+            if (!id.matches("[a-z0-9][a-z0-9_-]{0,63}") || label.isBlank() || icon == null) {
+                plugin.getLogger().warning("Přeskakuji neplatnou položku katalogu kosmetiky v " + path + ": " + id);
+                continue;
+            }
+            loaded.add(new Cosmetic(id, label, vipOnly, icon, description));
+        }
+        return loaded.isEmpty() ? fallback : List.copyOf(loaded);
     }
 
     public void start() {
@@ -198,9 +251,9 @@ public final class CosmeticsManager implements Listener {
 
     private void openCategory(Player player, String category, int requestedPage) {
         List<Cosmetic> options = switch (category) {
-            case "tag" -> TAGS;
-            case "trail" -> TRAILS;
-            case "hat" -> HATS;
+            case "tag" -> tags;
+            case "trail" -> trails;
+            case "hat" -> hats;
             default -> List.of();
         };
         String title = switch (category) {

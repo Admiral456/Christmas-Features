@@ -46,7 +46,15 @@ public final class TrailStudioBridge implements Listener {
 
     private YamlConfiguration loadDataSafely() {
         YamlConfiguration loaded = new YamlConfiguration();
-        if (!dataFile.isFile()) return loaded;
+        if (!dataFile.isFile() || dataFile.length() == 0L) {
+            loaded.set("format-version", 1);
+            loaded.createSection("unlocks");
+            try { AtomicYamlFile.save(loaded, dataFile); }
+            catch (IOException | RuntimeException exception) {
+                plugin.getLogger().severe("Nelze vytvořit výchozí trail-unlocks.yml: " + exception.getMessage());
+            }
+            return loaded;
+        }
         try {
             loaded.load(dataFile);
         } catch (IOException | InvalidConfigurationException exception) {
@@ -57,6 +65,17 @@ public final class TrailStudioBridge implements Listener {
                     : "Vytvořena záloha " + backup.getName() + ".";
             plugin.getLogger().severe("Soubor trail-unlocks.yml obsahuje neplatný YAML: "
                     + exception.getMessage() + ". Nová odemknutí se nebudou zapisovat. " + backupInfo);
+        }
+        if (!dataLoadFailed) {
+            boolean changed = false;
+            if (!loaded.isSet("format-version")) { loaded.set("format-version", 1); changed = true; }
+            if (!loaded.isConfigurationSection("unlocks")) { loaded.createSection("unlocks"); changed = true; }
+            if (changed) {
+                try { AtomicYamlFile.save(loaded, dataFile); }
+                catch (IOException | RuntimeException exception) {
+                    plugin.getLogger().warning("Výchozí strukturu trail-unlocks.yml se nepodařilo uložit: " + exception.getMessage());
+                }
+            }
         }
         return loaded;
     }
