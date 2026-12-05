@@ -2,6 +2,10 @@ package cz.vanocni.features;
 
 import org.junit.jupiter.api.Test;
 
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -69,6 +73,34 @@ class ChristmasChatGamesBridgeTest {
                 ChristmasChatGamesBridge.findUniqueKeyId(
                         Map.of("diamond_klíč", "<bold><blue>Diamond key"), "Diamond Key"));
     }
+
+    @Test
+    void pluginConfigExposesEveryTriviaQuestionAndRuntimeSetting() {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(
+                new File("src/main/resources/config.yml"));
+        List<Map<?, ?>> entries = config.getMapList("integrations.chatgames.questions");
+
+        assertEquals(50, entries.size());
+        assertEquals(ChristmasChatGamesBridge.defaultQuestionConfig(), entries);
+        assertEquals(300, config.getInt("integrations.chatgames.game-interval-seconds"));
+        assertEquals(1, config.getInt("integrations.chatgames.minimum-players"));
+        assertTrue(config.getBoolean("integrations.chatgames.automatic-games"));
+        assertEquals(60, config.getInt("integrations.chatgames.answer-timeout-seconds"));
+        assertFalse(config.contains("gifts"));
+        assertEquals(50, ChristmasChatGamesBridge.parseQuestions(entries).size());
+    }
+
+    @Test
+    void configuredTriviaParserSkipsIncompleteEntries() {
+        List<Map<?, ?>> entries = List.of(
+                Map.of("question", "Valid question", "answer", "Valid answer"),
+                Map.of("question", "Missing answer"),
+                Map.of("answer", "Missing question")
+        );
+        assertEquals(List.of(List.of("Valid question", "Valid answer")),
+                ChristmasChatGamesBridge.parseQuestions(entries));
+    }
+
     static final class FakeChatGamesPlugin {
         private final FakeCore core = new FakeCore();
     }
