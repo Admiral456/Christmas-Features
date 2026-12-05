@@ -38,7 +38,7 @@ import java.util.regex.Pattern;
 public final class ChristmasChatGamesBridge implements Listener {
     private static final String CHAT_GAMES_PLUGIN = "ChatGames";
     private static final String CRATES_PLUGIN = "ExcellentCrates";
-    private static final Pattern SAFE_KEY_ID = Pattern.compile("[\\\\p{L}0-9][\\\\p{L}0-9_-]{0,63}");
+    private static final Pattern SAFE_KEY_ID = Pattern.compile("[\\p{L}0-9][\\p{L}0-9_-]{0,63}");
     private static final Pattern LEGACY_COLOR = Pattern.compile("(?i)[&§][0-9A-FK-ORX]");
     private static final Pattern MINI_MESSAGE_TAG = Pattern.compile("<[^>]*>");
     private static final Map<String, Set<String>> ANSWER_ALIASES = createAnswerAliases();
