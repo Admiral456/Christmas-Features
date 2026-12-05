@@ -19,8 +19,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ChatGameManager implements Listener {
-    private static final String VIP_PERMISSION = "christmas.cosmetics.vip";
-
     private final ChristmasFeaturesPlugin plugin;
     private final Random random = new Random();
     private final PlainTextComponentSerializer plainText = PlainTextComponentSerializer.plainText();
@@ -48,7 +46,6 @@ public final class ChatGameManager implements Listener {
         for (Map<?, ?> section : plugin.getConfig().getMapList("chatgames.tasks")) {
             Object questionValue = section.get("question");
             Object answerValue = section.get("answer");
-            if (!isChristmasTask(section)) continue;
             if (questionValue == null || answerValue == null) continue;
             String question = String.valueOf(questionValue).trim();
             String answer = String.valueOf(answerValue).trim();
@@ -136,29 +133,15 @@ public final class ChatGameManager implements Listener {
         active = null;
 
         Player winner = Bukkit.getPlayer(winnerId);
-        boolean vip = winner != null && winner.hasPermission(VIP_PERMISSION);
-        String effect = plugin.getConfig().getString("cosmetics.chatgames.trailstudio-effect", "");
-        if (effect != null && !effect.isBlank()) plugin.trailStudio().grant(winnerId, effect);
-
-        if (vip && winner != null) {
-            String vipEffect = plugin.getConfig().getString("cosmetics.chatgames.vip-trailstudio-effect", "");
-            if (vipEffect != null && !vipEffect.isBlank()) plugin.trailStudio().grant(winnerId, vipEffect);
-        }
-
         Map<String, String> placeholders = Map.of("answer", state.task().answer(), "rank", "1");
         RewardCommands.dispatch(plugin, plugin.getConfig().getStringList("cosmetics.chatgames.winner-commands"),
                 winnerName, winnerId.toString(), placeholders);
-        if (vip) {
-            RewardCommands.dispatch(plugin, plugin.getConfig().getStringList("cosmetics.chatgames.vip-winner-commands"),
-                    winnerName, winnerId.toString(), placeholders);
-        }
 
         if (winner != null) {
-            RewardCommands.send(plugin, winner, "§aZískáváš odměnu za vítězství v ChatGames!");
-            if (vip) RewardCommands.send(plugin, winner, "§6VIP bonus: získáváš také speciální odměnu a hvězdnou auru.");
+            RewardCommands.send(plugin, winner, "§aZa vítězství v ChatGames získáváš klíč §bDiamond Key§a!");
         }
         RewardCommands.broadcast(plugin, "§a§l✔ " + winnerName
-                + " vyhrál vánoční ChatGame! " + (vip ? "§6VIP odměna navíc!" : "§7Odměna byla předána."));
+                + " vyhrál vánoční ChatGame a získal §bDiamond Key§a!");
     }
 
     private void expire(GameState state) {
@@ -207,12 +190,6 @@ public final class ChatGameManager implements Listener {
 
     public int taskCount() {
         return tasks.size();
-    }
-
-    static boolean isChristmasTask(Map<?, ?> section) {
-        if (section == null) return false;
-        Object category = section.get("category");
-        return category != null && "christmas".equalsIgnoreCase(String.valueOf(category).trim());
     }
 
     private record ChatTask(String question, String answer, List<String> aliases) { }

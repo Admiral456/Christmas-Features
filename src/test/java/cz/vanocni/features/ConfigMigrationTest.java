@@ -52,20 +52,43 @@ class ConfigMigrationTest {
     }
 
     @Test
-    void removesOnlyRetiredChatGamesSettings() {
+    void keepsExistingChatGameQuestionsWithoutAppendingDefaults() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("chatgames.auto-start.enabled", true);
-        config.set("cosmetics.chatgames.winner-commands", List.of("give %player% emerald 3"));
-        config.set("grinch.menu.chatgame-start-cooldown-seconds", 1200);
-        config.set("grinch.menu.tags-command", "christmas cosmetics %player% tag");
+        config.set("chatgames.tasks", List.of(
+                java.util.Map.of("question", "Kolik je 17 × 6?", "answer", "102")
+        ));
+        YamlConfiguration defaults = new YamlConfiguration();
+        defaults.set("chatgames.tasks", List.of(
+                java.util.Map.of("question", "Další otázka", "answer", "ano")
+        ));
 
-        assertTrue(ConfigMigration.removeIfPresent(config, "chatgames"));
-        assertTrue(ConfigMigration.removeIfPresent(config, "cosmetics.chatgames"));
-        assertTrue(ConfigMigration.removeIfPresent(
-                config, "grinch.menu.chatgame-start-cooldown-seconds"));
-        assertFalse(ConfigMigration.removeIfPresent(config, "chatgames"));
-        assertEquals("christmas cosmetics %player% tag",
-                config.getString("grinch.menu.tags-command"));
+        assertFalse(ConfigMigration.mergeMissingChatGameTasks(config, defaults));
+        assertEquals(1, config.getMapList("chatgames.tasks").size());
+        assertEquals("Kolik je 17 × 6?",
+                config.getMapList("chatgames.tasks").get(0).get("question"));
+    }
+
+    @Test
+    void replacesOnlyTheKnownWrongRewardAndPreservesCustomReward() {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("cosmetics.chatgames.winner-commands",
+                List.of("give %player% emerald 3", "experience add %player% 12 points"));
+        config.set("cosmetics.chatgames.vip-winner-commands",
+                List.of("give %player% emerald 2", "give %player% gold_ingot 2"));
+        List<String> keyReward = List.of("crate key give %player% diamond_key 1");
+
+        assertTrue(ConfigMigration.replaceIfEquals(config, "cosmetics.chatgames.winner-commands",
+                List.of("give %player% emerald 3", "experience add %player% 12 points"), keyReward));
+        assertTrue(ConfigMigration.removeIfEquals(config, "cosmetics.chatgames.vip-winner-commands",
+                List.of("give %player% emerald 2", "give %player% gold_ingot 2")));
+        assertEquals(keyReward, config.getStringList("cosmetics.chatgames.winner-commands"));
+        assertFalse(config.isSet("cosmetics.chatgames.vip-winner-commands"));
+
+        config.set("cosmetics.chatgames.winner-commands", List.of("say custom reward"));
+        assertFalse(ConfigMigration.replaceIfEquals(config, "cosmetics.chatgames.winner-commands",
+                List.of("give %player% emerald 3", "experience add %player% 12 points"), keyReward));
+        assertEquals(List.of("say custom reward"),
+                config.getStringList("cosmetics.chatgames.winner-commands"));
     }
 
     @Test

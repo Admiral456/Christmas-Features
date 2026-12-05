@@ -203,12 +203,25 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.auto-start.enabled", true);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.auto-start.interval-minutes", 20);
         changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.duration-seconds", 75);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.trailstudio-effect", "wings-ice-dragon");
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star");
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.winner-commands",
-                List.of("give %player% emerald 3", "experience add %player% 12 points"));
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.vip-winner-commands",
-                List.of("give %player% emerald 2", "give %player% gold_ingot 2"));
+        changed |= ConfigMigration.replaceIfEquals(
+                getConfig(), "cosmetics.chatgames.winner-commands",
+                List.of("give %player% emerald 3", "experience add %player% 12 points"),
+                List.of("crate key give %player% diamond_key 1")
+        );
+        changed |= ConfigMigration.setDefaultIfMissing(
+                getConfig(), "cosmetics.chatgames.winner-commands",
+                List.of("crate key give %player% diamond_key 1")
+        );
+        changed |= ConfigMigration.removeIfEquals(
+                getConfig(), "cosmetics.chatgames.vip-winner-commands",
+                List.of("give %player% emerald 2", "give %player% gold_ingot 2")
+        );
+        changed |= ConfigMigration.removeIfEquals(
+                getConfig(), "cosmetics.chatgames.trailstudio-effect", "wings-ice-dragon"
+        );
+        changed |= ConfigMigration.removeIfEquals(
+                getConfig(), "cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star"
+        );
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES
         );
@@ -250,6 +263,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         if (defaultsStream != null) {
             try (Reader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
                 YamlConfiguration defaults = YamlConfiguration.loadConfiguration(reader);
+                changed |= ConfigMigration.replaceKnownIncorrectChatGameBank(getConfig(), defaults);
+                changed |= ConfigMigration.removeKnownIncorrectChatGameAdditions(getConfig());
                 changed |= ConfigMigration.mergeMissingChatGameTasks(getConfig(), defaults);
             } catch (Exception exception) {
                 getLogger().warning("Výchozí otázky ChatGames se nepodařilo sloučit: " + exception.getMessage());

@@ -5,7 +5,7 @@ Vánoční atmosféra, vánoční ChatGames, Grinchovo NPC, kosmetické efekty a
 ## Funkce
 
 - **Grinch NPC a menu:** Grinch informuje hráče o náhodných dárcích, kosmetice a trailech.
-- **Vánoční ChatGames:** 29 připravených otázek, nastavitelný interval, čas na odpověď, odměny a VIP bonus.
+- **Vánoční ChatGames:** 26 připravených těžších otázek z matematiky, Minecraftu a Vánoc; první správná odpověď získá Diamond Key.
 - **Vánoční traily:** 7 běžných a 10 VIP efektů; částice se vykreslují na serveru, bez OptiFine a klientských modů.
 - **Trvalé sněžení:** vizuální vločky pro online hráče ve všech světech a biomech. Samotný efekt nemění terén.
 - **Zimní svět:** volitelně upravuje biomy ve vybraných světech; pokud biomy spravuje ChristmasSeason, vlastní úpravy se automaticky nepoužijí.
@@ -55,9 +55,9 @@ Soutěžní systém s časovačem, ozdobami a event HUD byl z aktivní verze ods
 
 ## ChatGames
 
-V `plugins/ChristmasFeatures/config.yml` upravíš `chatgames.auto-start.enabled`, `chatgames.auto-start.interval-minutes` (1 minuta až 7 dní), `chatgames.duration-seconds` (15 sekund až 1 hodina) a otázky v `chatgames.tasks`. Výchozí banka obsahuje 29 vánočních otázek.
+V `plugins/ChristmasFeatures/config.yml` upravíš `chatgames.auto-start.enabled`, `chatgames.auto-start.interval-minutes` (1 minuta až 7 dní), `chatgames.duration-seconds` (15 sekund až 1 hodina) a otázky v `chatgames.tasks`. Výchozí banka obsahuje 26 otázek: matematické úlohy, Minecraft znalosti a několik vánočních otázek.
 
-Odměny se nastavují v `cosmetics.chatgames.winner-commands` a `vip-winner-commands`; TrailStudio efekty v `trailstudio-effect` a `vip-trailstudio-effect`. Při aktualizaci se vlastní otázky, odpovědi a aliasy zachovají.
+Odměna se nastavuje v `cosmetics.chatgames.winner-commands`. Výchozí příkaz udělí vítězi jeden klíč ExcellentCrates `diamond_key`. Prefix ChatGames vychází z `messages.prefix`. Při aktualizaci se vlastní otázky, odpovědi a aliasy zachovají.
 
 ChristmasFeatures už negeneruje ani nesbírá dárky. Tuto funkci zajišťuje samostatný plugin.
 
