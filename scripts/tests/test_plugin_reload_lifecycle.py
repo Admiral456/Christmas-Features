@@ -55,6 +55,7 @@ class PluginReloadLifecycleTests(unittest.TestCase):
             "plugin.winter().refresh()",
             "plugin.snowfall().refresh()",
             "plugin.cosmetics().refresh()",
+            "plugin.chatGames().refresh()",
         ):
             with self.subTest(refresh_call=refresh_call):
                 self.assertIn(refresh_call, COMMAND_SOURCE)
