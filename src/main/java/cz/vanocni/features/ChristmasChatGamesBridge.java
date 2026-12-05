@@ -38,7 +38,7 @@ import java.util.regex.Pattern;
 public final class ChristmasChatGamesBridge implements Listener {
     private static final String CHAT_GAMES_PLUGIN = "ChatGames";
     private static final String CRATES_PLUGIN = "ExcellentCrates";
-    private static final Pattern SAFE_KEY_ID = Pattern.compile("[A-Za-z0-9_]{1,64}");
+    private static final Pattern SAFE_KEY_ID = Pattern.compile("[\\\\p{L}0-9][\\\\p{L}0-9_-]{0,63}");
     private static final Pattern LEGACY_COLOR = Pattern.compile("(?i)[&§][0-9A-FK-ORX]");
     private static final Pattern MINI_MESSAGE_TAG = Pattern.compile("<[^>]*>");
     private static final Map<String, Set<String>> ANSWER_ALIASES = createAnswerAliases();
@@ -341,30 +341,64 @@ public final class ChristmasChatGamesBridge implements Listener {
     }
 
     private String resolveExistingKeyId(String configuredName, String configuredId) {
-        Plugin crates = Bukkit.getPluginManager().getPlugin(CRATES_PLUGIN);
-        if (crates == null || !crates.isEnabled()) return null;
-        File keysFolder = new File(crates.getDataFolder(), "keys");
+        File pluginFolder = plugin.getDataFolder();
+        File serverPluginsFolder = pluginFolder.getParentFile();
+        if (serverPluginsFolder == null) return null;
+        File keysFolder = new File(new File(serverPluginsFolder, CRATES_PLUGIN), "keys");
         if (!keysFolder.isDirectory()) return null;
 
         Map<String, String> discovered = new LinkedHashMap<>();
-        File[] files = keysFolder.listFiles((directory, name) -> name.toLowerCase(Locale.ROOT).endsWith(".yml"));
-        if (files == null) return null;
-        for (File file : files) {
-            String id = file.getName().substring(0, file.getName().length() - 4);
-            YamlConfiguration key = YamlConfiguration.loadConfiguration(file);
-            discovered.put(id.toLowerCase(Locale.ROOT), key.getString("Name", id));
+        try (var paths = Files.walk(keysFolder.toPath())) {
+            paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".yml"))
+                    .forEach(path -> {
+                        String fileName = path.getFileName().toString();
+                        String id = fileName.substring(0, fileName.length() - 4)
+                                .toLowerCase(Locale.ROOT);
+                        YamlConfiguration key = YamlConfiguration.loadConfiguration(path.toFile());
+                        discovered.put(id, key.getString("Name", id));
+                    });
+        } catch (IOException | RuntimeException exception) {
+            plugin.getLogger().log(Level.WARNING,
+                    "Nepodařilo se bezpečně načíst seznam klíčů ExcellentCrates.", exception);
+            return null;
         }
 
-        if (configuredId != null && SAFE_KEY_ID.matcher(configuredId).matches()) {
+        if (configuredId != null && SAFE_KEY_ID.matcher(configuredId.toLowerCase(Locale.ROOT)).matches()) {
             String actualName = discovered.get(configuredId.toLowerCase(Locale.ROOT));
             if (actualName != null && (configuredName == null || configuredName.isBlank()
-                    || actualName.equalsIgnoreCase(configuredName))) return configuredId;
+                    || normalizeKeyName(actualName).equals(normalizeKeyName(configuredName)))) {
+                return configuredId.toLowerCase(Locale.ROOT);
+            }
         }
-        List<String> matches = discovered.entrySet().stream()
-                .filter(entry -> configuredName != null && entry.getValue().equalsIgnoreCase(configuredName))
-                .map(Map.Entry::getKey)
-                .toList();
-        return matches.size() == 1 ? matches.get(0) : null;
+        return findUniqueKeyId(discovered, configuredName).orElse(null);
+    }
+
+    static Optional<String> findUniqueKeyId(Map<String, String> keyNames, String requestedName) {
+        if (keyNames == null || keyNames.isEmpty() || requestedName == null || requestedName.isBlank()) {
+            return Optional.empty();
+        }
+        String normalizedRequestedName = normalizeKeyName(requestedName);
+        List<String> matches = new ArrayList<>();
+        for (Map.Entry<String, String> entry : keyNames.entrySet()) {
+            String id = entry.getKey();
+            if (id == null || !SAFE_KEY_ID.matcher(id.toLowerCase(Locale.ROOT)).matches()) continue;
+            if (normalizedRequestedName.equals(normalizeKeyName(entry.getValue()))) {
+                matches.add(id.toLowerCase(Locale.ROOT));
+            }
+        }
+        return matches.size() == 1 ? Optional.of(matches.get(0)) : Optional.empty();
+    }
+
+    private static String normalizeKeyName(String input) {
+        if (input == null) return "";
+        String value = MINI_MESSAGE_TAG.matcher(input).replaceAll("");
+        value = value.replaceAll("(?i)&#[0-9a-f]{6}", "");
+        value = LEGACY_COLOR.matcher(value).replaceAll("");
+        return value.replace('§', ' ').replace('&', ' ')
+                .replaceAll("\\s+", "")
+                .strip()
+                .toLowerCase(Locale.ROOT);
     }
 
     private void warnChatGamesOnce(String message) {
