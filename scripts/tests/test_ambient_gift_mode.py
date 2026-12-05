@@ -8,13 +8,14 @@ class AmbientGiftModeTests(unittest.TestCase):
     def read(self, relative):
         return (ROOT / relative).read_text(encoding="utf-8")
 
-    def test_plugin_does_not_start_internal_gift_spawner(self):
+    def test_plugin_uses_original_external_chatgames_bridge(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasFeaturesPlugin.java")
         self.assertNotIn("new WorldGiftManager(this)", source)
         self.assertNotIn("giftManager.start()", source)
         self.assertNotIn("WorldGiftManager giftManager", source)
-        self.assertIn("new ChatGameManager(this)", source)
-        self.assertIn("chatGameManager.startScheduler()", source)
+        self.assertIn("new ChristmasChatGamesBridge(this)", source)
+        self.assertIn("chatGamesBridge.startScheduler()", source)
+        self.assertNotIn("ChatGameManager", source)
         self.assertNotIn("new HolidayEventManager(this)", source)
 
     def test_commands_expose_chatgames_but_not_gift_spawning(self):
@@ -40,24 +41,35 @@ class AmbientGiftModeTests(unittest.TestCase):
         command = self.read("src/main/java/cz/vanocni/features/ChristmasCommand.java")
         self.assertNotIn("WorldGiftManager", plugin)
         self.assertNotIn("WorldGiftManager", command)
+        self.assertNotIn("ChatGameManager", plugin)
 
-    def test_default_config_has_chatgames_and_no_gift_spawn_section(self):
+    def test_default_config_contains_original_50_question_bank(self):
         source = self.read("src/main/resources/config.yml")
-        self.assertNotIn("\ngifts:\n", source)
+        self.assertNotIn("\\ngifts:\\n", source)
         self.assertIn("chatgames:", source)
-        self.assertIn("auto-start:", source)
-        self.assertIn("interval-minutes:", source)
-        self.assertIn("duration-seconds:", source)
-        self.assertEqual(26, source.count("- question:"))
-        self.assertIn("Kolik je 17 × 6?", source)
-        self.assertIn("Jak se jmenuje blok, ze kterého se staví Nether portál?", source)
-        self.assertIn('crate key give %player% diamond_key 1', source)
+        self.assertIn("interval-minutes: 20", source)
+        self.assertIn("duration-seconds: 60", source)
+        self.assertEqual(50, source.count("<yellow>"))
+        self.assertIn("Jak se nazývají třešňové větvičky řezané na svatou Barboru?", source)
+        self.assertIn("Jak se jmenuje česká mše Jakuba Jana Ryby známá pod zvoláním Hej, mistře?", source)
+        self.assertIn("Třebechovický Proboštův betlém", source)
+        self.assertIn('crate key give {player} {key} 1', source)
+        self.assertIn('diamond-key-id: "diamond_key"', source)
+        self.assertNotIn("chatgames:\\n  auto-start:", source)
+        self.assertNotIn("Kolik je 17 × 6?", source)
+        self.assertNotIn("Nether portál", source)
         self.assertNotIn("vip-winner-commands", source)
-        self.assertNotIn("trailstudio-effect: wings-ice-dragon", source)
-        self.assertNotIn("give %player% emerald 3", source)
-        self.assertNotIn("\nevents:\n", source)
-        self.assertNotIn("\nhud:\n", source)
-        self.assertNotIn("cosmetics.events", source)
+        self.assertNotIn("emerald", source)
+        self.assertNotIn("cosmetics.chatgames", source)
+        self.assertNotIn("tasks:", source)
+
+    def test_bridge_preserves_original_answer_aliases_and_external_plugin_rounds(self):
+        source = self.read("src/main/java/cz/vanocni/features/ChristmasChatGamesBridge.java")
+        self.assertIn('addAliases(aliases, "zlaté prasátko", "zlaté prase")', source)
+        self.assertIn('addAliases(aliases, "česká mše vánoční", "missa pastoralis bohemica", "hej mistře")', source)
+        self.assertIn('Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames reload")', source)
+        self.assertIn('Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames start trivia")', source)
+        self.assertIn('Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames stop trivia")', source)
 
     def test_placeholder_expansion_does_not_access_removed_event_manager(self):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasPlaceholderExpansion.java")
@@ -71,7 +83,7 @@ class AmbientGiftModeTests(unittest.TestCase):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasFeaturesPlugin.java")
         self.assertIn('removeIfPresent(getConfig(), "gifts")', source)
         self.assertNotIn('setDefaultIfMissing(getConfig(), "gifts.', source)
-        self.assertNotIn('removeIfPresent(getConfig(), "chatgames")', source)
+        self.assertIn('removeIfPresent(getConfig(), "chatgames.tasks")', source)
 
 
 if __name__ == "__main__":
