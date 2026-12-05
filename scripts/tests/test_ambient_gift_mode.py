@@ -57,6 +57,7 @@ class AmbientGiftModeTests(unittest.TestCase):
         source = self.read("src/main/java/cz/vanocni/features/ChristmasPlaceholderExpansion.java")
         self.assertIn('"gifts_count"', source)
         self.assertIn('"gifts_enabled"', source)
+        self.assertIn('case "gifts_count", "gift_count", "gifts_enabled" -> ""', source)
         self.assertIn('case "event_active" -> "false"', source)
         self.assertNotIn("plugin.events()", source)
 

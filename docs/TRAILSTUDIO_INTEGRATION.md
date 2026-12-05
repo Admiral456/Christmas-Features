@@ -23,7 +23,7 @@ The uploaded 1.0.3 JAR is not the latest public listing we found: the [Spigot re
 | burst-frost-flower | burst | Frost-flower celebration | Permission |
 | aura-astral-star | aura | Star aura | Permission |
 
-The first four are already available to players who have trailstudio.use. ChristmasFeatures uses two of the remaining effects as rewards for its gift and ornament events.
+The first four are already available to players who have trailstudio.use. ChristmasFeatures can grant two of the remaining effects as ChatGames rewards.
 
 ## How the integration works
 
@@ -41,8 +41,9 @@ If TrailStudio is not installed yet, unlock IDs are saved and can be applied aft
 
 ## ChristmasFeatures reward mapping
 
-- Winning the gift-hunt event unlocks trail-aurora-braid.
-- Winning the ornament-hunt event unlocks burst-frost-flower.
+- A standard ChatGames winner unlocks wings-ice-dragon.
+- A VIP ChatGames winner also unlocks aura-astral-star.
+- Both IDs are already present in the reviewed TrailStudio 1.0.3 effects catalogue and can be changed in `cosmetics.chatgames` in ChristmasFeatures `config.yml`.
 
 ## Commands
 

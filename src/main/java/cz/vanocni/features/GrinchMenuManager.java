@@ -60,15 +60,11 @@ public final class GrinchMenuManager implements Listener {
     }
 
     private ItemStack giftItem(Player player) {
-        boolean enabled = plugin.getConfig().getBoolean("gifts.enabled", true);
-        int interval = plugin.getConfig().getInt("gifts.spawn-interval-minutes", 8);
         return item(Material.CHEST, "§c§lVánoční dárky",
                 List.of(
-                        enabled ? "§7Balíčky se náhodně objevují po světě." : "§cNáhodné objevování je vypnuté.",
-                        "§7Nové dárky přibližně každých §f" + interval + "§7 minut.",
-                        "§7Aktuálně načtené: §f" + plugin.gifts().activeCount(),
-                        "§7Hledej je na zemi i v jeskyních.",
-                        "§ePřibliž se k dárku a automaticky ho sebereš."
+                        "§7Dárky na serveru spravuje samostatný plugin.",
+                        "§7Hledej je po světě i v jeskyních.",
+                        "§ePřibliž se k nalezenému dárku."
                 ));
     }
 

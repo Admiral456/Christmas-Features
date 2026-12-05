@@ -127,7 +127,7 @@ public final class CosmeticsManager implements Listener {
     }
 
     static List<String> vipTrailIds() {
-        return TRAILS.stream().filter(Cosmetic::vipOnly).map(Cosmetic::id).toList();
+        return DEFAULT_TRAILS.stream().filter(Cosmetic::vipOnly).map(Cosmetic::id).toList();
     }
 
     public CosmeticsManager(ChristmasFeaturesPlugin plugin) {
@@ -729,9 +729,9 @@ public final class CosmeticsManager implements Listener {
         if (id == null || id.isBlank()) return null;
         String normalizedId = category.equalsIgnoreCase("trail") ? canonicalTrailId(id) : id;
         List<Cosmetic> options = switch (category) {
-            case "tag" -> TAGS;
-            case "trail" -> TRAILS;
-            case "hat" -> HATS;
+            case "tag" -> tags;
+            case "trail" -> trails;
+            case "hat" -> hats;
             default -> List.of();
         };
         return options.stream().filter(option -> option.id().equalsIgnoreCase(normalizedId)).findFirst().orElse(null);
