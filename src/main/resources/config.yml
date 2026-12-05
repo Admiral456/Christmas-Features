@@ -1,4 +1,4 @@
-# Christmas Features — Paper/Purpur 1.21.10 / Java 21
+# Christmas Features 1.6.1 — Paper/Purpur 1.21.10 / Java 21
 # Před hromadnými změnami biomů vždy vytvoř zálohu světa.
 
 messages:
@@ -39,22 +39,75 @@ snowfall:
   # true = vločky se zobrazují jen venku, ne uvnitř budov a jeskyní.
   outdoor-only: true
 
-# Náhodné balíčky se objevují poblíž hráčů, na bezpečných površích.
-gifts:
-  enabled: true
-  spawn-interval-minutes: 8
-  spawn-per-cycle: 2
-  max-active-per-world: 24
-  spawn-radius: 128
-  admin-spawn-radius: 40
-  min-distance-between-gifts: 24
-  # Část dárků se může objevit v jeskyních; nebezpečné či nevhodné místo se přeskočí.
-  cave-chance: 0.25
-  cave-min-depth: 8
-  cave-max-depth: 48
-  pickup-radius: 2.0
-  max-age-hours: 48
+# Vánoční dárky spravuje samostatný plugin; Christmas Features je nespawnuje.
 
+chatgames:
+  enabled: true
+  # Automatické kolo se spouští v minutovém intervalu; 1 až 10080 minut.
+  interval-minutes: 20
+  minimum-players: 1
+  # Délka jedné otázky v sekundách; 15 až 3600.
+  duration-seconds: 60
+  # ChatGames použije placeholder {player}; {key} se nahradí ID existujícího klíče.
+  reward-commands:
+    - "crate key give {player} {key} 1"
+  # Původní sada 50 otázek z předchozího JARu. Každý řádek obsahuje [otázka, odpověď].
+  questions:
+    - ["<yellow>Která světice má svátek 4. prosince a podle tradice se v tento den řežou třešňové větvičky?</yellow>","svatá barbora"]
+    - ["<yellow>Jak se nazývají třešňové větvičky řezané na svatou Barboru?</yellow>","barborky"]
+    - ["<yellow>Co podle pověry znamená, když barborka vykvete do Štědrého dne?</yellow>","svatba v příštím roce"]
+    - ["<yellow>Na který den připadá svátek svatého Štěpána?</yellow>","26. prosince"]
+    - ["<yellow>Jak se nazývá vánoční věštba s polovinami skořápek vlašských ořechů a malými svíčkami?</yellow>","pouštění lodiček"]
+    - ["<yellow>Co podle tradice znamená, když ořechová lodička dopluje do středu nádoby?</yellow>","cesta do světa"]
+    - ["<yellow>Co podle jedné z výkladových tradic znamená lodička, která zůstane u kraje nádoby?</yellow>","zůstane doma"]
+    - ["<yellow>Co podle lidové tradice předpovídá hvězdička z jadřince po rozkrojení jablka napříč?</yellow>","zdraví a štěstí"]
+    - ["<yellow>Co se podle české štědrovečerní tradice vkládá pod talíř pro přivolání peněz?</yellow>","rybí šupina"]
+    - ["<yellow>Jaký počet osob měl podle jedné štědrovečerní pověry sedět u stolu?</yellow>","sudý počet"]
+    - ["<yellow>Pro koho se podle tradice prostírá u štědrovečerního stolu talíř navíc?</yellow>","pro nečekaného hosta"]
+    - ["<yellow>Co se podle staré štědrovečerní tradice nesmělo během večeře dělat?</yellow>","vstávat od stolu"]
+    - ["<yellow>Jaké zvíře měl podle známé české vánoční pověry spatřit ten, kdo vydržel celý Štědrý den půst?</yellow>","zlaté prasátko"]
+    - ["<yellow>Jak se nazývá věštění budoucnosti z roztaveného kovu nalitého do vody?</yellow>","lití olova"]
+    - ["<yellow>Jak se nazývá zvyk, při němž svobodná dívka na Štědrý den hází střevícem přes hlavu?</yellow>","házení střevícem"]
+    - ["<yellow>Kam má podle tradice ukazovat špička hozeného střevíce, aby se dívka do roka vdala?</yellow>","ke dveřím"]
+    - ["<yellow>Jak se nazývá tradiční české vánoční pečivo z kynutého těsta pletené do copů?</yellow>","vánočka"]
+    - ["<yellow>Jak se jmenuje staročeský vánoční pokrm připravovaný z krup, hub a česneku?</yellow>","vánoční kuba"]
+    - ["<yellow>Jaký druh hub se obvykle používá do tradičního vánočního kuby?</yellow>","sušené houby"]
+    - ["<yellow>Jak se nazývá půst dodržovaný podle tradice až do štědrovečerní večeře?</yellow>","štědrovečerní půst"]
+    - ["<yellow>Jaký druh ryby se stal nejběžnější součástí české štědrovečerní večeře?</yellow>","kapr"]
+    - ["<yellow>Jak se jmenuje česká mše Jakuba Jana Ryby známá pod zvoláním Hej, mistře?</yellow>","česká mše vánoční"]
+    - ["<yellow>Kdo složil Českou mši vánoční?</yellow>","jakub jan ryba"]
+    - ["<yellow>Ve kterém roce byla poprvé provedena Česká mše vánoční Jakuba Jana Ryby?</yellow>","1796"]
+    - ["<yellow>V jaké části Rožmitálu pod Třemšínem zazněla podle tradice poprvé Rybova Česká mše vánoční?</yellow>","starý rožmitál"]
+    - ["<yellow>Ve kterém kostele ve Starém Rožmitále měla být poprvé provedena Rybova Česká mše vánoční?</yellow>","kostel povýšení svatého kříže"]
+    - ["<yellow>Na jaký hudební nástroj hrál Jakub Jan Ryba v rožmitálském kostele jako regenschori?</yellow>","varhany"]
+    - ["<yellow>Jaká česká koleda je známá latinským incipitem En virgo parit filium?</yellow>","narodil se kristus pán"]
+    - ["<yellow>Ve kterém roce byl ve Franusově kancionálu zaznamenán notový incipit koledy Narodil se Kristus Pán?</yellow>","1505"]
+    - ["<yellow>Jak se jmenuje kancionál z Hradce Králové, v němž je roku 1505 doložen incipit koledy Narodil se Kristus Pán?</yellow>","franusův kancionál"]
+    - ["<yellow>Jak se nazývá tradiční česká betlémská hra s postavami pastýřů a narozením Ježíše?</yellow>","živý betlém"]
+    - ["<yellow>S kterým lidovým řezbářem je nejčastěji spojován Třebechovický Proboštův betlém?</yellow>","josef probošt"]
+    - ["<yellow>S kým Josef Probošt na betlému spolupracoval kromě Josefa Frimla?</yellow>","josef kapucián"]
+    - ["<yellow>Kdo vytvořil mechanismus Třebechovického Proboštova betléma?</yellow>","josef friml"]
+    - ["<yellow>Ve kterém roce byl Třebechovický Proboštův betlém poprvé vystaven?</yellow>","1906"]
+    - ["<yellow>Ve kterém městě byl Třebechovický Proboštův betlém poprvé vystaven?</yellow>","chrast"]
+    - ["<yellow>V kterém roce byl Třebechovický Proboštův betlém prohlášen národní kulturní památkou?</yellow>","1999"]
+    - ["<yellow>Ve kterém městě sídlí muzeum, které uchovává Proboštův betlém?</yellow>","třebechovice pod orebem"]
+    - ["<yellow>Jak se jmenuje instituce, která spravuje Třebechovický Proboštův betlém?</yellow>","třebechovické muzeum betlémů"]
+    - ["<yellow>Jak se jmenovala světová výstava v Montrealu, na níž betlém zaznamenal velký úspěch?</yellow>","expo 67"]
+    - ["<yellow>Kolik vyřezávaných dílů obsahuje Třebechovický Proboštův betlém přibližně?</yellow>","více než dva tisíce"]
+    - ["<yellow>Na který den připadá svátek Tří králů?</yellow>","6. ledna"]
+    - ["<yellow>Jaká tři jména tradičně nesou Tři králové?</yellow>","kašpar melichar baltazar"]
+    - ["<yellow>Jak se nazývá tradiční koleda, při níž koledníci píší křídou na dveře nápis K+M+B?</yellow>","tříkrálová koleda"]
+    - ["<yellow>Co znamenají písmena C+M+B v tradičním liturgickém výkladu nápisu na dveřích?</yellow>","christus mansionem benedicat"]
+    - ["<yellow>Jaká světice má svátek 13. prosince?</yellow>","svatá lucie"]
+    - ["<yellow>Jak zní známá pranostika spojená se svátkem svaté Lucie?</yellow>","lucie noci upije ale dne nepřidá"]
+    - ["<yellow>Kolik svíček mívá tradiční adventní věnec?</yellow>","čtyři"]
+    - ["<yellow>Kolik nedělí zahrnuje adventní období?</yellow>","čtyři"]
+    - ["<yellow>Jak se nazývá období čtyř neděl před Vánocemi?</yellow>","advent"]
+
+integrations:
+  chatgames:
+    diamond-key-name: "Diamond Key"
+    diamond-key-id: "diamond_key"
 grinch:
   menu:
     tags-command: "christmas cosmetics %player% tag"

@@ -1,0 +1,4 @@
+# TrailStudio unlock state: only real player grants are stored here.
+# IDs are checked against plugins/TrailStudio/effects.yml.
+format-version: 1
+unlocks: {}

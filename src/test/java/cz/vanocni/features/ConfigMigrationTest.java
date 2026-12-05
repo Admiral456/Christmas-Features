@@ -3,8 +3,6 @@ package cz.vanocni.features;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConfigMigrationTest {
@@ -52,20 +50,19 @@ class ConfigMigrationTest {
     }
 
     @Test
-    void removesOnlyRetiredChatGamesSettings() {
+    void removesOnlyTheRequestedObsoleteAssistantOwnedConfigPath() {
         YamlConfiguration config = new YamlConfiguration();
-        config.set("chatgames.auto-start.enabled", true);
-        config.set("cosmetics.chatgames.winner-commands", List.of("give %player% emerald 3"));
-        config.set("grinch.menu.chatgame-start-cooldown-seconds", 1200);
-        config.set("grinch.menu.tags-command", "christmas cosmetics %player% tag");
+        config.set("chatgames.tasks", "incorrect native bank");
+        config.set("chatgames.auto-start", true);
+        config.set("chatgames.questions", "original questions");
+        config.set("messages.prefix", "<#F2142B>Existing Prefix");
 
-        assertTrue(ConfigMigration.removeIfPresent(config, "chatgames"));
-        assertTrue(ConfigMigration.removeIfPresent(config, "cosmetics.chatgames"));
-        assertTrue(ConfigMigration.removeIfPresent(
-                config, "grinch.menu.chatgame-start-cooldown-seconds"));
-        assertFalse(ConfigMigration.removeIfPresent(config, "chatgames"));
-        assertEquals("christmas cosmetics %player% tag",
-                config.getString("grinch.menu.tags-command"));
+        assertTrue(ConfigMigration.removeIfPresent(config, "chatgames.tasks"));
+        assertTrue(ConfigMigration.removeIfPresent(config, "chatgames.auto-start"));
+        assertFalse(ConfigMigration.removeIfPresent(config, "chatgames.tasks"));
+
+        assertEquals("original questions", config.getString("chatgames.questions"));
+        assertEquals("<#F2142B>Existing Prefix", config.getString("messages.prefix"));
     }
 
     @Test
@@ -75,26 +72,18 @@ class ConfigMigrationTest {
         config.set("events.gifts.duration-seconds", 300);
         config.set("events.gifts.radius", 32);
         config.set("events.gifts.target-score", 5);
-        config.set("cosmetics.events.gifts.first-place-commands", List.of(
+        config.set("cosmetics.events.gifts.first-place-commands", java.util.List.of(
                 "give %player% diamond 3"
         ));
         config.set("grinch.menu.tags-command", "");
 
-        assertFalse(ConfigMigration.setDefaultIfMissing(
-                config, "events.gifts.spawn-count", 10
-        ));
-        assertFalse(ConfigMigration.setDefaultIfMissing(
-                config, "events.gifts.duration-seconds", 600
-        ));
-        assertFalse(ConfigMigration.setDefaultIfMissing(
-                config, "events.gifts.radius", 45
-        ));
-        assertFalse(ConfigMigration.setDefaultIfMissing(
-                config, "events.gifts.target-score", 10
-        ));
+        assertFalse(ConfigMigration.setDefaultIfMissing(config, "events.gifts.spawn-count", 10));
+        assertFalse(ConfigMigration.setDefaultIfMissing(config, "events.gifts.duration-seconds", 600));
+        assertFalse(ConfigMigration.setDefaultIfMissing(config, "events.gifts.radius", 45));
+        assertFalse(ConfigMigration.setDefaultIfMissing(config, "events.gifts.target-score", 10));
         assertFalse(ConfigMigration.setDefaultIfMissing(
                 config, "cosmetics.events.gifts.first-place-commands",
-                List.of("give %player% diamond 10")
+                java.util.List.of("give %player% diamond 10")
         ));
         assertFalse(ConfigMigration.setDefaultIfMissing(
                 config, "grinch.menu.tags-command", "christmas cosmetics %player% tag"
@@ -104,9 +93,8 @@ class ConfigMigrationTest {
         assertEquals(300, config.getInt("events.gifts.duration-seconds"));
         assertEquals(32, config.getInt("events.gifts.radius"));
         assertEquals(5, config.getInt("events.gifts.target-score"));
-        assertEquals(List.of("give %player% diamond 3"),
+        assertEquals(java.util.List.of("give %player% diamond 3"),
                 config.getStringList("cosmetics.events.gifts.first-place-commands"));
         assertEquals("", config.getString("grinch.menu.tags-command"));
     }
-
 }
