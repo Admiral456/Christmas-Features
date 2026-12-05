@@ -7,7 +7,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public final class ChristmasFeaturesPlugin extends JavaPlugin {
@@ -33,7 +37,7 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     private WinterManager winterManager;
     private GlobalSnowfallManager snowfallManager;
     private HolidayEventManager eventManager;
-    private WorldGiftManager giftManager;
+    private ChatGameManager chatGameManager;
     private ActivityHud activityHud;
     private TrailStudioBridge trailStudioBridge;
     private BetterHudBridge betterHudBridge;
@@ -63,15 +67,15 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager = new WinterManager(this);
         snowfallManager = new GlobalSnowfallManager(this);
-        giftManager = new WorldGiftManager(this);
         trailStudioBridge = new TrailStudioBridge(this);
+        chatGameManager = new ChatGameManager(this);
         grinchMenuManager = new GrinchMenuManager(this);
         grinchNpcManager = new GrinchNpcManager(this);
         cosmeticsManager = new CosmeticsManager(this);
 
         getServer().getPluginManager().registerEvents(winterManager, this);
-        getServer().getPluginManager().registerEvents(giftManager, this);
         getServer().getPluginManager().registerEvents(trailStudioBridge, this);
+        getServer().getPluginManager().registerEvents(chatGameManager, this);
         getServer().getPluginManager().registerEvents(grinchMenuManager, this);
         getServer().getPluginManager().registerEvents(grinchNpcManager, this);
         getServer().getPluginManager().registerEvents(cosmeticsManager, this);
@@ -89,8 +93,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
         winterManager.start();
         snowfallManager.start();
-        giftManager.start();
         cosmeticsManager.start();
+        chatGameManager.startScheduler();
         if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             getLogger().info("LuckPerms byl nalezen: VIP kosmetika vyžaduje oprávnění " + CosmeticsManager.VIP_PERMISSION + ".");
         } else {
@@ -193,14 +197,18 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                 getConfig(), "messages.brand-gradient",
                 "&#FFFFFFV&#FFFFFFá&#FFFFFFn&#FFFFFFo&#FFFFFFc&#FFFFFFe"
         );
-        changed |= ConfigMigration.removeIfPresent(getConfig(), "chatgames");
-        changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.chatgames");
-        changed |= ConfigMigration.removeIfPresent(
-                getConfig(), "grinch.menu.chatgame-start-cooldown-seconds"
-        );
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "cosmetics.trails.interval-ticks", 4
         );
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.auto-start.enabled", true);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.auto-start.interval-minutes", 20);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "chatgames.duration-seconds", 75);
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.trailstudio-effect", "wings-ice-dragon");
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.vip-trailstudio-effect", "aura-astral-star");
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.winner-commands",
+                List.of("give %player% emerald 3", "experience add %player% 12 points"));
+        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "cosmetics.chatgames.vip-winner-commands",
+                List.of("give %player% emerald 2", "give %player% gold_ingot 2"));
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "winter.preserve-biomes", DEFAULT_PRESERVED_WINTER_BIOMES
         );
@@ -217,18 +225,8 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         changed |= ConfigMigration.removeIfPresent(getConfig(), "cosmetics.events");
         changed |= ConfigMigration.removeIfPresent(getConfig(), "grinch.menu.gift-start-cooldown-seconds");
 
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.enabled", true);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-interval-minutes", 8);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-per-cycle", 2);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-active-per-world", 24);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.spawn-radius", 128);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.admin-spawn-radius", 40);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.min-distance-between-gifts", 24);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-chance", 0.25);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-min-depth", 8);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.cave-max-depth", 48);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.pickup-radius", 2.0);
-        changed |= ConfigMigration.setDefaultIfMissing(getConfig(), "gifts.max-age-hours", 48);
+        // The separate ChristmasGift plugin owns world gift spawning.
+        changed |= ConfigMigration.removeIfPresent(getConfig(), "gifts");
         changed |= ConfigMigration.setDefaultIfMissing(
                 getConfig(), "grinch.menu.trails-command", "dm open christmas_trails %player%"
         );
@@ -248,6 +246,15 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
                     + ". Hodnoty byly ponechány beze změny; odstraň je pouze po ruční kontrole a záloze.");
         }
 
+        InputStream defaultsStream = getResource("config.yml");
+        if (defaultsStream != null) {
+            try (Reader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
+                YamlConfiguration defaults = YamlConfiguration.loadConfiguration(reader);
+                changed |= ConfigMigration.mergeMissingChatGameTasks(getConfig(), defaults);
+            } catch (Exception exception) {
+                getLogger().warning("Výchozí otázky ChatGames se nepodařilo sloučit: " + exception.getMessage());
+            }
+        }
         if (changed) {
             try {
                 AtomicYamlFile.save(getConfig(), new File(getDataFolder(), "config.yml"));
@@ -263,9 +270,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
     public void onDisable() {
         // Keep cleanup independent: one failing optional integration must not
         // prevent the remaining managers from releasing tasks and player state.
-        shutdownSafely("náhodné vánoční dárky", () -> {
-            if (giftManager != null) giftManager.shutdown();
-        });
         shutdownSafely("zimní systém", () -> {
             if (winterManager != null) winterManager.shutdown();
         });
@@ -277,6 +281,9 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         });
         shutdownSafely("kosmetika", () -> {
             if (cosmeticsManager != null) cosmeticsManager.shutdown();
+        });
+        shutdownSafely("vánoční ChatGames", () -> {
+            if (chatGameManager != null) chatGameManager.shutdown();
         });
         shutdownSafely("PlaceholderAPI integrace", () -> {
             if (placeholderExpansion != null && placeholderExpansion.isRegistered()) {
@@ -317,10 +324,6 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
         return grinchNpcToken;
     }
 
-    public WorldGiftManager gifts() {
-        return giftManager;
-    }
-
     public ActivityHud hud() {
         return activityHud;
     }
@@ -335,6 +338,10 @@ public final class ChristmasFeaturesPlugin extends JavaPlugin {
 
     public HolidayEventManager events() {
         return eventManager;
+    }
+
+    public ChatGameManager chatGames() {
+        return chatGameManager;
     }
 
     public TrailStudioBridge trailStudio() {

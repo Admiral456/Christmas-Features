@@ -43,22 +43,22 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
 
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "status" -> handleStatus(sender);
+            case "chatgame" -> handleChatGame(sender, args);
             case "reload" -> {
                 if (!plugin.reloadConfigSafely()) {
                     RewardCommands.send(plugin, sender, "§cVánoční plugin: obnovení bylo zrušeno. Původní konfigurace zůstává aktivní; oprav config.yml a zkontroluj případnou zálohu .corrupt-....bak.");
                     return true;
                 }
-                plugin.gifts().refresh();
                 plugin.winter().refresh();
                 plugin.snowfall().refresh();
                 plugin.cosmetics().refresh();
+                plugin.chatGames().refresh();
                 plugin.getLogger().info("Konfigurace ChristmasFeatures byla bezpečně znovu načtena.");
                 RewardCommands.send(plugin, sender, "§aVánoční plugin: nastavení bylo úspěšně načteno.");
                 if (plugin.winter().isManagedExternally()) {
                     RewardCommands.send(plugin, sender, "§eZimní svět spravuje ChristmasSeason. Jeho nastavení načti příkazem /xmas reload.");
                 }
             }
-            case "gifts" -> handleGifts(sender, args);
             case "trail" -> handleTrail(sender, args);
             case "cosmetics" -> handleCosmetics(sender, args);
             case "grinch" -> handleGrinch(sender, args);
@@ -80,47 +80,23 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    private void handleGifts(CommandSender sender, String[] args) {
+    private void handleChatGame(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            RewardCommands.send(plugin, sender,
-                    "§ePoužití: /vanoce dárky spawn [počet] nebo /vanoce dárky schovat");
+            RewardCommands.send(plugin, sender, "§ePoužití: /vanoce chat spustit|zastavit");
             return;
         }
         switch (args[1]) {
-            case "spawn" -> {
-                if (!(sender instanceof Player player)) {
-                    RewardCommands.send(plugin, sender, "§cTento příkaz musíš spustit přímo ve hře.");
-                    return;
-                }
-                int count = 3;
-                if (args.length > 2) {
-                    try {
-                        count = Integer.parseInt(args[2]);
-                    } catch (NumberFormatException exception) {
-                        RewardCommands.send(plugin, sender, "§cPočet musí být celé číslo od 1 do 40.");
-                        return;
-                    }
-                    if (count < 1 || count > 40) {
-                        RewardCommands.send(plugin, sender, "§cPočet dárků může být od 1 do 40.");
-                        return;
-                    }
-                }
-                int spawned = plugin.gifts().spawnNear(player, count);
-                if (spawned > 0) {
-                    RewardCommands.send(plugin, player, "§aRozmístil jsem §f" + spawned
-                            + " §adárků v okolí. Najdeš je na zemi i v jeskyních.");
-                } else {
-                    RewardCommands.send(plugin, player, "§cNenašel jsem dost bezpečných míst. Zkus otevřenější oblast.");
-                }
+            case "start" -> {
+                boolean started = plugin.chatGames().start();
+                RewardCommands.send(plugin, sender, started
+                        ? "§aVánoční ChatGame byl spuštěn."
+                        : "§cChatGame nelze spustit. Zkontroluj otázky nebo zda už neběží.");
             }
-            case "hide" -> {
-                int removed = plugin.gifts().removeLoadedGifts();
-                RewardCommands.send(plugin, sender, removed == 0
-                        ? "§7V načtených částech světa nejsou žádné vánoční dárky."
-                        : "§aBylo odstraněno §f" + removed + " §adárků z načtených chunků.");
+            case "stop" -> {
+                plugin.chatGames().stop("ChatGame byl ukončen správcem.", true);
+                RewardCommands.send(plugin, sender, "§aChatGame byl zastaven.");
             }
-            default -> RewardCommands.send(plugin, sender,
-                    "§ePoužití: /vanoce dárky spawn [počet] nebo /vanoce dárky schovat");
+            default -> RewardCommands.send(plugin, sender, "§ePoužití: /vanoce chat spustit|zastavit");
         }
     }
 
@@ -209,15 +185,15 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleStatus(CommandSender sender) {
-        boolean enabled = plugin.getConfig().getBoolean("gifts.enabled", true);
         String winterStatus = plugin.winter().isManagedExternally() ? "§aChristmasSeason"
                 : plugin.getConfig().getBoolean("winter.enabled", true) ? "§aVlastní zimní režim" : "§cVypnuto";
         String trailStatus = plugin.trailStudio().isAvailable() ? "§aTrailStudio" : "§7Není nainstalováno";
         boolean papi = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
+        String chatStatus = plugin.chatGames().isActive() ? "§aPrávě probíhá" : "§7Čeká na další otázku";
         RewardCommands.send(plugin, sender, RewardCommands.brand(plugin) + " &8• &fStav systému");
-        RewardCommands.send(plugin, sender, "§7Náhodné dárky: " + (enabled ? "§aAktivní" : "§cVypnuto")
-                + " §8| §7Načtené: §f" + plugin.gifts().activeCount());
-        RewardCommands.send(plugin, sender, "§7Sběr dárků: §fautomaticky při přiblížení");
+        RewardCommands.send(plugin, sender, "§7Vánoční ChatGames: " + chatStatus
+                + " §8| §7Otázek: §f" + plugin.chatGames().taskCount());
+        RewardCommands.send(plugin, sender, "§7Dárky: §fzajišťuje samostatný plugin");
         RewardCommands.send(plugin, sender, "§7Zimní svět: " + winterStatus);
         RewardCommands.send(plugin, sender, "§7Sněžení: "
                 + (plugin.snowfall().isEnabled() ? "§aTrvalé ve všech světech a biomech" : "§cVypnuto"));
@@ -265,11 +241,8 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
     private void help(CommandSender sender) {
         RewardCommands.send(plugin, sender, RewardCommands.brand(plugin) + " &8• &fPřehled příkazů");
         RewardCommands.send(plugin, sender, "&f/vanoce stav &7— zobrazí stav vánočních funkcí");
-        RewardCommands.send(plugin, sender, "&f/vanoce dárky spawn [počet] &7— rozmístí dárky na bezpečná místa v okolí");
-        RewardCommands.send(plugin, sender, "&f/vanoce dárky schovat &7— odstraní dárky z načtených chunků");
         RewardCommands.send(plugin, sender, "&f/traily &7— otevře nabídku vánočních trailů");
         RewardCommands.send(plugin, sender, "&f/vanoce traily &7— otevře stejnou nabídku");
-        RewardCommands.send(plugin, sender, "&7Balíčky se náhodně objevují na povrchu i v jeskyních.");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa vybavit <effect-id> &7— nasadí vybraný trail");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa náhled <effect-id> &7— dočasně zobrazí vybraný trail");
         RewardCommands.send(plugin, sender, "&f/vanoce stopa vypnout &7— vypne aktuální trail");
@@ -288,7 +261,7 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         args[0] = switch (args[0].toLowerCase(Locale.ROOT)) {
             case "pomoc", "napoveda", "nápověda" -> "help";
             case "stav" -> "status";
-            case "darky", "dárky", "gift", "gifts" -> "gifts";
+            case "chat", "chatgame", "chatgames" -> "chatgame";
             case "kosmetika" -> "cosmetics";
             case "stopa", "stopy", "trail" -> "trail";
             case "obnovit", "reload" -> "reload";
@@ -297,9 +270,9 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         };
         if (args.length > 1) {
             switch (args[0]) {
-                case "gifts" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
-                    case "vytvorit", "vytvořit", "rozmistit", "rozmístit", "spawn" -> "spawn";
-                    case "schovat", "odstranit", "hide", "remove" -> "hide";
+                case "chatgame" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
+                    case "spustit", "start" -> "start";
+                    case "zastavit", "ukoncit", "ukončit", "stop" -> "stop";
                     default -> args[1].toLowerCase(Locale.ROOT);
                 };
                 case "trail" -> args[1] = switch (args[1].toLowerCase(Locale.ROOT)) {
@@ -341,13 +314,13 @@ public final class ChristmasCommand implements CommandExecutor, TabCompleter {
         String[] normalized = normalizeArguments(args);
         List<String> suggestions = new ArrayList<>();
         if (args.length == 1) {
-            return filter(List.of("pomoc", "stav", "dárky", "traily", "kosmetika", "stopa",
+            return filter(List.of("pomoc", "stav", "chat", "traily", "kosmetika", "stopa",
                     "grinch", "npc", "zima", "obnovit", "help", "status",
-                    "gifts", "trail", "cosmetics", "winter", "reload"), args[0]);
+                    "chatgame", "trail", "cosmetics", "winter", "reload"), args[0]);
         }
         if (args.length == 2) {
             return switch (normalized[0]) {
-                case "gifts" -> filter(List.of("spawn", "schovat"), args[1]);
+                case "chatgame" -> filter(List.of("spustit", "zastavit", "start", "stop"), args[1]);
                 case "trail" -> filter(List.of("otevřít", "vybavit", "náhled", "vypnout",
                         "odemknout", "open", "equip", "preview", "clear", "give"), args[1]);
                 case "cosmetics" -> Bukkit.getOnlinePlayers().stream().map(Player::getName)

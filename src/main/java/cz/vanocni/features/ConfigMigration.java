@@ -1,6 +1,13 @@
 package cz.vanocni.features;
 
 import org.bukkit.configuration.ConfigurationSection;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -81,4 +88,54 @@ final class ConfigMigration {
         return true;
     }
 
+    static boolean mergeMissingChatGameTasks(ConfigurationSection config, ConfigurationSection defaults) {
+        String path = "chatgames.tasks";
+        if (!config.isSet(path)) {
+            List<Map<String,Object>> copy = copyTasks(defaults.getMapList(path));
+            if (copy.isEmpty()) return false;
+            config.set(path, copy);
+            return true;
+        }
+        if (!config.isList(path)) return false;
+        List<?> raw = config.getList(path);
+        if (raw == null || raw.isEmpty()) return false;
+        for (Object value : raw) if (!(value instanceof Map<?, ?>)) return false;
+        List<Map<String,Object>> merged = copyTasks(config.getMapList(path));
+        Set<String> questions = new HashSet<>();
+        for (Map<?,?> task : merged) {
+            Object q = task.get("question");
+            if (q != null) questions.add(normalizeQuestion(String.valueOf(q)));
+        }
+        boolean changed = false;
+        for (Map<?,?> task : defaults.getMapList(path)) {
+            Object q = task.get("question");
+            if (q == null) continue;
+            String normalized = normalizeQuestion(String.valueOf(q));
+            if (!questions.add(normalized)) {
+                Object category = task.get("category");
+                if (category != null) for (Map<String,Object> existing : merged) {
+                    Object old = existing.get("question");
+                    if (old != null && normalizeQuestion(String.valueOf(old)).equals(normalized)
+                            && !existing.containsKey("category")) {
+                        existing.put("category", category); changed = true; break;
+                    }
+                }
+                continue;
+            }
+            merged.add(copyTask(task)); changed = true;
+        }
+        if (changed) config.set(path, merged);
+        return changed;
+    }
+    private static String normalizeQuestion(String q) { return q.trim().toLowerCase(Locale.ROOT); }
+    private static List<Map<String,Object>> copyTasks(List<Map<?,?>> input) {
+        List<Map<String,Object>> copy = new ArrayList<>();
+        for (Map<?,?> task : input) copy.add(copyTask(task));
+        return copy;
+    }
+    private static Map<String,Object> copyTask(Map<?,?> task) {
+        Map<String,Object> copy = new LinkedHashMap<>();
+        for (Map.Entry<?,?> entry : task.entrySet()) copy.put(String.valueOf(entry.getKey()), entry.getValue());
+        return copy;
+    }
 }
