@@ -93,7 +93,7 @@ public final class ChristmasChatGamesBridge implements Listener {
     public void stop(String reason, boolean announce) {
         Plugin chatGames = Bukkit.getPluginManager().getPlugin(CHAT_GAMES_PLUGIN);
         if (chatGames == null || !chatGames.isEnabled()) return;
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames stop trivia");
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chatgames stop");
         if (announce && reason != null && !reason.isBlank()) {
             Bukkit.broadcastMessage("§d[ ChatGame ] §7" + reason);
         }
